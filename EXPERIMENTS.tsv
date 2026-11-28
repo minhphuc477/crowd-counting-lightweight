@@ -1,13 +1,58 @@
-commit	run_id	dataset	params	mae	rmse	dense_3000_relbias_pct	zero_mae	ort_cpu1t_512_fps	status	notes
-5418c31	exp_sha_lfi_dsimr_99k	SHA_test	99766	64.05	100.07	n/a	n/a	38.0	keep_baseline	best_ep=255/1500; 1001-3000 RelBias=-6.5%; Direct Fast-Path
-5418c31	exp_shb_lfi_dsimr_99k	SHB_test	99766	10.31	16.60	n/a	n/a	38.0	keep_baseline	best_ep=95/1500; drift=+1.22
-5418c31	exp_qnrf_lfi_dsimr_99k	UCF_QNRF_test	99766	94.71	166.36	-3.1%	n/a	38.0	keep_baseline	best_ep=435/1000; NAE=0.1387
-5418c31	exp_nwpu_lfi_dsimr_99k	NWPU_val	99766	81.21	449.83	-32.9%	9.72	38.0	keep_baseline	best_ep=395/800; 3000+ n=8 MAE=2190.50
-5418c31	exp_jhu_lfi_dsimr_99k	JHU_test	99766	79.15	309.18	-30.3%	70.45	38.0	keep_baseline	3000+ n=25 MAE=1507.47; Zero n=4; Val=59.52/206.78
-897880e	exp_sha_sfi_v3_comp_101k	SHA_test	101174	66.64	99.38	n/a	n/a	29.1	discard	gate4 flatlined 0.4710 vs 0.4736; slower and worse than LFI-99k
-b20cda5f	diag_d05_sha_unbounded_hf_nb_99k	SHA_test	99766	PENDING	PENDING	n/a	n/a	38.0	pending	Isolates unbounded linear HF + pad-aware Laplacian under NB loss
-b20cda5f	diag_d05_nwpu_unbounded_hf_nb_99k	NWPU_val	99766	PENDING	PENDING	PENDING	PENDING	38.0	pending	Isolates unbounded linear HF + pad-aware Laplacian under NB loss
-b20cda5f	diag_d1_sha_unbounded_anscombe_99k	SHA_test	99766	PENDING	PENDING	n/a	n/a	38.0	pending	Adds Anscombe + L1(0.02) count loss
-b20cda5f	diag_d1_nwpu_unbounded_anscombe_99k	NWPU_val	99766	PENDING	PENDING	PENDING	PENDING	38.0	pending	Adds Anscombe + L1(0.02) count loss
-05dc71e4	diag_d2_sha_lfi_s2_99k	SHA_test	99314	PENDING	PENDING	n/a	n/a	25.9	pending	LFI-S2 C2 Stride-2 skip + foldable Stride-2 BN + NativeS2DSIMRHead
-05dc71e4	diag_d2_nwpu_lfi_s2_99k	NWPU_val	99314	PENDING	PENDING	PENDING	PENDING	25.9	pending	LFI-S2 C2 Stride-2 skip + foldable Stride-2 BN + NativeS2DSIMRHead
+commit	run_id	dataset	params	mae	rmse	ema_mae	ema_rmse	game2_best	game2_ema	cpu1t_512_ms	status	notes
+5418c31	exp_sha_lfi_dsimr_99k_s42_legacy	SHA_test	99766	64.05	100.07	n/a	n/a	n/a	n/a	n/a	keep_legacy	best_ep=255/1500; 1001-3000 RelBias=-6.5%; ORT 38.0 FPS; legacy NB loss
+5418c31	exp_shb_lfi_dsimr_99k_s42_legacy	SHB_test	99766	10.31	16.60	n/a	n/a	n/a	n/a	n/a	keep_legacy	best_ep=95/1500; drift=+1.22; ORT 38.0 FPS
+5418c31	exp_qnrf_lfi_dsimr_99k_s42_legacy	UCF_QNRF_test	99766	94.71	166.36	n/a	n/a	n/a	n/a	n/a	keep_legacy	best_ep=435/1000; NAE=0.1387; 3000+ RelBias=-3.1%; ORT 38.0 FPS
+5418c31	exp_nwpu_lfi_dsimr_99k_s42_legacy	NWPU_val	99766	81.21	449.83	n/a	n/a	n/a	n/a	n/a	keep_legacy	best_ep=395/800; 3000+ RelBias=-32.9%; Zero MAE=9.72
+5418c31	exp_jhu_lfi_dsimr_99k_s42_legacy	JHU_test	99766	79.15	309.18	n/a	n/a	n/a	n/a	n/a	keep_legacy	3000+ n=25 MAE=1507.47 (-30.3%); Zero MAE=70.45; Val=59.52/206.78
+897880e	exp_sha_sfi_v3_comp_101k	SHA_test	101174	66.64	99.38	n/a	n/a	n/a	n/a	n/a	discard	gate4 flatlined 0.4710 vs 0.4736; ORT 29.1 FPS; slower/worse than LFI-99k
+7596b2a1	exp_sha_lfi_dsimr_99k_radon_ot	SHA_test	99766	70.20	104.74	70.92	106.07	96.16	96.92	n/a	discard	ep=1500 @1100; Radon-OT(0.85) caused +7.12 MAE regression & +16.61 bias
+7596b2a1	exp_sha_lfi_s2_99k	SHA_test	99314	68.53	104.46	75.29	120.37	96.62	99.83	n/a	discard	ep=1500 @225; Stride-2 BN bs=8 severe drift; ORT 25.9 FPS
+7596b2a1	abl_sha_lfi_pure_bayesian_99k_s42	SHA_test	99766	63.08	100.78	63.52	100.79	88.86	89.28	n/a	keep_baseline	ep=1500 @1120; LFI-Lite Pure Bayesian(1.0)+Anscombe+L1(0.02)
+7596b2a1	exp_sha_lfi_dsimr_99k_seed123	SHA_test	99766	63.84	101.77	64.06	102.69	89.08	89.60	n/a	keep_baseline	ep=1499 @1345; LFI-Lite seed 123
+7596b2a1	exp_sha_lfi_dsimr_99k_seed2025	SHA_test	99766	67.42	105.77	70.97	109.20	91.07	92.00	n/a	keep_baseline	ep=1500 @700; LFI-Lite seed 2025 (3-seed 64.78+-2.32 / EMA 66.18+-4.15)
+7596b2a1	abl_sha_lfi_direct_dw_99k	SHA_test	99766	64.05	98.71	65.48	103.31	88.37	89.50	n/a	keep_control	ep=1500 @970; DWConv3x3 without AvgPool subtraction matches LFI-Lite
+7596b2a1	abl_sha_lfi_no_laplacian_99k	SHA_test	99446	68.44	106.29	70.95	108.43	93.11	94.11	n/a	keep_control	ep=1500 @645; LFI without Laplacian/DW branch
+7596b2a1	abl_sha_lfi_dw_subpixel_99k	SHA_test	n/a	71.02	106.81	72.39	105.12	94.18	95.03	n/a	discard	ep=1500 @840; non-DSIMR dw_subpixel head
+7596b2a1	fair_baseline_sha_additive_99k	SHA_test	98870	66.16	101.91	67.02	102.54	89.38	89.51	n/a	keep_control	ep=1500 @1240; AdditiveFPNNeck (with L16 HDC 1,2,3)
+7596b2a1	fair_baseline_sha_bifpn_99k	SHA_test	99268	67.07	102.08	68.12	105.71	90.21	90.79	n/a	keep_control	ep=1500 @710; BiFPNLiteNeck
+7596b2a1	fair_baseline_sha_pafpn_100k_s42	SHA_test	100647	62.68	98.02	62.69	98.01	86.37	86.44	n/a	keep_control	ep=1500 @1495; PAFPNBiNormNeck (Strip-Context custom) seed 42
+7596b2a1	fair_baseline_sha_pafpn_100k_seed123	SHA_test	100647	65.60	103.04	68.18	107.53	88.52	89.61	n/a	keep_control	ep=1500 @730; PAFPNBiNormNeck seed 123
+7596b2a1	fair_baseline_sha_pafpn_100k_seed2025	SHA_test	100647	67.35	104.35	69.72	110.52	92.36	92.44	n/a	keep_control	ep=1500 @550; PAFPNBiNormNeck seed 2025 (3-seed 65.21+-2.36 / EMA 66.86+-3.70)
+7596b2a1	exp_shb_lfi_dsimr_99k	SHB_test	99766	9.32	13.97	9.62	14.64	16.17	16.25	n/a	keep_baseline	ep=1500 @790; LFI-Lite SHB canonical loss
+7596b2a1	exp_qnrf_lfi_dsimr_99k	UCF_QNRF_test	99766	94.67	164.51	98.57	175.47	136.31	138.28	n/a	keep_baseline	ep=844/1000 @555; LFI-Lite QNRF
+7596b2a1	exp_jhu_lfi_dsimr_99k	JHU_val	99766	58.44	227.48	64.44	262.23	84.89	88.61	n/a	keep_baseline	ep=800 @435; LFI-Lite JHU val
+7596b2a1	exp_nwpu_lfi_dsimr_99k	NWPU_val	99766	82.54	523.20	86.36	566.24	101.52	105.27	n/a	keep_baseline	ep=454 @385; LFI-Lite NWPU
+7596b2a1	exp_nwpu_lfi_s2_99k	NWPU_val	99314	80.48	408.59	88.28	562.35	97.70	106.12	n/a	discard	ep=448 @420; LFI-S2 Stride-2 NWPU
+c12cb699	fair_baseline_sha_plain_fpn_98k	SHA_test	97814	65.29	102.53	67.37	106.87	91.00	92.75	n/a	keep_baseline	ep=1500 @570; paper-faithful PlainFPN-Lite; bias=-8.26
+5fc1c8c7	fair_baseline_sha_plain_fpn_98k_s123	SHA_test	97814	66.30	101.49	66.88	103.41	90.04	90.60	n/a	incomplete	ep=496/1500 @455; interrupted at ep496; bias=-9.47
+5fc1c8c7	fair_baseline_sha_plain_fpn_98k_s2025	SHA_test	97814	69.33	108.36	69.61	109.06	91.99	92.42	n/a	keep_baseline	ep=1500 @810; PlainFPN-Lite s2025 (3r 66.97+-2.10 / EMA 67.95+-1.46); bias=-4.33
+261020c7	fair_baseline_sha_pafpn_lite_99k	SHA_test	99958	65.66	104.83	66.81	107.22	89.62	88.75	n/a	keep_control	ep=1500 @510; paper-faithful PAFPN-Lite; bias=-10.69
+261020c7	exp_sha_sc_lfi_98k	SHA_test	98462	66.12	103.38	66.51	103.49	91.60	91.70	n/a	discard	ep=1500 @1420; SC-LFI s42; bias=-0.47
+261020c7	exp_sha_sc_lfi_98k_seed123	SHA_test	98462	67.51	103.52	68.64	106.36	90.85	92.11	n/a	discard	ep=1500 @960; SC-LFI s123; bias=-4.25
+261020c7	exp_sha_sc_lfi_98k_seed2025	SHA_test	98462	67.66	104.19	70.45	109.51	91.65	93.89	n/a	discard	ep=1500 @710; SC-LFI s2025 (3-seed 67.10+-0.85 / EMA 68.53+-1.97)
+fb91e802	exp1a_sha_split_s8s16_plainfpn_98k	SHA_test	98326	66.43	104.91	67.57	106.51	90.44	90.72	n/a	discard	ep=1500 @510; split_s8_s16 broke residual alignment; bias=-5.45
+c12cb699	exp1b_sha_dilated_os8_plainfpn_98k	SHA_test	97814	62.19	96.56	64.08	97.19	87.16	87.99	43.9	keep_best_sub100k	ep=1500 @630; dilated_os8 + PlainFPN + DSIMR; bias=-5.87; >1k=163.9
+c12cb699	exp1b_sha_dilated_os8_plainfpn_98k_s123	SHA_test	97814	63.81	105.38	66.51	109.25	88.23	89.32	43.9	keep_best_sub100k	ep=1500 @735; bias=-16.62
+c12cb699	exp1b_sha_dilated_os8_plainfpn_98k_s2025	SHA_test	97814	64.83	110.80	65.31	111.26	88.72	88.67	43.9	keep_best_sub100k	ep=1500 @1085; (3-seed 63.61+-1.33 / EMA 65.30+-1.22); bias=-8.41
+fb91e802	exp2_sha_s2d_phase_plainfpn_99k	SHA_test	99207	65.44	102.50	68.17	106.18	91.30	91.68	n/a	discard	ep=1500 @610; S2D C2 phase overfit EMA; bias=-2.02
+fb91e802	exp3_sha_sup_bce_plainfpn_98k	SHA_test	97814	69.07	108.77	71.75	115.69	93.59	93.94	n/a	discard	ep=1500 @515; support BCE hurt +3.78 MAE; bias=-6.87
+fb91e802	exp4_sha_full_split_s8s16_phase_sup_99k	SHA_test	99719	65.13	101.25	65.13	101.25	88.92	88.92	n/a	discard	ep=1500 @1500; split+C2+SupBCE s42; bias=-8.05
+fb91e802	exp4_sha_full_split_s8s16_phase_sup_99k_s123	SHA_test	99719	67.15	108.10	72.01	124.59	93.25	95.20	n/a	discard	ep=1500 @305; bias=-2.65
+fb91e802	exp4_sha_full_split_s8s16_phase_sup_99k_s2025	SHA_test	99719	69.55	107.42	74.07	113.92	91.43	93.99	n/a	discard	ep=1500 @660; bias=-2.73
+fb91e802	exp4_shb_full_split_s8s16_phase_sup_99k	SHB_test	99719	11.00	16.34	11.86	17.19	16.66	17.27	n/a	discard	ep=1500 @1130; bias=-8.43
+fb91e802	exp4_shb_full_split_s8s16_phase_sup_99k_s123	SHB_test	99719	12.20	18.23	13.56	20.84	17.49	18.56	n/a	discard	ep=1500 @745; bias=-10.51
+fb91e802	exp5_sha_full_os8_phase_sup_99k	SHA_test	99207	64.95	100.42	65.64	102.92	86.60	87.52	n/a	discard	ep=1500 @940; SupBCE+C2 degraded exp1b; bias=-12.81
+c12cb699	exp6_sha_dilated_os8_lfi_99k	SHA_test	99766	63.70	97.54	64.34	99.19	85.99	86.37	n/a	discard	ep=1500 @800; dilated_os8+LFI-Lite slower & worse MAE than exp1b; bias=-12.08
+c12cb699	exp6_sha_dilated_os8_lfi_99k_s123	SHA_test	99766	64.98	106.93	65.47	106.75	89.38	89.80	n/a	discard	ep=1500 @1065; bias=-11.58
+c12cb699	exp6_sha_dilated_os8_lfi_99k_s2025	SHA_test	99766	65.06	103.98	67.14	108.54	87.94	88.79	n/a	discard	ep=1500 @550; (3-seed 64.58+-0.76 / EMA 65.65+-1.41); bias=-13.05
+5fc1c8c7	exp7_sha_dilated_os8_lfi_w64_130k	SHA_test	121174	64.11	104.49	65.71	106.40	86.54	87.19	n/a	discard	ep=1500 @1020; w=64 LFI OS=8 slower & loses to exp1b; bias=-1.98
+5fc1c8c7	testA_sha_os8_plainfpn_ler_98k	SHA_test	98045	66.94	112.79	67.45	116.46	90.21	89.76	47.5	discard	ep=1500 @605; LER-Head hurt dense & MAE +4.75 vs exp1b; bias=-7.52
+5fc1c8c7	testB0_sha_os8hdc_plainfpn_98k	SHA_test	97814	64.52	105.92	67.37	107.18	88.58	89.72	45.7	discard	ep=1500 @380; os8_hdc(1,2,3) worse than uniform d=2 exp1b; bias=-11.28
+5fc1c8c7	testB_sha_os8hdc_pgrfpn_dsimr_103k	SHA_test	103350	62.22	102.45	69.20	116.87	84.41	88.92	51.9	keep_insight	ep=1500 @630; PGR-Neck cut GAME2 to 84.41 but row-amax drifted ep1000-1500; bias=-2.22
+5fc1c8c7	testC1_noprior_sha_pgr_ler_nano_104k	SHA_test	103581	68.21	111.02	71.01	114.71	91.22	91.96	49.3	discard	ep=1500 @160; uncoupled PGR+LER; bias=-8.73
+5fc1c8c7	testC1_sha_pgr_ler_nano_104k	SHA_test	103838	66.07	111.03	67.25	113.30	86.65	87.58	48.0	discard	ep=1500 @1175; PGR-LER-Nano s42; GAME2 good but LER bias=-17.38
+5fc1c8c7	testC1_sha_pgr_ler_nano_104k_s123	SHA_test	103838	64.63	113.69	64.93	113.41	85.74	85.78	48.0	discard	ep=1500 @1420; PGR-LER-Nano s123; LER bias=-21.60
+5fc1c8c7	testC1_sha_pgr_ler_nano_104k_s2025	SHA_test	103838	65.30	106.99	66.34	111.27	84.73	85.55	48.0	discard	ep=1500 @720; PGR-LER-Nano s2025 (3r 65.33+-0.72 / EMA 66.17+-1.17); bias=-22.58
+5fc1c8c7	testC1_shb_pgr_ler_nano_104k	SHB_test	103838	11.15	16.93	11.82	17.22	16.67	16.76	48.0	discard	ep=1500 @445; PGR-LER-Nano SHB; bias=-8.06
+5fc1c8c7	baseline_sha_s100_os8_plainfpn_224k	SHA_test	225318	57.53	94.31	59.27	94.36	79.50	78.62	72.2	keep_best_sub300k	ep=1500 @335; S100 b2[:4]+dilated_os8+PlainFPN+DSIMR; ep1000-1500 mean=59.23; bias=-8.48; >1k=190.2(-64.6)
+5fc1c8c7	testC2_sha_pgr_ler_tiny_225k	SHA_test	238190	58.58	99.46	58.78	101.17	77.47	77.90	78.5	keep_insight	ep=1500 @1105; PGR cut GAME2 to 77.47/77.90 & EMA to 58.78, but LER >1k bias=-118.3; bias=-19.34
