@@ -96,6 +96,10 @@ def validate_v3_config(cfg: dict[str, Any]) -> None:
             raise ValueError(f"backbone_max_stage2_blocks must be >= 0, got {m_cfg['backbone_max_stage2_blocks']!r}")
         if bool(m_cfg.get("ler_use_persp_prior", False)) and (str(m_cfg.get("neck_type", "")) != "pgr_fpn" or str(m_cfg.get("head_type", "")) != "ler_subpixel"):
             raise ValueError("ler_use_persp_prior=True requires neck_type='pgr_fpn' and head_type='ler_subpixel'.")
+        if "pgr_row_stat_mode" in m_cfg and m_cfg["pgr_row_stat_mode"] is not None:
+            prsm = str(m_cfg["pgr_row_stat_mode"]).lower().strip()
+            if prsm not in ("mean_max", "mean"):
+                raise ValueError(f"pgr_row_stat_mode must be 'mean_max' or 'mean', got {m_cfg['pgr_row_stat_mode']!r}")
         if str(m_cfg.get("neck_type", "")) == "lfi_s2" and str(m_cfg.get("head_type", "")) != "native_s2_dsimr":
             raise ValueError("neck_type='lfi_s2' operates at Stride 2 and requires head_type='native_s2_dsimr'.")
         if "fine_carrier_type" in m_cfg and m_cfg["fine_carrier_type"] is not None:

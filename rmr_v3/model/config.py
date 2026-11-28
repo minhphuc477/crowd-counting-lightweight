@@ -67,7 +67,7 @@ class RMRv3Config:
     sfi_hf_act_mode: str = "tanh"
     sfi_pad_aware_laplacian: bool = False
     lfi_s2_width: int = 16
-
+    pgr_row_stat_mode: str = "mean_max"
     # Region dictionary
     region_sizes_px: tuple[int, ...] = (32, 64, 128)
     region_overlap: float = 0.5
@@ -77,7 +77,6 @@ class RMRv3Config:
     dpw_min_scale_ratio: float = 0.5
     dpw_horizon_pos: float = 0.1
     dpw_tilt_levels: int = 5
-
     # Solver
     enable_solver: bool = True
     iterations: int = 2
@@ -87,12 +86,10 @@ class RMRv3Config:
     detach_y0_for_solver: bool = False
     learned_solver_steps: bool = False
     morozov_gamma_max: float = 1.0
-
     # Head Architecture Types
     fine_carrier_type: str = "standard"
     regional_head_type: str = "probabilistic"
     ebgb_lambda_hurdle: float = 1.0
-
     # Negative-Binomial regional uncertainty
     dispersion_init: float = 50.0
     dispersion_min: float = 0.5
@@ -347,6 +344,8 @@ class RMRv3Config:
             raise ValueError(
                 f"backbone_stride_mode must be 'standard', 'split_s8_s16', 'dilated_os8', or 'os8_hdc', got '{self.backbone_stride_mode}'"
             )
+        if self.pgr_row_stat_mode not in ("mean_max", "mean"):
+            raise ValueError(f"pgr_row_stat_mode must be 'mean_max' or 'mean', got '{self.pgr_row_stat_mode}'")
         if self.fine_carrier_type not in ("standard", "mpc"):
             raise ValueError(f"fine_carrier_type must be 'standard' or 'mpc', got '{self.fine_carrier_type}'")
         if self.regional_head_type not in ("probabilistic", "ebgb"):

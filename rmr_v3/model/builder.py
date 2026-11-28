@@ -135,6 +135,7 @@ def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Modu
         return PGRFPNNeck(
             in_channels=in_channels,
             width=cfg.feature_width,
+            row_stat_mode=str(getattr(cfg, "pgr_row_stat_mode", "mean_max")),
         )
     if cfg.neck_type == "sc_lfi":
         return SCLFINeck(
