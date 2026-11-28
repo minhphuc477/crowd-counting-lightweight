@@ -1,0 +1,63 @@
+method,year,venue,category,kd,backbone,params_m,flops_g,sha_mae,sha_rmse,shb_mae,shb_rmse,qnrf_mae,qnrf_rmse,nwpu_split,nwpu_mae,nwpu_rmse,nwpu_nae,jhu_mae,jhu_rmse,ucf_cc50_mae,ucf_cc50_rmse,fps,fps_device,source_paper
+MCNN,2016,CVPR 2016,Lightweight (<1M),No,3-column CNN,0.13,42.26,110.2,173.2,26.4,41.3,277.0,426.0,test,232.5,714.6,1.063,188.9,483.4,377.6,509.1,129.0,NWPU 576x768,Zhang_2016_MCNN / Wang_2021_NWPU / Sindagi_2020_JHU
+CSRNet,2018,CVPR 2018,Heavyweight,No,VGG-16,16.26,182.69,68.2,115.0,10.6,16.0,135.4,207.4,test,121.3,387.8,0.604,85.9,309.2,266.1,397.5,26.1,NWPU 576x768,Li_2018_CSRNet / Wang_2021_NWPU / Cheng_2025_DHMoE
+DR-ResNet,2018,arXiv 2018,Lightweight (<1M),No,Recursive ResNet-14,0.028,,86.3,124.2,14.5,21.0,,,,,,,,,307.4,421.6,,,Ding_2018_DR_ResNet
+CL (Idrees et al.),2018,ECCV 2018,Heavyweight,No,DenseNet-201,,,,,,,132,191,,,,,,,,,,,Idrees_2018_UCF_QNRF
+SANet,2018,ECCV 2018,Lightweight (<1M),No,Scale Aggregation,0.91,33.55,67.0,104.5,8.4,13.6,152.6,247.3,test,190.6,491.4,0.991,91.1,320.4,258.4,334.9,10.8,NWPU 576x768,Cao_2018_SANet / Wang_2021_NWPU / Sindagi_2020_JHU
+BL (Bayesian+),2019,ICCV 2019,Heavyweight,No,VGG-19,21.50,205.32,62.8,101.8,7.7,12.7,88.7,154.8,test,105.4,454.2,0.203,75.0,299.9,229.3,308.2,34.7,NWPU 576x768,Ma_2019_BL / Wang_2021_NWPU / Shu_2022_ChfL
+C-CNN,2020,ICASSP 2020,Lightweight (<1M),No,Compact CNN,0.073,19.83,88.1,141.7,14.9,22.1,,,,,,,,,,,104.16,Shi_2020 GPU,Shi_2020_CCNN / Chaudhuri_2024_ASFNet
+PCC-Net,2020,IEEE TCSVT 2020,Lightweight (<1M),No,DME+R-HDC+FBS+DULR,0.55,,73.5,124.0,11.0,19.0,148.7,247.3,,,,,,,240.0,315.5,,89 ms,Gao_2020_PCCNet
+CG-DRCN-CC-VGG16,2020,IEEE TPAMI 2020,Heavyweight,No,VGG-16,,,64.0,98.4,8.5,14.4,112.2,176.3,,,,,82.3,328.0,,,,,Sindagi_2020_JHU_CROWD_Plus_Plus
+CG-DRCN-CC-Res101,2020,IEEE TPAMI 2020,Heavyweight,No,ResNet-101,,,60.2,94.0,7.5,12.1,95.5,164.3,,,,,71.0,278.6,,,,,Sindagi_2020_JHU_CROWD_Plus_Plus
+1/4-CSRNet + SKT,2020,ACM MM 2020,Lightweight (KD),Yes,1/4-CSRNet,1.02,13.09,71.55,114.40,7.48,11.68,144.36,234.64,,,,,,,,,,8.88 ms GTX1080 (SHA),Liu_2020_SKT
+1/4-BL + SKT,2020,ACM MM 2020,Lightweight (KD),Yes,1/4-VGG19,1.35,13.06,62.73,102.33,7.98,13.13,96.24,156.82,,,,,,,,,,7.40 ms GTX1080 (SHA),Liu_2020_SKT
+1/4-SANet + SKT,2020,ACM MM 2020,Lightweight (KD),Yes,1/4-SANet,0.058,2.52,78.02,126.58,11.86,19.83,157.46,257.66,,,,,,,,,,11.83 ms GTX1080 (SHA),Liu_2020_SKT
+1/5-CSRNet + SKT,2020,ACM MM 2020,Lightweight (KD),Yes,1/5-CSRNet,0.64,8.45,,118.78,,,,,,,,,,,,,,,Liu_2020_SKT
+DM-Count,2020,NeurIPS 2020,Heavyweight,No,VGG-19,21.50,,59.7,95.7,7.4,11.8,85.6,148.3,test,88.4,388.6,0.169,68.4,283.3,211.0,291.5,,,Wang_2020_DM_Count / Shu_2022_ChfL
+SS-DCNet (cls),2020,IEEE TPAMI 2020,Heavyweight,No,VGG-16,,,56.1,88.9,6.6,10.8,81.9,143.8,,,,,,,179.2,252.8,,,Xiong_2020_SS_DCNet
+SS-DCNet (reg),2020,IEEE TPAMI 2020,Heavyweight,No,VGG-16,,,59.5,95.0,7.7,11.1,92.4,158.7,,,,,,,189.1,287.0,,,Xiong_2020_SS_DCNet
+LCN,2020,Neurocomputing 2020,Lightweight (<1M),No,Lightweight CNN,0.032,,93.3,157.0,15.1,23.3,,,,,,,,,262.0,358.6,,,Wang_2020_MobileCount_TAN_LCN
+MobileCount,2020,Neurocomputing 2020,Lightweight (1-10M),No,MobileNetV2,3.40,16.5,89.4,146.0,9.0,15.4,131.1,222.6,,,,,,,284.8,392.8,,,Ma_2025_ZIP / Cheng_2025_DHMoE / Shang_2026_CPMS_Net
+GL,2021,CVPR 2021,Heavyweight,No,VGG-19,21.50,,61.3,95.4,7.3,11.7,84.3,147.5,test,79.3,346.1,0.180,59.9,259.5,,,,,Wan_2021_GL / Han_2023_STEERER
+P2PNet,2021,ICCV 2021,Heavyweight,No,VGG-16,21.6,104.71,52.74,85.06,6.25,9.9,85.32,154.5,test,77.44,362,,,,172.72,256.18,,0.074 s (APGCC),Song_2021_P2PNet / Chen_2024_APGCC
+SASNet,2021,AAAI 2021,Heavyweight,No,VGG-16,38.90,232.98,53.59,88.38,6.35,9.9,85.2,147.3,,,,,,,161.4,234.46,21.94,DHMoE Table 2,Song_2021_SASNet / FFNet_2024 / Cheng_2025_DHMoE
+ChfL,2022,CVPR 2022,Heavyweight,No,VGG-19,21.51,108.27,57.5,94.3,6.9,11.0,80.3,137.6,test,76.8,343.0,0.171,57.0,235.7,,,,,Shu_2022_ChfL / FFNet_2024
+LCDnet,2023,arXiv 2023,Lightweight (<1M),No,Custom,0.05,4.85,,,,,,,,,,,,,,,166.7,Server (0.006s); 0.05s Xavier; 0.10s Nano,Khan_2023_LCDnet
+STEERER-HRNet,2023,ICCV 2023,Heavyweight,No,HRNet-W48,64.57,94.40,54.5,86.9,5.8,8.5,74.3,128.3,test,63.7,309.8,0.133,54.3,238.3,,,,17.835 ms 640x480,Han_2023_STEERER / Achmadiah_2025_RepSFNet
+STEERER-VGG19,2023,ICCV 2023,Heavyweight,No,VGG-19,,,55.6,87.3,6.8,10.7,76.7,135.1,test,68.3,318.4,0.165,55.4,221.4,,,,,Han_2023_STEERER
+APGCC,2024,ECCV 2024,Heavyweight,No,VGG-16,18.68,751.7,48.8,76.7,5.6,8.7,80.1,136.6,test,71.7,284.4,0.215,54.3,225.9,154.8,205.5,,0.071 s (APGCC),Chen_2024_APGCC / Ma_2025_ZIP
+ASFNet-S,2024,arXiv 2024,Lightweight (1-10M),No,MobileNetV2-based,2.58,2.185,61.09,91.67,11.2,18.0,,,,,,,,,192.1,252.3,,,Chaudhuri_2024_ASFNet
+ASFNet-B,2024,arXiv 2024,Lightweight (1-10M),No,VGG/Fusion,5.69,29.803,59.32,88.67,8.2,11.02,,,,,,,,,106.69,151.49,,,Chaudhuri_2024_ASFNet
+FFNet (ConvNeXt-T),2024,arXiv 2024,Heavyweight,No,ConvNeXt-T,29.02,23.67,48.3,80.5,6.1,9.0,,,val,41.2,113.2,,,,161.1,233.3,,,FFNet_2024
+FFNet (MobileNet-v3),2024,arXiv 2024,Lightweight (1-10M),No,MobileNetV3,3.05,1.51,64.3,109.3,,,,,,,,,,,,,,FLOPs at 512x512,FFNet_2024
+DHMoE,2025,Cluster Computing 2025,Lightweight (KD),Yes,OSNet-1.0 (4.61M teacher),3.68,48.93,59.2,96.1,11.0,19.6,132.1,253.6,test,118.0,481.1,,,,112.4,197.8,175.31,Cheng_2025 GPU (5.70 ms),Cheng_2025_DHMoE
+RepSFNet,2025,IEEE AVSS 2025,Heavyweight,No,RepLKViT,26.06,62.59,54.9,87.6,7.0,11.3,90.7,179.3,test,46.23,132.58,,,,,,,10.42 ms 640x480,Achmadiah_2025_RepSFNet
+Zhao et al.,2025,arXiv 2025,Lightweight (<1M),No,Large-kernel Conv FPN,0.149,1.32,63.4,106.3,7.3,11.2,104.1,172.2,test,102.5,388.6,0.265,,,,,381.7,GTX 1080Ti 576x768 (413.22 RTX3090),Zhao_2025_Embedded
+TCFormer,2025,arXiv 2025,Weakly-Supervised (1-10M),No,5M Transformer,5.52,1.18,64.541,110.052,8.155,14.024,93.566,162.694,test,79.467,360.580,,,,,,,329.60 ms Kunpeng 920 CPU 224x224,Guo_2025_TCFormer
+ZIP-P,2025,arXiv 2025,Lightweight (<1M),No,MobileNetV4-Small-0.5x,0.81,6.46,71.1,109.6,8.2,12.6,96.2,161.8,,,,,,,,,1012.0,RTX 3090 1024x768 (9.9 M1 Pro CPU),Ma_2025_ZIP
+ZIP-N,2025,arXiv 2025,Lightweight (1-10M),No,MobileNetV4-Small,3.36,24.73,58.8,94.6,7.7,12.1,86.4,147.6,,,,,,,,,548.1,RTX 3090 1024x768 (5.2 M1 Pro CPU),Ma_2025_ZIP
+ZIP-T,2025,arXiv 2025,Midweight (10-20M),No,MobileNetV4-Medium,10.64,61.62,56.3,90.5,6.6,9.9,76.0,129.4,,,,,,,,,249.7,RTX 3090 1024x768,Ma_2025_ZIP
+ZIP-S,2025,arXiv 2025,Heavyweight,No,MobileCLIP-S1,33.72,242.68,55.1,88.9,5.8,9.2,73.3,125.0,,,,,,,,,50.9,RTX 3090 1024x768,Ma_2025_ZIP
+ZIP-B,2025,arXiv 2025,Heavyweight,No,CLIP-ConvNeXt-Base,105.60,800.99,47.8,75.0,5.5,8.6,69.4,121.8,test,60.1,299.0,0.104,,,,,,,Ma_2025_ZIP
+HybridCount-S,2026,Pattern Recognition 2026,Lightweight (KD),Yes,Multi-scale ViT + GAT,0.22,0.043,52.25,85.64,7.25,10.43,93.45,150.31,,,,,17.85,24.30,,,92,RTX 3090 (50 CPU; 27 Xavier NX),Jayanthan_2026_HybridCount
+HybridCount-T,2026,Pattern Recognition 2026,Heavyweight,No,Multi-scale ViT + GAT Teacher,24.00,3.83,49.95,80.64,6.07,9.34,91.20,145.67,,,,,14.57,20.10,,,11.50,JHU Table 10,Jayanthan_2026_HybridCount
+CPMS-Net,2026,JKSUCIS / Springer 2026,Lightweight (<1M),No,Cooperative Perception,0.12,2.40,72.3,115.2,10.8,17.0,126.7,201.0,,,,,,,,,110.29,RTX 4070 (1.53 Jetson Nano),Shang_2026_CPMS_Net
+TinyCount,2024,JRTIP 2024,Lightweight (<1M),No,Custom,0.06,0.16,78.2,120.8,10.8,18.4,134.7,223.3,,,,,,,,,164.98,RTX 4070 (CPMS-Net); 23.91 ms Kunpeng CPU,Guo_2025_TCFormer / Shang_2026_CPMS_Net
+TDF-CNN,2018,AAAI 2018,Lightweight (<1M),No,Top-Down Feedback CNN,0.13,,97.5,145.1,20.7,32.8,,,,,,,,,354.7,491.4,,,Shi_2020_CCNN / Cheng_2025_DHMoE
+Lw-Count,2022,IEEE TCSVT 2022,Lightweight (<1M),No,Custom,0.07,,69.7,100.5,10.1,12.4,149.7,238.4,,,,,,,,,232.5,Zhao_2025 Table 1,Zhao_2025_Embedded
+LSANet,2022,Neurocomputing 2022,Lightweight (<1M),No,Custom,0.20,14.4,66.1,110.2,8.6,13.9,112.3,186.9,,,,,,,,,,,Ma_2025_ZIP
+STRmt,2024,CCPE 2024,Lightweight (<1M),No,State-Transition,0.24,2.04,64.7,111.8,7.6,11.8,,,test,120.1,435.8,0.321,,,,,188.2,Zhao_2025 Table 1,Zhao_2025_Embedded
+EdgeCount-S,2025,IEEE TCSVT 2025,Lightweight (KD),Yes,Custom,0.12,,74.04,119.35,8.58,13.38,107.30,183.34,,,,,20.48,28.91,,,18.52,HybridCount Table 9,Jayanthan_2026_HybridCount
+EdgeCount-T,2025,IEEE TCSVT 2025,Lightweight (1-10M),No,Custom,1.32,,68.95,118.64,8.07,13.72,111.43,189.16,,,,,24.65,29.12,,,15.51,HybridCount Table 9,Jayanthan_2026_HybridCount
+LMSNet,2024,2024,Lightweight (<1M),No,Custom,0.73,,62.9,108.4,8.2,13.5,110.7,178.7,,,,,,,,,,,Guo_2025_TCFormer
+LMSFFNet,2023,IEEE TGRS 2023,Lightweight (1-10M),No,Custom,4.58,14.9,85.85,139.90,9.20,15.10,112.80,201.60,,,,,23.85,30.69,,,5.75,HybridCount Table 9,Jayanthan_2026_HybridCount / FFNet_2024
+PDDNet,2023,Applied Intelligence 2023,Lightweight (1-10M),No,Custom,1.10,,72.6,112.2,10.3,17.0,130.2,246.6,test,91.5,381.0,,,,,,,,Guo_2025_TCFormer / Shang_2026_CPMS_Net
+GAPNet,2023,FGCS 2023,Lightweight (1-10M),No,GhostNet,2.85,,67.1,110.4,9.8,15.2,118.5,217.2,test,174.1,514.7,,,,202.8,246.9,,,Cheng_2025_DHMoE / Achmadiah_2025_RepSFNet
+LSKD,2026,2026,Lightweight (KD),Yes,Custom,2.65,,63.7,102.9,8.9,12.5,143.7,239.2,,,,,,,,,,,Shang_2026_CPMS_Net
+PET,2023,ICCV 2023,Heavyweight,No,VGG-16 + Transformer,20.90,960.8,49.3,78.8,6.2,9.7,79.5,144.3,test,74.4,328.5,,58.5,238.0,159.9,223.7,,0.097 s (APGCC),Chen_2024_APGCC / Ma_2025_ZIP / Cheng_2025_DHMoE
+CLTR,2022,ECCV 2022,Heavyweight,No,ResNet-50 + Transformer,43.5,218.0,56.9,95.2,6.5,10.6,85.8,141.3,test,74.3,333.8,0.165,59.5,240.6,,,,0.107 s (APGCC),Chen_2024_APGCC / Ma_2025_ZIP
+MAN,2022,CVPR 2022,Heavyweight,No,VGG-19,30.96,105.85,56.8,90.3,,,77.3,131.5,test,76.5,323.0,0.170,53.4,209.9,,,,,Han_2023_STEERER / FFNet_2024 / Ma_2025_ZIP
+CLIP-EBC,2024,arXiv 2024,Heavyweight,No,CLIP,97.1,978.0,52.5,85.9,6.6,10.5,80.3,139.3,test,61.3,278.4,0.148,,,,,,,Ma_2025_ZIP
+Gramformer,2024,2024,Heavyweight,No,VGG-19,29.0,118.11,54.7,87.1,,,76.7,129.5,test,72.5,316.4,0.160,,,,,,12.78 ms 640x480,Achmadiah_2025_RepSFNet / Ma_2025_ZIP
+CAN,2019,CVPR 2019,Heavyweight,No,VGG-16,18.10,218.20,62.3,100.0,7.8,12.2,107.0,183.0,test,106.3,386.5,0.295,100.1,314.0,212.2,243.7,22.0,NWPU 576x768,Wang_2021_NWPU / Liu_2020_SKT / Cheng_2025_DHMoE
+SFCN,2019,CVPR 2019 / TPAMI 2020,Heavyweight,No,ResNet-101,38.60,272.76,64.8,107.5,7.6,13.0,102.0,171.4,test,105.7,424.1,0.254,77.5,297.6,214.2,318.2,8.8,NWPU 576x768,Wang_2021_NWPU / Cheng_2025_DHMoE
