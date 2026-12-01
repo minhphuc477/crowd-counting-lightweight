@@ -64,3 +64,4 @@ c12cb699	exp6_sha_dilated_os8_lfi_99k_s2025	SHA_test	99766	65.06	103.98	67.14	10
 32277457	baseline_shb_s100_os8_plainfpn_224k_s123	SHB_test	225318	10.76	16.48	12.83	19.02	17.65	16.76	72.6	keep_s100_shb	ep=1500 @90; early best & late drift; bias=-7.22
 32277457	baseline_shb_s100_os8_plainfpn_224k_s2025	SHB_test	225318	10.60	15.52	11.44	16.59	15.72	16.20	72.6	keep_s100_shb	ep=1500 @880; (3-seed 10.09+-1.02 / EMA 11.75+-0.97); bias=-8.22
 32277457	testC1_qnrf_pgr_ler_nano_104k	UCF_QNRF_test	103838	96.95	163.38	98.50	167.97	128.59	129.00	48.0	discard	ep=1000 @660; PGR-LER-Nano QNRF; LER bias=-42.75; >1k=238.5(-80.6)
+7373c757	baseline_qnrf_s100_os8_plainfpn_224k	UCF_QNRF_test	225318	102.35	170.39	107.27	188.74	129.18	131.29	72.2	keep_s100_qnrf	ep=1000 @470; S100 b2[:4]+dilated_os8+PlainFPN+DSIMR; tail750-1000=106.36; bias=-53.92; >1k=253.3(-108.0); >3k=334.4(-211.4); NAE=0.157
