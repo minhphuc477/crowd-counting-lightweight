@@ -2,11 +2,11 @@
 
 Full-text academic papers converted from PDF to Markdown using **`academic-pdf2md`** (`fast` engine: PyMuPDF4LLM + RapidOCR) for **Lightweight Crowd Counting & Frequency/Laplacian FPN** research.
 
-- **Total tracked papers:** 41
+- **Total tracked papers:** 48
 - **Categories:** 6 (mirrored across `Paper/` and `markdown/`)
-- **Total extracted figure assets:** 1026
+- **Total extracted figure assets:** 1183
 - **Benchmark results table:** [paper_results.csv](paper_results.csv)
-- **Last Index Update:** 2026-11-28 21:16:43 UTC
+- **Last Index Update:** 2026-12-01 13:32:36 UTC
 
 ## 01 · Foundations & Architectural Building Blocks (Backbones, Norm, Activations, Upsampling) (9)
 
@@ -30,7 +30,7 @@ Full-text academic papers converted from PDF to Markdown using **`academic-pdf2m
 | 2025 | Shi | HS FPN High Frequency and Spatial Perception FPN | [Shi_2025_HS_FPN_High_Frequency_and_Spatial_Perception_FPN.md](02_frequency_and_fpn_necks/Shi_2025_HS_FPN_High_Frequency_and_Spatial_Perception_FPN/Shi_2025_HS_FPN_High_Frequency_and_Spatial_Perception_FPN.md) | [PDF](../Paper/02_frequency_and_fpn_necks/Shi_2025_HS_FPN_High_Frequency_and_Spatial_Perception_FPN.pdf) | 45 imgs |
 | 2022 | Shu | ChfL Crowd Counting in the Frequency Domain | [Shu_2022_ChfL_Crowd_Counting_in_the_Frequency_Domain.md](02_frequency_and_fpn_necks/Shu_2022_ChfL_Crowd_Counting_in_the_Frequency_Domain/Shu_2022_ChfL_Crowd_Counting_in_the_Frequency_Domain.md) | [PDF](../Paper/02_frequency_and_fpn_necks/Shu_2022_ChfL_Crowd_Counting_in_the_Frequency_Domain.pdf) | 26 imgs |
 
-## 03 · Lightweight, Edge & Distillation Crowd Counting (15)
+## 03 · Lightweight, Edge & Distillation Crowd Counting (19)
 
 | Year | First Author | Title | Markdown | PDF | Figures |
 |---|---|---|---|---|---|
@@ -49,8 +49,12 @@ Full-text academic papers converted from PDF to Markdown using **`academic-pdf2m
 | 2025 | Cheng | Towards Trustworthy Crowd Counting by Distillation (DHMoE) | [Towards-trustworthy-crowd-counting-by-distillation-hierarchical-mixture-of-experts-for-edge.md](03_lightweight_and_edge_crowd_counting/Towards-trustworthy-crowd-counting-by-distillation-hierarchical-mixture-of-experts-for-edge/Towards-trustworthy-crowd-counting-by-distillation-hierarchical-mixture-of-experts-for-edge.md) | [PDF](../Paper/03_lightweight_and_edge_crowd_counting/Towards-trustworthy-crowd-counting-by-distillation-hierarchical-mixture-of-experts-for-edge.pdf) | 22 imgs |
 | 2026 | Shang | CPMS Net Lightweight Cooperative Perception Multi Scale | [Shang_2026_CPMS_Net_Lightweight_Cooperative_Perception_Multi_Scale.md](03_lightweight_and_edge_crowd_counting/Shang_2026_CPMS_Net_Lightweight_Cooperative_Perception_Multi_Scale/Shang_2026_CPMS_Net_Lightweight_Cooperative_Perception_Multi_Scale.md) | [PDF](../Paper/03_lightweight_and_edge_crowd_counting/Shang_2026_CPMS_Net_Lightweight_Cooperative_Perception_Multi_Scale.pdf) | 26 imgs |
 | 2026 | Jayanthan | HybridCount-S (Pattern Recognition 2026) | [1-s2.0-S0031320326000063-main.md](03_lightweight_and_edge_crowd_counting/1-s2.0-S0031320326000063-main/1-s2.0-S0031320326000063-main.md) | [PDF](../Paper/03_lightweight_and_edge_crowd_counting/1-s2.0-S0031320326000063-main.pdf) | 28 imgs |
+| 2022 | Ma | FusionCount Efficient Crowd Counting Multiscale Feature Fusion | [Ma_2022_FusionCount_Efficient_Crowd_Counting_Multiscale_Feature_Fusion.md](03_lightweight_and_edge_crowd_counting/Ma_2022_FusionCount_Efficient_Crowd_Counting_Multiscale_Feature_Fusion/Ma_2022_FusionCount_Efficient_Crowd_Counting_Multiscale_Feature_Fusion.md) | [PDF](../Paper/03_lightweight_and_edge_crowd_counting/Ma_2022_FusionCount_Efficient_Crowd_Counting_Multiscale_Feature_Fusion.pdf) | 11 imgs |
+| 2024 | Wang | DKD Efficient Crowd Counting via Dual Knowledge Distillation | [Wang_2024_DKD_Efficient_Crowd_Counting_via_Dual_Knowledge_Distillation.md](03_lightweight_and_edge_crowd_counting/Wang_2024_DKD_Efficient_Crowd_Counting_via_Dual_Knowledge_Distillation/Wang_2024_DKD_Efficient_Crowd_Counting_via_Dual_Knowledge_Distillation.md) | [PDF](../Paper/03_lightweight_and_edge_crowd_counting/Wang_2024_DKD_Efficient_Crowd_Counting_via_Dual_Knowledge_Distillation.pdf) | 37 imgs |
+| 2025 | Khan | WKD Crowd Counting at the Edge Weighted Knowledge Distillation | [Khan_2025_WKD_Crowd_Counting_at_the_Edge_Weighted_Knowledge_Distillation.md](03_lightweight_and_edge_crowd_counting/Khan_2025_WKD_Crowd_Counting_at_the_Edge_Weighted_Knowledge_Distillation/Khan_2025_WKD_Crowd_Counting_at_the_Edge_Weighted_Knowledge_Distillation.md) | [PDF](../Paper/03_lightweight_and_edge_crowd_counting/Khan_2025_WKD_Crowd_Counting_at_the_Edge_Weighted_Knowledge_Distillation.pdf) | 20 imgs |
+| 2026 | Raza | LSKD Lightweight Self Knowledge Distillation Crowd Counting | [Raza_2026_LSKD_Lightweight_Self_Knowledge_Distillation_Crowd_Counting.md](03_lightweight_and_edge_crowd_counting/Raza_2026_LSKD_Lightweight_Self_Knowledge_Distillation_Crowd_Counting/Raza_2026_LSKD_Lightweight_Self_Knowledge_Distillation_Crowd_Counting.md) | [PDF](../Paper/03_lightweight_and_edge_crowd_counting/Raza_2026_LSKD_Lightweight_Self_Knowledge_Distillation_Crowd_Counting.pdf) | 26 imgs |
 
-## 04 · Heavyweight, Transformer & Point-Localization Crowd Counting (8)
+## 04 · Heavyweight, Transformer & Point-Localization Crowd Counting (11)
 
 | Year | First Author | Title | Markdown | PDF | Figures |
 |---|---|---|---|---|---|
@@ -62,6 +66,9 @@ Full-text academic papers converted from PDF to Markdown using **`academic-pdf2m
 | 2024 | Chen | APGCC Auxiliary Point Guidance Crowd Counting | [Chen_2024_APGCC_Auxiliary_Point_Guidance_Crowd_Counting.md](04_sota_and_point_architectures/Chen_2024_APGCC_Auxiliary_Point_Guidance_Crowd_Counting/Chen_2024_APGCC_Auxiliary_Point_Guidance_Crowd_Counting.md) | [PDF](../Paper/04_sota_and_point_architectures/Chen_2024_APGCC_Auxiliary_Point_Guidance_Crowd_Counting.pdf) | 12 imgs |
 | 2025 | Achmadiah | RepSFNet Single Fusion Network Structural Reparameterization | [Achmadiah_2025_RepSFNet_Single_Fusion_Network_Structural_Reparameterization.md](04_sota_and_point_architectures/Achmadiah_2025_RepSFNet_Single_Fusion_Network_Structural_Reparameterization/Achmadiah_2025_RepSFNet_Single_Fusion_Network_Structural_Reparameterization.md) | [PDF](../Paper/04_sota_and_point_architectures/Achmadiah_2025_RepSFNet_Single_Fusion_Network_Structural_Reparameterization.pdf) | 7 imgs |
 | 2025 | Guo | TCFormer 5M Parameter Transformer Crowd Counting | [Guo_2025_TCFormer_5M_Parameter_Transformer_Crowd_Counting.md](04_sota_and_point_architectures/Guo_2025_TCFormer_5M_Parameter_Transformer_Crowd_Counting/Guo_2025_TCFormer_5M_Parameter_Transformer_Crowd_Counting.md) | [PDF](../Paper/04_sota_and_point_architectures/Guo_2025_TCFormer_5M_Parameter_Transformer_Crowd_Counting.pdf) | 32 imgs |
+| 2023 | Liu | PET Point Query Quadtree Crowd Counting Localization | [Liu_2023_PET_Point_Query_Quadtree_Crowd_Counting_Localization.md](04_sota_and_point_architectures/Liu_2023_PET_Point_Query_Quadtree_Crowd_Counting_Localization/Liu_2023_PET_Point_Query_Quadtree_Crowd_Counting_Localization.md) | [PDF](../Paper/04_sota_and_point_architectures/Liu_2023_PET_Point_Query_Quadtree_Crowd_Counting_Localization.pdf) | 14 imgs |
+| 2024 | Lin | Gramformer Learning Crowd Counting Graph Modulated Transformer | [Lin_2024_Gramformer_Learning_Crowd_Counting_Graph_Modulated_Transformer.md](04_sota_and_point_architectures/Lin_2024_Gramformer_Learning_Crowd_Counting_Graph_Modulated_Transformer/Lin_2024_Gramformer_Learning_Crowd_Counting_Graph_Modulated_Transformer.md) | [PDF](../Paper/04_sota_and_point_architectures/Lin_2024_Gramformer_Learning_Crowd_Counting_Graph_Modulated_Transformer.pdf) | 32 imgs |
+| 2024 | Ma | CLIP EBC Enhanced Blockwise Classification Crowd Counting | [Ma_2024_CLIP_EBC_Enhanced_Blockwise_Classification_Crowd_Counting.md](04_sota_and_point_architectures/Ma_2024_CLIP_EBC_Enhanced_Blockwise_Classification_Crowd_Counting/Ma_2024_CLIP_EBC_Enhanced_Blockwise_Classification_Crowd_Counting.md) | [PDF](../Paper/04_sota_and_point_architectures/Ma_2024_CLIP_EBC_Enhanced_Blockwise_Classification_Crowd_Counting.pdf) | 17 imgs |
 
 ## 05 · Point-Supervised Losses & Density Formulations (3)
 

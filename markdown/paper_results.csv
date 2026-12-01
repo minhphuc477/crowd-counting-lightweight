@@ -53,11 +53,17 @@ LMSNet,2024,2024,Lightweight (<1M),No,Custom,0.73,,62.9,108.4,8.2,13.5,110.7,178
 LMSFFNet,2023,IEEE TGRS 2023,Lightweight (1-10M),No,Custom,4.58,14.9,85.85,139.90,9.20,15.10,112.80,201.60,,,,,23.85,30.69,,,5.75,HybridCount Table 9,Jayanthan_2026_HybridCount / FFNet_2024
 PDDNet,2023,Applied Intelligence 2023,Lightweight (1-10M),No,Custom,1.10,,72.6,112.2,10.3,17.0,130.2,246.6,test,91.5,381.0,,,,,,,,Guo_2025_TCFormer / Shang_2026_CPMS_Net
 GAPNet,2023,FGCS 2023,Lightweight (1-10M),No,GhostNet,2.85,,67.1,110.4,9.8,15.2,118.5,217.2,test,174.1,514.7,,,,202.8,246.9,,,Cheng_2025_DHMoE / Achmadiah_2025_RepSFNet
-LSKD,2026,2026,Lightweight (KD),Yes,Custom,2.65,,63.7,102.9,8.9,12.5,143.7,239.2,,,,,,,,,,,Shang_2026_CPMS_Net
-PET,2023,ICCV 2023,Heavyweight,No,VGG-16 + Transformer,20.90,960.8,49.3,78.8,6.2,9.7,79.5,144.3,test,74.4,328.5,,58.5,238.0,159.9,223.7,,0.097 s (APGCC),Chen_2024_APGCC / Ma_2025_ZIP / Cheng_2025_DHMoE
+LSKD,2026,Sci. J. Eng. Res. 2026,Lightweight (KD),Yes,Custom,2.65,10.23,63.17,102.95,8.94,11.51,143.7,239.2,,,,,,,223.88,341.72,,,Shang_2026_CPMS_Net / Raza_2026_LSKD
+PET,2023,ICCV 2023,Heavyweight,No,VGG-16 + Transformer,20.90,960.8,49.34,78.77,6.19,9.69,79.53,144.32,test,74.4,328.5,,58.5,238.0,159.9,223.7,,0.097 s (APGCC),Chen_2024_APGCC / Ma_2025_ZIP / Cheng_2025_DHMoE / Liu_2023_PET
 CLTR,2022,ECCV 2022,Heavyweight,No,ResNet-50 + Transformer,43.5,218.0,56.9,95.2,6.5,10.6,85.8,141.3,test,74.3,333.8,0.165,59.5,240.6,,,,0.107 s (APGCC),Chen_2024_APGCC / Ma_2025_ZIP
 MAN,2022,CVPR 2022,Heavyweight,No,VGG-19,30.96,105.85,56.8,90.3,,,77.3,131.5,test,76.5,323.0,0.170,53.4,209.9,,,,,Han_2023_STEERER / FFNet_2024 / Ma_2025_ZIP
-CLIP-EBC,2024,arXiv 2024,Heavyweight,No,CLIP,97.1,978.0,52.5,85.9,6.6,10.5,80.3,139.3,test,61.3,278.4,0.148,,,,,,,Ma_2025_ZIP
-Gramformer,2024,2024,Heavyweight,No,VGG-19,29.0,118.11,54.7,87.1,,,76.7,129.5,test,72.5,316.4,0.160,,,,,,12.78 ms 640x480,Achmadiah_2025_RepSFNet / Ma_2025_ZIP
+CLIP-EBC,2024,arXiv 2024,Heavyweight,No,CLIP,97.1,978.0,52.5,85.9,6.6,10.5,80.3,139.3,test,61.3,278.4,0.148,,,,,,,Ma_2025_ZIP / Ma_2024_CLIP_EBC
+Gramformer,2024,AAAI 2024,Heavyweight,No,VGG-19,29.0,118.11,54.7,87.1,,,76.7,129.5,test,72.5,316.4,0.160,53.1,228.1,,,,12.78 ms 640x480,Achmadiah_2025_RepSFNet / Ma_2025_ZIP / Lin_2024_Gramformer
 CAN,2019,CVPR 2019,Heavyweight,No,VGG-16,18.10,218.20,62.3,100.0,7.8,12.2,107.0,183.0,test,106.3,386.5,0.295,100.1,314.0,212.2,243.7,22.0,NWPU 576x768,Wang_2021_NWPU / Liu_2020_SKT / Cheng_2025_DHMoE
 SFCN,2019,CVPR 2019 / TPAMI 2020,Heavyweight,No,ResNet-101,38.60,272.76,64.8,107.5,7.6,13.0,102.0,171.4,test,105.7,424.1,0.254,77.5,297.6,214.2,318.2,8.8,NWPU 576x768,Wang_2021_NWPU / Cheng_2025_DHMoE
+FusionCount,2022,ICIP 2022,Heavyweight,No,VGG-16,,815.00 (1080p),62.2,101.2,6.9,11.8,,,,,,,,,,,,,Ma_2022_FusionCount
+MCNN + WKD,2025,Scientific Reports 2025,Lightweight (KD),Yes,MCNN (CSRNet teacher),0.13,,91.9,,22.3,,,,,,,,,,,,,,Khan_2025_WKD
+DroneNet + WKD,2025,Scientific Reports 2025,Lightweight (KD),Yes,DroneNet (CSRNet teacher),0.15,,83.9,,19.6,,,,,,,,,,,,,,Khan_2025_WKD
+LCDnet + WKD,2025,Scientific Reports 2025,Lightweight (KD),Yes,LCDnet (CSRNet teacher),0.05,,107.9,,26.3,,,,,,,,,,,,,,Khan_2025_WKD
+CLIP-EBC (ResNet50),2024,arXiv 2024,Heavyweight,No,CLIP-RN50,,,54.0,83.2,6.0,10.1,80.5,136.6,,,,,,,,,,,Ma_2024_CLIP_EBC
+CLIP-EBC (ViT-L/14),2024,arXiv 2024,Heavyweight,No,CLIP-ViT-L/14,,,,,,,,,test,58.2,268.5,,,,,,,,Ma_2024_CLIP_EBC
