@@ -50,10 +50,13 @@ Every decision below is grounded in `EXPERIMENTS.tsv`, `markdown/paper_results.c
 - **Explicit Failure Modes to Monitor:**
   1. **Block-boundary seam artifacts:** Hard non-overlapping block Softmax can split a head straddling two blocks $B_k, B_{k'}$ (check `GAME2/GAME3` and visual density maps; mitigate if needed via overlapping/shifted window or strided sub-cell partition only if `GAME` degrades).
   2. **Coarse-branch capacity/RF confounder:** Must isolate `OS=16` RF gain (`Gate-0`) before attributing any gain to `CSF-MR`.
+- **Prior-Art & Novelty Audit (Verified 2026-12-01):**
+  - **Crowd/Object Counting Verdict (`NOVEL_IN_CROWD_COUNTING`):** 0 exact matches across 2017–2026 literature (`DualCount` 2026 uses soft L2 per-instance mass loss on detected points; `PMRL` TCSVT 2023 uses loss-only multi-res zero-sum residuals; `ZIP` 2025 / `CLIP-EBC` apply Softmax over scalar count bins at one coarse stride; `S-DCNet` uses non-conservative convex replacement; `HMoDE`/`STEERER` normalize across experts/channels; `CARAFE`/`FADE`/`SAPA` use gather-normalized feature upsampling vs CSF-MR scatter/block mass conservation).
+  - **Cross-Domain Precedent (`PARTIAL_OVERLAP` — Mandatory Citation):** **Harder et al. (JMLR 2023 / arXiv:2208.05424)** introduced the Softmax Conservation Layer (`SmCL`) for climate downscaling (0 crowd counting citations), where coarse block totals $h_j(X)$ are *known observed low-res physical inputs*. CSF-MR differentiates explicitly by jointly learning both latent coarse mass/zero-support $M_k(x_{\text{coarse}})$ and fine Nyquist intra-block allocation $p_{\text{fine}}(v \mid B_k)$ from RGB imagery under opposing receptive-field biases (`<300k` params).
 
 ## ADR-006: Phased Falsifiable 5-Dataset Experimental Plan
-- **Gate-0 (RF Isolation Control, 1 config, no new code):**
-  - Run `S100 b2[:6] standard OS=16 + PlainFPN + DSIMR` (`~225k`) on **SHB** and **QNRF** (and **SHA** seed 42) to isolate whether `dilated_os8` + `b2[:4]` truncation caused the SHB/QNRF regression (`11.75` / `107.27`).
+- **Gate-0 (RF Isolation Control, 0-param delta, no new code):**
+  - Run `S100 b2[:4] standard OS=16 + PlainFPN + DSIMR` (`225,318` params — exact 0-param delta vs `baseline_*_s100_os8_plainfpn_224k`, whereas `b2[:6]` is `340,614` > `300k`) on **SHA**, **SHB**, and **QNRF** (`configs/benchmarks/gate0_rf/`) to isolate whether `dilated_os8` caused the SHB/QNRF regression (`11.75` / `107.27`).
 - **Gate-1 (`CSF-MR` Prototype & Ablations on SHA, SHB, QNRF — `<= 300k`, `0%` KD):**
   - Compare `Dual-RF Backbone + PlainFPN + DSIMR` (flat baseline, same params/RF) vs. `Dual-RF Backbone + CSF-MR` (measure disintegration) on SHA (3 seeds), SHB, QNRF.
   - **Kill criterion:** If `CSF-MR` does not beat the matched-RF flat `DSIMR` control on `Final EMA MAE` and `GAME2` across at least 2/3 datasets while keeping `CPU 1T 512x512 <= 85 ms`, discard `CSF-MR`.
