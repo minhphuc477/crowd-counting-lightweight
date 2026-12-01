@@ -7,6 +7,7 @@
 - **450-Line Hard Limit:** Keep every `.py` file under `rmr_core/` and `rmr_v3/` strictly `<= 450` lines.
 
 ## 2. Anti-Drift & Token-Economy Rules
+- **Graphify-First Navigation:** Before globbing, grepping, or reading multiple raw `.py` files, read `graphify-out/GRAPH_REPORT.md` or run `graphify explain "<symbol>"` / `graphify path "A" "B"` to locate exact files/call-paths with minimal tokens. Run `graphify update . --force` after structural code changes.
 - **Concise Answers Only:** State root cause -> exact architectural/math change -> verification command/result. No filler, no repeating prior context.
 - **Quiet Verification:** Run targeted `pytest -q` and grep/print summary metrics only; never flood context with verbose logs.
 - **Simplicity Gate:** Complexity is guilty until proven innocent. A change that adds complexity without clear metric/runtime gain must be discarded.

@@ -785,126 +785,6 @@
     "ast_hash": "debbb107171c84663a622a5ce62cc0c6",
     "semantic_hash": ""
   },
-  "configs/benchmarks/sfi_v2_matrix/jhu_m0_additive.yaml": {
-    "mtime": 1795176608.9109645,
-    "seen": 1795370162.1309114,
-    "ast_hash": "1574d0562b07eff6bfc71a783316da90",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/jhu_m1_full_sfi_v2.yaml": {
-    "mtime": 1795176611.3581812,
-    "seen": 1795370162.1309137,
-    "ast_hash": "2e72edd5ed1803b70e6d1f1e0898a945",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/jhu_m2_simplified_sfi.yaml": {
-    "mtime": 1795176613.7411249,
-    "seen": 1795370162.1309164,
-    "ast_hash": "b6f7203fc6423cfbd081f4d1fb56a749",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/jhu_m3_simplified_sfi_no_hdc.yaml": {
-    "mtime": 1795176616.0609,
-    "seen": 1795370162.1309185,
-    "ast_hash": "be332a96b2dc11a9d28a812646e904d5",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/nwpu_m0_additive.yaml": {
-    "mtime": 1795176618.4752004,
-    "seen": 1795370162.130921,
-    "ast_hash": "f55140f3f51021c992914e65cdcce52d",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/nwpu_m1_full_sfi_v2.yaml": {
-    "mtime": 1795176620.908662,
-    "seen": 1795370162.130923,
-    "ast_hash": "50f40109ef1e6ae47b6b057cc03294b4",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/nwpu_m2_simplified_sfi.yaml": {
-    "mtime": 1795176623.3152058,
-    "seen": 1795370162.1309257,
-    "ast_hash": "8f14951688ad52a088e5c7ca91b51a5f",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/nwpu_m3_simplified_sfi_no_hdc.yaml": {
-    "mtime": 1795176625.7926302,
-    "seen": 1795370162.130928,
-    "ast_hash": "dd1ac9b3df77e21c0daf39f986a83260",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/qnrf_m0_additive.yaml": {
-    "mtime": 1795176598.899012,
-    "seen": 1795370162.1309307,
-    "ast_hash": "95005c804dd2973433106a7da60d4d23",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/qnrf_m1_full_sfi_v2.yaml": {
-    "mtime": 1795176601.577361,
-    "seen": 1795370162.130933,
-    "ast_hash": "d1387c3f392c70c37b1095a58f046c6d",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/qnrf_m2_simplified_sfi.yaml": {
-    "mtime": 1795176603.9073095,
-    "seen": 1795370162.130935,
-    "ast_hash": "c569f6b73ffbacf0add2f29fc9f44ea2",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/qnrf_m3_simplified_sfi_no_hdc.yaml": {
-    "mtime": 1795176606.5137146,
-    "seen": 1795370162.1309378,
-    "ast_hash": "225071320f6aa5f3644a0cd05a44e345",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/sha_m0_additive.yaml": {
-    "mtime": 1795176580.0130434,
-    "seen": 1795370162.1309402,
-    "ast_hash": "e5582822d884ef86400922281b5d054b",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/sha_m1_full_sfi_v2.yaml": {
-    "mtime": 1795176582.469882,
-    "seen": 1795370162.130942,
-    "ast_hash": "fa191ed1bb2486ad72c35ca1bc11be67",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/sha_m2_simplified_sfi.yaml": {
-    "mtime": 1795176584.838886,
-    "seen": 1795370162.1309443,
-    "ast_hash": "a8cfb7ff7a5090410f0114450eb3811e",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/sha_m3_simplified_sfi_no_hdc.yaml": {
-    "mtime": 1795176587.1574664,
-    "seen": 1795370162.1309464,
-    "ast_hash": "5d2a7d41ceaf2eaf981c05c5285ad82b",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/shb_m0_additive.yaml": {
-    "mtime": 1795176589.4981208,
-    "seen": 1795370162.1309485,
-    "ast_hash": "d98a1ce4da32429bed607e731d8fb536",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/shb_m1_full_sfi_v2.yaml": {
-    "mtime": 1795176591.911107,
-    "seen": 1795370162.130951,
-    "ast_hash": "0ea3c4fc13aa56c43d93c3ad59a637e8",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/shb_m2_simplified_sfi.yaml": {
-    "mtime": 1795176594.2525032,
-    "seen": 1795370162.1309533,
-    "ast_hash": "223286dff087a3bd47b8513db98f9973",
-    "semantic_hash": ""
-  },
-  "configs/benchmarks/sfi_v2_matrix/shb_m3_simplified_sfi_no_hdc.yaml": {
-    "mtime": 1795176596.6092212,
-    "seen": 1795370162.1309555,
-    "ast_hash": "931d16a3ff3786a3726a4a7bc65687d7",
-    "semantic_hash": ""
-  },
   "configs/experiments_pr_sfi/axis_a_v0_additive.yaml": {
     "mtime": 1795016306.6817708,
     "seen": 1795370162.1309578,
@@ -6012,9 +5892,9 @@
     "semantic_hash": ""
   },
   "rmr_core/backbones.py": {
-    "mtime": 1791669135.5511727,
-    "seen": 1795370162.1326926,
-    "ast_hash": "034818d66934df9eec4d1bab3c86048d",
+    "mtime": 1795837725.152196,
+    "seen": 1796132422.17616,
+    "ast_hash": "7ec78946b51c9316a185647772772ea8",
     "semantic_hash": ""
   },
   "rmr_core/cell_loss.py": {
@@ -6036,9 +5916,9 @@
     "semantic_hash": ""
   },
   "rmr_core/data.py": {
-    "mtime": 1794469303.4724085,
-    "seen": 1795370162.132698,
-    "ast_hash": "95a1b6a5fbcbe3daf8df6bb8bfb1819f",
+    "mtime": 1795613274.2035472,
+    "seen": 1796132422.176167,
+    "ast_hash": "63b93162f3157467f985256b6eccdfb1",
     "semantic_hash": ""
   },
   "rmr_core/density_activation.py": {
@@ -6066,9 +5946,9 @@
     "semantic_hash": ""
   },
   "rmr_core/heads.py": {
-    "mtime": 1795004812.529441,
-    "seen": 1795370162.1327052,
-    "ast_hash": "788f7ce2f97553f04f3e4861c1fc8064",
+    "mtime": 1795837861.1611161,
+    "seen": 1796132422.1761746,
+    "ast_hash": "da12dd54cff50ba5a45484bd745351c7",
     "semantic_hash": ""
   },
   "rmr_core/losses.py": {
@@ -6102,9 +5982,9 @@
     "semantic_hash": ""
   },
   "rmr_core/necks/__init__.py": {
-    "mtime": 1795016262.5655186,
-    "seen": 1795370162.132714,
-    "ast_hash": "7eb40a2bba9498d23c203a248670d4b2",
+    "mtime": 1795837838.2865653,
+    "seen": 1796132422.176187,
+    "ast_hash": "0fbea7549125df32fb090e77c32ec17a",
     "semantic_hash": ""
   },
   "rmr_core/necks/additive.py": {
@@ -6174,9 +6054,9 @@
     "semantic_hash": ""
   },
   "rmr_core/necks/sfi.py": {
-    "mtime": 1795016135.5863056,
-    "seen": 1795370162.13273,
-    "ast_hash": "a5f548bc970b42996260734e3838c782",
+    "mtime": 1795700449.7502506,
+    "seen": 1796132422.1762223,
+    "ast_hash": "d1765c3892801b8b23102a0e9ff53d97",
     "semantic_hash": ""
   },
   "rmr_core/operators/__init__.py": {
@@ -6318,15 +6198,15 @@
     "semantic_hash": ""
   },
   "rmr_core/transforms.py": {
-    "mtime": 1793246431.324719,
-    "seen": 1795370162.1327655,
-    "ast_hash": "29fb54395340d3d2980d45b830671fec",
+    "mtime": 1795613206.773251,
+    "seen": 1796132422.1762793,
+    "ast_hash": "be2f17e7d70744862901e551a65dc114",
     "semantic_hash": ""
   },
   "rmr_core/types.py": {
-    "mtime": 1793595614.9398167,
-    "seen": 1795370162.1327667,
-    "ast_hash": "58de90be59b11c69484c55ec24b1f76c",
+    "mtime": 1795784574.9068933,
+    "seen": 1796132422.176282,
+    "ast_hash": "7aa725aced88409d526c739c25a96bff",
     "semantic_hash": ""
   },
   "rmr_v3/__init__.py": {
@@ -6354,9 +6234,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/config/provenance.py": {
-    "mtime": 1793058834.7887926,
-    "seen": 1795370162.132774,
-    "ast_hash": "747dc90aac1c76d8e703c23a1e00d623",
+    "mtime": 1795613341.7496102,
+    "seen": 1796132422.1762915,
+    "ast_hash": "4dd93f256d72196c4d47cbb0489809b6",
     "semantic_hash": ""
   },
   "rmr_v3/config/resume.py": {
@@ -6366,15 +6246,15 @@
     "semantic_hash": ""
   },
   "rmr_v3/config/schema.py": {
-    "mtime": 1795016185.3723595,
-    "seen": 1795370162.132777,
-    "ast_hash": "ab1d88fee2a7feb5a43355af6af5e53b",
+    "mtime": 1795880996.9493253,
+    "seen": 1796132422.176296,
+    "ast_hash": "f04f513c792c0e1047697c12e011ff07",
     "semantic_hash": ""
   },
   "rmr_v3/config/validator.py": {
-    "mtime": 1795016189.1091533,
-    "seen": 1795370162.1327784,
-    "ast_hash": "f490c0dee08b9f0b319ceddc8cf88807",
+    "mtime": 1795880784.298415,
+    "seen": 1796132422.1762974,
+    "ast_hash": "1ce3677682df82923a2a9384d536711b",
     "semantic_hash": ""
   },
   "rmr_v3/diagnostics/__init__.py": {
@@ -6414,9 +6294,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/engine.py": {
-    "mtime": 1794636805.753974,
-    "seen": 1795370162.1327882,
-    "ast_hash": "e762d4a4bb9bad8a1f8df1736107e3b1",
+    "mtime": 1795542329.7574694,
+    "seen": 1796132422.1763134,
+    "ast_hash": "133bd8a3bb54786f1367df0f60ed1df6",
     "semantic_hash": ""
   },
   "rmr_v3/eval.py": {
@@ -6426,9 +6306,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/losses/__init__.py": {
-    "mtime": 1793412854.7029493,
-    "seen": 1795370162.132791,
-    "ast_hash": "929ca4f8416aa1542135247f4b572243",
+    "mtime": 1795782435.7560253,
+    "seen": 1796132422.1763177,
+    "ast_hash": "7a68d9ad86bdb1f05a528a29823a111f",
     "semantic_hash": ""
   },
   "rmr_v3/losses/allocation.py": {
@@ -6462,9 +6342,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/losses/config.py": {
-    "mtime": 1795004844.3549585,
-    "seen": 1795370162.1327991,
-    "ast_hash": "d2dd839148b316c4f2084e2d347a5c83",
+    "mtime": 1795782285.8279808,
+    "seen": 1796132422.1763282,
+    "ast_hash": "3e443d6f402e0405c2111c7cb4ab4d09",
     "semantic_hash": ""
   },
   "rmr_v3/losses/dense_scaling.py": {
@@ -6492,9 +6372,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/losses/orchestration.py": {
-    "mtime": 1794430686.0134785,
-    "seen": 1795370162.1328063,
-    "ast_hash": "a06c4a16af01860807a264ff680f401c",
+    "mtime": 1795784987.901004,
+    "seen": 1796132422.1763391,
+    "ast_hash": "3d31ecb95bb6b3df7e8dfe91190cdaee",
     "semantic_hash": ""
   },
   "rmr_v3/losses/point_supervision.py": {
@@ -6504,8 +6384,8 @@
     "semantic_hash": ""
   },
   "rmr_v3/losses/radon_ot.py": {
-    "mtime": 1794467665.0902157,
-    "seen": 1795370162.132809,
+    "mtime": 1795614938.9953303,
+    "seen": 1796132422.1763434,
     "ast_hash": "2f013232827f3ec9571fc437f81e21f1",
     "semantic_hash": ""
   },
@@ -6516,15 +6396,15 @@
     "semantic_hash": ""
   },
   "rmr_v3/losses/router.py": {
-    "mtime": 1791537695.6962526,
-    "seen": 1795370162.1328115,
-    "ast_hash": "098f200b45054f45a6b7131e2c089274",
+    "mtime": 1795540696.2039843,
+    "seen": 1796132422.1763463,
+    "ast_hash": "f7e0ccfd76015f815c7ce0302315fa70",
     "semantic_hash": ""
   },
   "rmr_v3/losses/spatial_priors.py": {
-    "mtime": 1792412817.1797,
-    "seen": 1795370162.1328127,
-    "ast_hash": "67aba8510953a2ffc86454afb596ef3f",
+    "mtime": 1795781107.666844,
+    "seen": 1796132422.1763494,
+    "ast_hash": "e355fecd03900874e82c44697039ebba",
     "semantic_hash": ""
   },
   "rmr_v3/losses/voronoi_poisson.py": {
@@ -6540,15 +6420,15 @@
     "semantic_hash": ""
   },
   "rmr_v3/model/architecture.py": {
-    "mtime": 1794416299.3477495,
-    "seen": 1795370162.1328173,
-    "ast_hash": "d8c51028de8eaedabc776dd870db0edd",
+    "mtime": 1795838144.7388983,
+    "seen": 1796132422.1763592,
+    "ast_hash": "da8fd3135c7869f591f5761e308c3335",
     "semantic_hash": ""
   },
   "rmr_v3/model/builder.py": {
-    "mtime": 1795016181.8094108,
-    "seen": 1795370162.1328185,
-    "ast_hash": "86714bd22022d350cc090ecee36f84ad",
+    "mtime": 1795880713.4530191,
+    "seen": 1796132422.1763604,
+    "ast_hash": "38797d45d5fbe1c8d09331cfa0038116",
     "semantic_hash": ""
   },
   "rmr_v3/model/canonical.py": {
@@ -6558,9 +6438,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/model/config.py": {
-    "mtime": 1795016174.7747793,
-    "seen": 1795370162.132821,
-    "ast_hash": "e91900d564f2a57c7918ce044792b404",
+    "mtime": 1795880953.590341,
+    "seen": 1796132422.176365,
+    "ast_hash": "521dbf2542ce8a64445b4dbcd32e43da",
     "semantic_hash": ""
   },
   "rmr_v3/model/dual_lattice.py": {
@@ -6594,9 +6474,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/optim/builder.py": {
-    "mtime": 1794467665.047956,
-    "seen": 1795370162.1328297,
-    "ast_hash": "eba8cbf788d31d09126c3af1f13db872",
+    "mtime": 1795540673.7553527,
+    "seen": 1796132422.1763773,
+    "ast_hash": "320100c1f46af351e90cf4b513a98375",
     "semantic_hash": ""
   },
   "rmr_v3/optim/lr_finder.py": {
@@ -6684,9 +6564,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/tracking.py": {
-    "mtime": 1793246444.2826939,
-    "seen": 1795370162.13285,
-    "ast_hash": "0391b9fb5c4423952fa1547e22b9c26b",
+    "mtime": 1795540651.1754239,
+    "seen": 1796132422.1764116,
+    "ast_hash": "6140c9c63e1ee7c270f01e34067e12c4",
     "semantic_hash": ""
   },
   "rmr_v3/train.py": {
@@ -6696,9 +6576,9 @@
     "semantic_hash": ""
   },
   "rmr_v3/trainer.py": {
-    "mtime": 1794469303.489532,
-    "seen": 1795370162.1328523,
-    "ast_hash": "711036d063d7e4e4b13e384ce45b9700",
+    "mtime": 1795613296.7290642,
+    "seen": 1796132422.1764147,
+    "ast_hash": "a0f852afb971be55b187b434afa32587",
     "semantic_hash": ""
   },
   "scripts/analyze_dataset_forensics.py": {
@@ -6876,9 +6756,9 @@
     "semantic_hash": ""
   },
   "scripts/eval_nwpu_tiling_sweep.py": {
-    "mtime": 1794804187.5420141,
-    "seen": 1795370162.1328938,
-    "ast_hash": "d16bc17b32afaab1aa5f7b1fd968d9ea",
+    "mtime": 1795542543.691682,
+    "seen": 1796132422.1764765,
+    "ast_hash": "79bb31ae10b72bf32c853181033b1184",
     "semantic_hash": ""
   },
   "scripts/eval_sfi_mechanisms.py": {
@@ -7254,9 +7134,9 @@
     "semantic_hash": ""
   },
   "tests/core/test_sfi_mechanisms_and_ablations.py": {
-    "mtime": 1795016325.8613937,
-    "seen": 1795370162.132984,
-    "ast_hash": "2c7990d575f72fafa175c490cb2a073a",
+    "mtime": 1795428764.594963,
+    "seen": 1796132422.1766362,
+    "ast_hash": "64776eefae6cb0b7c1e644a96b510599",
     "semantic_hash": ""
   },
   "tests/core/test_systematic_deep_audit.py": {
@@ -7776,9 +7656,9 @@
     "semantic_hash": ""
   },
   "tests/test_canonical_architecture.py": {
-    "mtime": 1794431626.5243292,
-    "seen": 1795370162.1331034,
-    "ast_hash": "fa50b845ed656dd5386b6822b4ef68a2",
+    "mtime": 1795617506.1988955,
+    "seen": 1796132422.1769109,
+    "ast_hash": "3d59086344dd1214c3dc1bb22da352d3",
     "semantic_hash": ""
   },
   "tests/test_canonical_literature_modules.py": {
@@ -8208,9 +8088,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1794246334.3337085,
-    "seen": 1795370162.1333022,
-    "ast_hash": "79fd9eba8be72733ffa1acf545fd1ea6",
+    "mtime": 1796132258.2452662,
+    "seen": 1796132422.1770506,
+    "ast_hash": "9562de602af24fa1dc5047ae4115f8a7",
     "semantic_hash": ""
   },
   "README.md": {
@@ -8309,40 +8189,520 @@
     "ast_hash": "13422707171c60c2476018999b2ff299",
     "semantic_hash": ""
   },
-  "results/figures/fig1_complexity_accuracy_tradeoff.pdf": {
-    "mtime": 1794417734.5641496,
-    "seen": 1795370162.1333287,
-    "ast_hash": "dfa34d746f8e74a74393258e2ecdfc0a",
+  "configs/benchmarks/arch_v2/exp1a_sha_split_s8s16_plainfpn_98k.yaml": {
+    "mtime": 1795786779.4451525,
+    "seen": 1796132422.1743195,
+    "ast_hash": "149aedb2ac2a3e2ded1b5b5bd146226e",
     "semantic_hash": ""
   },
-  "results/figures/fig2_localization_pr_curves.pdf": {
-    "mtime": 1794247672.5731788,
-    "seen": 1795370162.1333303,
-    "ast_hash": "ed1df54322879f83584ce9ddddc4de16",
+  "configs/benchmarks/arch_v2/exp1b_sha_dilated_os8_plainfpn_98k.yaml": {
+    "mtime": 1795786801.4343536,
+    "seen": 1796132422.1743815,
+    "ast_hash": "02002658d1d6c97444240f62413cdeec",
     "semantic_hash": ""
   },
-  "results/figures/fig3_scale_invariance_sweep.pdf": {
-    "mtime": 1794247809.2824583,
-    "seen": 1795370162.1333323,
-    "ast_hash": "1988507e114870d5130b83af14206f95",
+  "configs/benchmarks/arch_v2/exp2_sha_s2d_phase_plainfpn_99k.yaml": {
+    "mtime": 1795786823.3921177,
+    "seen": 1796132422.1743836,
+    "ast_hash": "221e86ae462cf9f6740ece18dd851bf1",
     "semantic_hash": ""
   },
-  "results/figures/fig4_qualitative_density_maps.pdf": {
-    "mtime": 1794247495.0938456,
-    "seen": 1795370162.1333334,
-    "ast_hash": "8384f6739e55a97c3b7008afe10b43fb",
+  "configs/benchmarks/arch_v2/exp3_sha_sup_bce_plainfpn_98k.yaml": {
+    "mtime": 1795786845.4306955,
+    "seen": 1796132422.1743848,
+    "ast_hash": "1e52ac861173f9a2671084c807d49087",
     "semantic_hash": ""
   },
-  "results/figures/fig5_robustness_jpeg_and_negative.pdf": {
-    "mtime": 1794248060.0474935,
-    "seen": 1795370162.1333354,
-    "ast_hash": "0446aee6f15b83c881f489fc1c5b91b7",
+  "configs/benchmarks/arch_v2/exp4_qnrf_full_split_s8s16_phase_sup_99k.yaml": {
+    "mtime": 1795786893.8553362,
+    "seen": 1796132422.1743867,
+    "ast_hash": "aab4559c6b09ad7f64ea433f709fab8e",
     "semantic_hash": ""
   },
-  "results/figures/fig6_annotation_noise_stress_test.pdf": {
-    "mtime": 1794248528.6571167,
-    "seen": 1795370162.1333368,
-    "ast_hash": "608191b878614af0f2745a54bd7cb9fc",
+  "configs/benchmarks/arch_v2/exp4_sha_full_split_s8s16_phase_sup_99k.yaml": {
+    "mtime": 1795786857.7293482,
+    "seen": 1796132422.1743882,
+    "ast_hash": "b77fe7d0ecda2114ac72b7a074af4c10",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/arch_v2/exp4_shb_full_split_s8s16_phase_sup_99k.yaml": {
+    "mtime": 1795786882.3324332,
+    "seen": 1796132422.174392,
+    "ast_hash": "6d3985b93c2fa4c3c1bf52195ad6d563",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/arch_v2/exp5_sha_full_os8_phase_sup_99k.yaml": {
+    "mtime": 1795786869.833637,
+    "seen": 1796132422.1743941,
+    "ast_hash": "c96c052cb35a171f2ecdda2761370758",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/arch_v2/exp6_qnrf_dilated_os8_lfi_99k.yaml": {
+    "mtime": 1795819099.5238888,
+    "seen": 1796132422.174395,
+    "ast_hash": "e77cc4244ee4046afcf586f78be25fdc",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/arch_v2/exp6_sha_dilated_os8_lfi_99k.yaml": {
+    "mtime": 1795819054.442617,
+    "seen": 1796132422.174397,
+    "ast_hash": "8675e5cbd3d64df1952fad2db2a4fbce",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/arch_v2/exp6_shb_dilated_os8_lfi_99k.yaml": {
+    "mtime": 1795819078.3222654,
+    "seen": 1796132422.174398,
+    "ast_hash": "5adea925098f0c67840a15f88749fc2a",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/arch_v2/exp7_sha_dilated_os8_lfi_w64_130k.yaml": {
+    "mtime": 1795819120.1123834,
+    "seen": 1796132422.174399,
+    "ast_hash": "b272292b17bb0d6687f373d3efc42b03",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/abl_nwpu_lfi_dw_subpixel_99k.yaml": {
+    "mtime": 1795700898.5298433,
+    "seen": 1796132422.174447,
+    "ast_hash": "65e59363e859cd8cab3b45f51967a699",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/abl_sha_lfi_direct_dw_99k.yaml": {
+    "mtime": 1795700922.6908708,
+    "seen": 1796132422.1744485,
+    "ast_hash": "fd1f62f2885880a9c8f75ce8a94d05ba",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/abl_sha_lfi_dw_subpixel_99k.yaml": {
+    "mtime": 1795700886.7368593,
+    "seen": 1796132422.1744497,
+    "ast_hash": "b49cae9f10b84f5d4f38ee62bdcddd61",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/abl_sha_lfi_fixed_hf_99k.yaml": {
+    "mtime": 1795700934.5088139,
+    "seen": 1796132422.174451,
+    "ast_hash": "442d47031d9c2759a87f1943fc3b9542",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/abl_sha_lfi_no_laplacian_99k.yaml": {
+    "mtime": 1795700875.28084,
+    "seen": 1796132422.1744525,
+    "ast_hash": "5631dab16b2d28d4b7b101960ac915c4",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/abl_sha_lfi_with_radon_ot_99k.yaml": {
+    "mtime": 1795700910.896362,
+    "seen": 1796132422.1744537,
+    "ast_hash": "5d587bc0861c266457fb033babc86a4d",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/fair_baseline_qnrf_plain_fpn_98k.yaml": {
+    "mtime": 1795777258.7213633,
+    "seen": 1796132422.1744547,
+    "ast_hash": "46ee5414ea877bc42ab11940cddffd8d",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/fair_baseline_sha_additive_99k.yaml": {
+    "mtime": 1795700852.6579638,
+    "seen": 1796132422.1744561,
+    "ast_hash": "71aa23b2455bcaaadb09509a45ce83ca",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/fair_baseline_sha_bifpn_99k.yaml": {
+    "mtime": 1795700946.2023993,
+    "seen": 1796132422.1744573,
+    "ast_hash": "416621314e4cdcd34f2a2ad0393bf0ca",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/fair_baseline_sha_pafpn_100k.yaml": {
+    "mtime": 1795700957.8488674,
+    "seen": 1796132422.1744604,
+    "ast_hash": "6059ba7d267d1748a11e8d230cdae655",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/fair_baseline_sha_pafpn_lite_99k.yaml": {
+    "mtime": 1795740088.550986,
+    "seen": 1796132422.1744616,
+    "ast_hash": "d75f12be4f2ca4922661b90c4b081221",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/fair_baseline_sha_plain_fpn_98k.yaml": {
+    "mtime": 1795740065.8769753,
+    "seen": 1796132422.174463,
+    "ast_hash": "63fde2d0fddc74ecab3f85abc4f62b20",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/ablations/fair_baseline_shb_plain_fpn_98k.yaml": {
+    "mtime": 1795777236.0114324,
+    "seen": 1796132422.1744642,
+    "ast_hash": "96632117bcd4a46bfbc6c87b552d0425",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/exp_jhu_lfi_dsimr_99k.yaml": {
+    "mtime": 1795700725.1220121,
+    "seen": 1796132422.1744652,
+    "ast_hash": "8bb787f229eeecae62dcb5ffe729956b",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/exp_nwpu_lfi_dsimr_99k.yaml": {
+    "mtime": 1795700702.7262468,
+    "seen": 1796132422.1744697,
+    "ast_hash": "6d59f10c95756becaa06a8e60267a66e",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/exp_nwpu_lfi_s2_99k.yaml": {
+    "mtime": 1795700759.6188233,
+    "seen": 1796132422.174471,
+    "ast_hash": "744748d1405d08ba05c52a39f4463267",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/exp_qnrf_lfi_dsimr_99k.yaml": {
+    "mtime": 1795700680.2592478,
+    "seen": 1796132422.1744719,
+    "ast_hash": "64ef12048809aa8b35932ef52f4d6f00",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/exp_sha_lfi_dsimr_99k.yaml": {
+    "mtime": 1795700574.047006,
+    "seen": 1796132422.1744752,
+    "ast_hash": "6cd933139198bebb866ac290cb208900",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/exp_sha_lfi_s2_99k.yaml": {
+    "mtime": 1795700747.5123348,
+    "seen": 1796132422.1744769,
+    "ast_hash": "d5b655c1756a083d5eb3a5bd34599447",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/exp_sha_sc_lfi_98k.yaml": {
+    "mtime": 1795739997.6689143,
+    "seen": 1796132422.1744785,
+    "ast_hash": "9973ce5c71c310f61756243b70012b2c",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/exp_shb_lfi_dsimr_99k.yaml": {
+    "mtime": 1795700620.152664,
+    "seen": 1796132422.17448,
+    "ast_hash": "13c3a82cf2b3fd0b5d36981be3c8dc9d",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/seeds/exp_sha_lfi_dsimr_99k_seed123.yaml": {
+    "mtime": 1795700771.4447875,
+    "seen": 1796132422.1744826,
+    "ast_hash": "f83cc9c702843402e82ec5eef3d56783",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/seeds/exp_sha_lfi_dsimr_99k_seed2025.yaml": {
+    "mtime": 1795700783.5957768,
+    "seen": 1796132422.174484,
+    "ast_hash": "eb91aa1686bd1ffea2efbe506a86b9b2",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/seeds/exp_sha_sc_lfi_98k_seed123.yaml": {
+    "mtime": 1795740020.529941,
+    "seen": 1796132422.1744852,
+    "ast_hash": "667fabceeb3f4b7f07fca933f33915a3",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/seeds/exp_sha_sc_lfi_98k_seed2025.yaml": {
+    "mtime": 1795740043.3215532,
+    "seen": 1796132422.1744866,
+    "ast_hash": "0c9567579d3612744325869890a42dc8",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/seeds/fair_baseline_sha_pafpn_100k_seed123.yaml": {
+    "mtime": 1795726816.5356865,
+    "seen": 1796132422.174489,
+    "ast_hash": "f63d521743ba157820c7b54479a2910c",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/lfi_sub100k/seeds/fair_baseline_sha_pafpn_100k_seed2025.yaml": {
+    "mtime": 1795726966.5369122,
+    "seen": 1796132422.1744907,
+    "ast_hash": "4db21164ecb77afcea0919e81e641b4f",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/baseline_qnrf_s100_os8_plainfpn_224k.yaml": {
+    "mtime": 1795880878.0322928,
+    "seen": 1796132422.1745257,
+    "ast_hash": "c7f2357a222fbcb5c676ab7d1f43b770",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/baseline_sha_s100_os8_plainfpn_224k.yaml": {
+    "mtime": 1795840534.8039737,
+    "seen": 1796132422.1745272,
+    "ast_hash": "ec0bc2a8fd9ab20f60638c1aaf05d014",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/baseline_shb_s100_os8_plainfpn_224k.yaml": {
+    "mtime": 1795880853.8654869,
+    "seen": 1796132422.1745288,
+    "ast_hash": "248bcdb5f3574930ea9ae9df8b2ebd0b",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testA_sha_os8_plainfpn_ler_98k.yaml": {
+    "mtime": 1795838593.7230754,
+    "seen": 1796132422.1745298,
+    "ast_hash": "61afc7fc41e7795fdb52c5dc786e69c2",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testB0_sha_os8hdc_plainfpn_98k.yaml": {
+    "mtime": 1795840498.0980456,
+    "seen": 1796132422.1745317,
+    "ast_hash": "3a176709d1787920eef2e913fb0e9e86",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testB_sha_os8hdc_pgrfpn_dsimr_103k.yaml": {
+    "mtime": 1795838684.084447,
+    "seen": 1796132422.1745331,
+    "ast_hash": "9dbb1e7a6b653b97ea1080b528ccb604",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testC1_noprior_sha_pgr_ler_nano_104k.yaml": {
+    "mtime": 1795840516.4053452,
+    "seen": 1796132422.174534,
+    "ast_hash": "f0f3d61233790cf105ca4bc962ff18bd",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testC1_qnrf_pgr_ler_nano_104k.yaml": {
+    "mtime": 1795839015.2899969,
+    "seen": 1796132422.1745355,
+    "ast_hash": "5e52818f6f60a82680746d44f50b9e42",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testC1_sha_pgr_ler_nano_104k.yaml": {
+    "mtime": 1795838739.3143785,
+    "seen": 1796132422.1745367,
+    "ast_hash": "047d786489fed537e0df1210fe032b58",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testC1_shb_pgr_ler_nano_104k.yaml": {
+    "mtime": 1795838927.1544626,
+    "seen": 1796132422.174538,
+    "ast_hash": "d8186f9c899a6c69356e60e99a9d9253",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testC2_sha_pgr_ler_tiny_225k.yaml": {
+    "mtime": 1795838817.709771,
+    "seen": 1796132422.174539,
+    "ast_hash": "631c59fa18ce2cf63211f0653bd12426",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testD_sha_s100_os8_pgrfull_dsimr_237k.yaml": {
+    "mtime": 1795880830.1656356,
+    "seen": 1796132422.1745403,
+    "ast_hash": "b70c2390c295a9b8cb0ea108f011aa01",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/pgr_ler/testD_sha_s100_os8_pgrmean_dsimr_235k.yaml": {
+    "mtime": 1795880808.1524076,
+    "seen": 1796132422.1745415,
+    "ast_hash": "54c343da60622adb2bcb8876b8324e61",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/sfi_v3_complementary/exp_jhu_sfi_v3_comp_101k.yaml": {
+    "mtime": 1795377821.8849733,
+    "seen": 1796132422.1745865,
+    "ast_hash": "bf805cba3328e68ed9e08a0b6512d853",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/sfi_v3_complementary/exp_nwpu_sfi_v3_comp_101k.yaml": {
+    "mtime": 1795377845.520686,
+    "seen": 1796132422.1745882,
+    "ast_hash": "6c0124b5eabc7410a70a63bcaf6adeb0",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/sfi_v3_complementary/exp_qnrf_sfi_v3_comp_101k.yaml": {
+    "mtime": 1795377798.5547106,
+    "seen": 1796132422.1745892,
+    "ast_hash": "999c3de0a7725539b99d9e90631b9475",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/sfi_v3_complementary/exp_sha_sfi_v3_comp_101k.yaml": {
+    "mtime": 1795377751.6696887,
+    "seen": 1796132422.1745903,
+    "ast_hash": "09a64f5d0878db7573e693f86cc7baee",
+    "semantic_hash": ""
+  },
+  "configs/benchmarks/sfi_v3_complementary/exp_shb_sfi_v3_comp_101k.yaml": {
+    "mtime": 1795377775.2380614,
+    "seen": 1796132422.1745942,
+    "ast_hash": "0543039bac0bff9c3bff4163fe5f0d26",
+    "semantic_hash": ""
+  },
+  "results/edge_efficiency_profile_cpu.json": {
+    "mtime": 1795428884.835058,
+    "seen": 1796132422.176112,
+    "ast_hash": "1b86c10cf90b22d160fcf0498b49feaa",
+    "semantic_hash": ""
+  },
+  "results/edge_efficiency_profile_cuda.json": {
+    "mtime": 1795500652.0610518,
+    "seen": 1796132422.176115,
+    "ast_hash": "c5270b23dcabdb8d7b18fed6ae009eeb",
+    "semantic_hash": ""
+  },
+  "results/jrtip_realtime_profile_cpu1t_onnx.json": {
+    "mtime": 1795524194.4414651,
+    "seen": 1796132422.176121,
+    "ast_hash": "7b63666f391c92ecc461f38e8eb81a77",
+    "semantic_hash": ""
+  },
+  "results/jrtip_realtime_profile_cpu1t_onnx_fastpath.json": {
+    "mtime": 1795530112.7535279,
+    "seen": 1796132422.1761227,
+    "ast_hash": "bbb8bb1c6e52c823096a4f5f0a910241",
+    "semantic_hash": ""
+  },
+  "results/jrtip_realtime_profile_cpu_mt.json": {
+    "mtime": 1795524137.4518101,
+    "seen": 1796132422.176124,
+    "ast_hash": "b732f71102bd2c40cbd23a1810ae63d0",
+    "semantic_hash": ""
+  },
+  "results/jrtip_realtime_profile_lfi_s2_cpu1t_onnx.json": {
+    "mtime": 1795541056.332214,
+    "seen": 1796132422.1761274,
+    "ast_hash": "d51949b168d325ddd9dca944a139c435",
+    "semantic_hash": ""
+  },
+  "results/lfi_99k_nwpu_mechanisms.json": {
+    "mtime": 1795500652.0610518,
+    "seen": 1796132422.176129,
+    "ast_hash": "3ede7798805ea69c999a11a11222cee5",
+    "semantic_hash": ""
+  },
+  "results/lfi_99k_qnrf_mechanisms.json": {
+    "mtime": 1795640829.2526708,
+    "seen": 1796132422.1761303,
+    "ast_hash": "71e91e9b52b14e1c07e469dc26c375b3",
+    "semantic_hash": ""
+  },
+  "results/lfi_99k_sha_mechanisms.json": {
+    "mtime": 1795640829.2533038,
+    "seen": 1796132422.1761334,
+    "ast_hash": "f8e8ecd67e1d5e89de949191136fd017",
+    "semantic_hash": ""
+  },
+  "results/sfi_v3_comp_sha_mechanisms.json": {
+    "mtime": 1795425663.336048,
+    "seen": 1796132422.176155,
+    "ast_hash": "8331cae965d4a4cc1db223cac79883c1",
+    "semantic_hash": ""
+  },
+  "rmr_core/ler_head.py": {
+    "mtime": 1795840587.786701,
+    "seen": 1796132422.176176,
+    "ast_hash": "88e268b317274817556c7aa3e569478a",
+    "semantic_hash": ""
+  },
+  "rmr_core/native_s2_head.py": {
+    "mtime": 1795782154.7193213,
+    "seen": 1796132422.1761858,
+    "ast_hash": "ee37ad1b8b4af7c6f059d1bef0d1de99",
+    "semantic_hash": ""
+  },
+  "rmr_core/necks/lfi_s2.py": {
+    "mtime": 1795540708.1416316,
+    "seen": 1796132422.1762042,
+    "ast_hash": "7de3dbb6059ea8bbbc2a4db5893b7805",
+    "semantic_hash": ""
+  },
+  "rmr_core/necks/pafpn_lite.py": {
+    "mtime": 1795739798.5808196,
+    "seen": 1796132422.1762104,
+    "ast_hash": "b0c9ed748dcddc41b58f1d87aeb1b3cd",
+    "semantic_hash": ""
+  },
+  "rmr_core/necks/pgr_fpn.py": {
+    "mtime": 1795880693.3853354,
+    "seen": 1796132422.1762116,
+    "ast_hash": "dfa99c8245d37fabe48959202efcd0ba",
+    "semantic_hash": ""
+  },
+  "rmr_core/necks/sc_lfi.py": {
+    "mtime": 1795739775.7769156,
+    "seen": 1796132422.1762195,
+    "ast_hash": "facf19619fd7d052d5352b2ee9f93dc4",
+    "semantic_hash": ""
+  },
+  "rmr_core/phase_head.py": {
+    "mtime": 1795787214.8741052,
+    "seen": 1796132422.1762574,
+    "ast_hash": "beedf1591aba5e4e0a6e107f8b5b25a2",
+    "semantic_hash": ""
+  },
+  "rmr_core/scale_head.py": {
+    "mtime": 1795529258.2213218,
+    "seen": 1796132422.176265,
+    "ast_hash": "d0b5cccf65a44f73e4b1ee77e3d613d4",
+    "semantic_hash": ""
+  },
+  "scripts/profile_edge_efficiency.py": {
+    "mtime": 1795533699.6074145,
+    "seen": 1796132422.1765165,
+    "ast_hash": "524398c202c76c70675d694bcf8cc4c8",
+    "semantic_hash": ""
+  },
+  "scripts/render_jrtip_qualitative.py": {
+    "mtime": 1795523943.18541,
+    "seen": 1796132422.1765223,
+    "ast_hash": "30315b73d3143ea67627b72aab5e849c",
+    "semantic_hash": ""
+  },
+  "tests/test_arch_v2_levers.py": {
+    "mtime": 1795787081.4876664,
+    "seen": 1796132422.1769073,
+    "ast_hash": "54ace85345621369976c570713e58bf7",
+    "semantic_hash": ""
+  },
+  "tests/test_lfi_canonical_fixes.py": {
+    "mtime": 1795740133.372992,
+    "seen": 1796132422.1769314,
+    "ast_hash": "13f0a0800e4b5ab4c06a5f4657d03455",
+    "semantic_hash": ""
+  },
+  "tests/test_pgr_ler_arch.py": {
+    "mtime": 1795880904.290386,
+    "seen": 1796132422.1769452,
+    "ast_hash": "1074e9b1f68b35f13a2a467da7f4f63f",
+    "semantic_hash": ""
+  },
+  "DEAD_ENDS.md": {
+    "mtime": 1795700506.2569704,
+    "seen": 1796132422.1770523,
+    "ast_hash": "54f569137bbaa4d762151eae54bbe65b",
+    "semantic_hash": ""
+  },
+  "NECK_BASELINE_AUDIT.md": {
+    "mtime": 1795740111.0315108,
+    "seen": 1796132422.1770535,
+    "ast_hash": "fdee038301d8a2df40a8e021d446d40f",
+    "semantic_hash": ""
+  },
+  "RESEARCH_CONTRACT.md": {
+    "mtime": 1795700484.148344,
+    "seen": 1796132422.177057,
+    "ast_hash": "8eb224c5d2aeeb3542edf21bc2c5b4bb",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261122_190204_16fc3c6c_why_did_gate4_collapse_around_0_50_in_sfilitefpnne.md": {
+    "mtime": 1795374124.8848357,
+    "seen": 1796132422.1770687,
+    "ast_hash": "491d71b8ee9ed950a5053f108b18ad14",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261122_190205_d6efab9e_what_is_the_single_invariant_hyperparameter_baseli.md": {
+    "mtime": 1795374125.2924879,
+    "seen": 1796132422.1770701,
+    "ast_hash": "ef8d82af7d2dc83d9f05e29dfc288caf",
+    "semantic_hash": ""
+  },
+  "LITERATURE_REVIEW.md": {
+    "mtime": 1795700472.094779,
+    "seen": 1796132422.1770904,
+    "ast_hash": "a873a359968b1b6f91144468abc3df39",
     "semantic_hash": ""
   }
 }

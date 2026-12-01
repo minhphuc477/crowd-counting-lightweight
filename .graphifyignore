@@ -2,6 +2,10 @@ runs/
 runs_fixed/
 data/
 checkpoints/
+Paper/
+paper/
+markdown/
+figures/
 .venv/
 logs/
 .cache/
