@@ -18,3 +18,12 @@
 2. **STRICT SCRIPT IMMUTABILITY:** NEVER create or execute batch runner scripts (`run_all.sh`, `train_all.ps1`, `batch_runner.py`). Output standalone copy-pasteable commands only.
 3. **ZERO HYPE & FAILURE-MODE HONESTY:** Never use marketing buzzwords. Report exact measured logs/numbers only and explicitly disclose failure modes (background fog, Softplus bias freeze, `3000+` dense undercounting, latency regressions).
 4. **CONTINUOUS GIT SYNC:** Every edit to code, configs, or docs must be committed and pushed immediately to `origin/RMR`.
+
+## 4. External Research Knowledge Vaults (Read-Only References)
+Consult targeted notes (never bulk-read) when designing architectures, experimental protocols, literature audits, or manuscripts:
+- `D:\Obsidian\research\master\A_research_knowledge_os` — Master Research Knowledge OS (Math, Bayesian/Stats, Optimization, ML/DL, Architecture).
+- `D:\Obsidian\research\master\obsidian_thiet_ke_va_code_kien_truc_mo_hinh` — Architecture design principles, inductive bias, PyTorch implementation, kill-tests (`K1–K13`).
+- `D:\Obsidian\research\master\workflow` — Scientific Research OS MOC, problem framing, gap spotting, literature search protocol.
+- `D:\Obsidian\research\master\obsidian_nghien_cuu_hoc_may_hoc_sau` — ML/DL research protocols, evaluation, robustness, reproducibility, publication.
+- `D:\Obsidian\research\master\NCKH` — Research methodology, gap taxonomy, experimental design, manuscript & thesis writing.
+- `D:\Obsidian\research\master\obsidian_cs_research_stack_mo_rong` — CS research stack (systems, testing, geometry, simulation, adversarial ML).
