@@ -215,6 +215,7 @@ class CrowdManifestDataset(Dataset):
                 crowd_aware_crop=self.crowd_aware_crop,
                 crowd_aware_prob=self.crowd_aware_prob,
                 stratified_crowd_crop=self.stratified_crowd_crop,
+                pad_color=(124, 116, 104) if self.norm_mode == "imagenet" else (128, 128, 128),
             )
             image.close()
         else:

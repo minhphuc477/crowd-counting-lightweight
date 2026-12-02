@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 import random
 
@@ -87,6 +88,7 @@ def train_transform(
     crowd_aware_crop: bool = True,
     crowd_aware_prob: float = 0.50,
     stratified_crowd_crop: bool = False,
+    pad_color: tuple[int, int, int] = (128, 128, 128),
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Universal SOTA data augmentation for arbitrary crowd counting datasets (SHA, SHB, QNRF, NWPU, JHU).
 
@@ -146,7 +148,7 @@ def train_transform(
         work_img = image.resize((w1, h1), Image.Resampling.BILINEAR) if (w1, h1) != (w0, h0) else image
         pad_w = max(0, crop_size - w1)
         pad_h = max(0, crop_size - h1)
-        padded = Image.new("RGB", (w1 + pad_w, h1 + pad_h), color=(128, 128, 128))
+        padded = Image.new("RGB", (w1 + pad_w, h1 + pad_h), color=pad_color)
         pad_l, pad_t = pad_w // 2, pad_h // 2
         padded.paste(work_img, (pad_l, pad_t))
         if work_img is not image:
@@ -309,6 +311,23 @@ def point_preserving_random_erasing(
     return image_t, pts
 
 
+@lru_cache(maxsize=64)
+def _resolve_timm_norm_mode(backbone_name: str) -> str | None:
+    """Query timm's pretrained data config (zero weight allocation) for exact mean/std."""
+    try:
+        import timm
+        cfg = timm.models.get_pretrained_cfg(backbone_name)
+        if cfg is not None:
+            mean = tuple(round(float(v), 3) for v in cfg.mean)
+            std = tuple(round(float(v), 3) for v in cfg.std)
+            if mean == (0.5, 0.5, 0.5) and std == (0.5, 0.5, 0.5):
+                return "inception"
+            return "imagenet"
+    except Exception:
+        pass
+    return None
+
+
 def resolve_backbone_norm_mode(backbone_name: str | None = None, norm_mode: str = "auto") -> str:
     """Resolve canonical input normalization mode ('inception' vs 'imagenet') from backbone family."""
     mode = str(norm_mode or "auto").strip().lower()
@@ -316,8 +335,14 @@ def resolve_backbone_norm_mode(backbone_name: str | None = None, norm_mode: str 
         return "inception"
     if mode in ("imagenet", "in1k"):
         return "imagenet"
-    bname = str(backbone_name or "").strip().lower()
-    if not bname or "mobilenetv4" in bname or "inception" in bname:
+    bname = str(backbone_name or "").strip()
+    if not bname:
+        return "inception"
+    resolved = _resolve_timm_norm_mode(bname)
+    if resolved is not None:
+        return resolved
+    bname_l = bname.lower()
+    if "inception" in bname_l or "small_050" in bname_l:
         return "inception"
     return "imagenet"
 

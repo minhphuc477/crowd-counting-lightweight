@@ -69,3 +69,18 @@ Every decision below is grounded in `EXPERIMENTS.tsv`, `markdown/paper_results.c
   - Evaluate the Gate-1 winner on **JHU-CROWD++** (val & test) and **NWPU-Crowd** (val & online test), explicitly auditing `Zero` MAE (background fog), `3000+` RelBias, `NAE`, `GAME0–3`, and `CPU 1T / ORT FPS`.
 - **Gate-3 (Optional High-Ceiling KD for SHA `50–52` Target):**
   - Only after Gate-1/Gate-2 establish a strong `<300k` `0%-KD` student (`0%` architectural bloat), test **Measure-Factorized KD** from a `48.8–52.5` MAE teacher (`APGCC` / `PET` / `CLIP-EBC`) by distilling coarse block mass $M_k^{\text{teacher}}$ and fine intra-block distribution separately, reporting `0%-KD` vs `+KD` side by side with full transparency.
+
+## ADR-007: Critical `S100` Normalization Bug Fix, Bayesian L1 Undercounting Bias & `CSF-MR` Pause
+- **Status:** Accepted (`2026-12-02`)
+- **Root Cause #1 — `2.2×` Input Normalization Covariate Shift on All Prior `S100` Runs:**
+  - Verified via `timm.models.get_pretrained_cfg`: `mobilenetv4_conv_small_050.e3000_r224_in1k` (`99k`) was pretrained with `inception` `(0.5, 0.5, 0.5)` normalization, whereas `mobilenetv4_conv_small.e2400_r224_in1k` (`S100`, all `225k–238k` runs) was pretrained with `imagenet` `(0.485, 0.456, 0.406) / (0.229, 0.224, 0.225)`.
+  - Previously `rmr_core/transforms.py` forced `"inception"` whenever `"mobilenetv4" in bname`, silently shrinking input variance by `~4.8×` (`2.2×` std mismatch) into frozen-ish (`0.25×` LR) pretrained `conv_stem`/`bn1` layers, while `train_transform` padded small images with `(128, 128, 128)` instead of ImageNet neutral `(124, 116, 104)`.
+  - **Fix:** Query `timm.models.get_pretrained_cfg(backbone_name)` via cached `_resolve_timm_norm_mode` in `rmr_core/transforms.py`, align `pad_color` in `rmr_core/data.py`, and write `norm_mode: imagenet` explicitly into all `clean_s100` configs.
+  - **Backward-Compatibility Caveat:** Pre-fix `S100` checkpoints (trained with `inception`) must pass `data.norm_mode: inception` via `--config` if ever re-evaluated with `eval.py`.
+- **Root Cause #2 — Systematic `-4.5%` to `-5.8%` Undercounting Bias on SHB / QNRF / NWPU:**
+  - Verified from `eval_val/predictions.csv`: `gate0b_shb` (`pred/gt = 0.9550`, `255/316` negative, raw MAE `9.36` vs global-recalibrated `7.72`), `gate0_shb` (`0.9521`, `9.54 -> 8.10`, bias drifting `-6.22 @380 -> -9.52 @1500`), `gate0b_qnrf` (`0.9425`, `239/334` negative), `gate0b_nwpu` (`342/500` negative, bias `-55.97`).
+  - **Mechanism:** Canonical Bayesian Loss (`lambda_bayesian = 1.0`) penalizes background mass $\hat{c}_{\text{bg}}$ one-sidedly while applying L1 on foreground points, shifting the Bayes-optimal point estimator strictly below `1.0` ($P(\hat{c}_i < 1) = (1+\alpha)/2 > 0.5$); on medium-count scenes (SHB), Anscombe's gradient ($1/\sqrt{y+c} \approx 0.14$) + `lambda_count_l1 = 0.02` is too weak to cancel this drift.
+  - **1-Variable Control:** Added `clean_shb_s100_os16_plainfpn_l1cal_225k.yaml` (`lambda_count_l1: 0.10`, identical to `clean_shb_s100_os16_plainfpn_225k.yaml` in every other field).
+- **Decision — Pause `CSF-MR` & Defer NWPU Until `clean_s100` Baselines Complete:**
+  - Do **not** build `CSF-MR` on top of corrupted `S100` baselines or waste `~20h+` GPU runs on NWPU during rapid iteration.
+  - Run the 4 fast `configs/benchmarks/clean_s100/*.yaml` controls first (`SHA`, `SHB`, `SHB+L1cal`, `QNRF`). Only after measuring the exact post-fix baselines and bias behavior will we decide whether `CSF-MR` or another targeted lever is warranted.

@@ -214,12 +214,16 @@ def test_hann_tiling_localization_and_zero_scene_metrics() -> None:
 def test_backbone_norm_resolver_and_profiler_smoke() -> None:
     """Verify backbone normalization resolver and efficiency profiler execution."""
     assert resolve_backbone_norm_mode("mobilenetv4_conv_small_050.e3000_r224_in1k", "auto") == "inception"
+    assert resolve_backbone_norm_mode("mobilenetv4_conv_small.e2400_r224_in1k", "auto") == "imagenet"
+    assert resolve_backbone_norm_mode("mobilenetv4_conv_medium.e500_r256_in1k", "auto") == "imagenet"
     assert resolve_backbone_norm_mode("mobilenetv3_small_075.lamb_in1k", "auto") == "imagenet"
     assert resolve_backbone_norm_mode("convnext_atto", "auto") == "imagenet"
 
     x = torch.full((3, 4, 4), 0.5)
     assert torch.allclose(normalize_image(x, mode="inception"), torch.zeros_like(x), atol=1e-6)
     assert not torch.allclose(normalize_image(x, mode="imagenet"), torch.zeros_like(x), atol=1e-3)
+    x_in = torch.tensor([124 / 255.0, 116 / 255.0, 104 / 255.0]).view(3, 1, 1).expand(3, 4, 4)
+    assert torch.allclose(normalize_image(x_in, mode="imagenet"), torch.zeros_like(x_in), atol=0.02)
 
     rep = profile_config(
         "configs/rmr_v68/v68_exp1_track_a_conservative_mcbpro_1500ep.yaml",

@@ -4,6 +4,19 @@ All dates, commits, and metrics below are grounded in `git log`, `EXPERIMENTS.ts
 
 ---
 
+## [2026-12-02] — Gate-0 / Gate-0B 10-Run Audit & Critical `S100` ImageNet Normalization Fix
+- **Logged all 10 `Gate-0` (`OS=16 PlainFPN`, `225,318` p) and `Gate-0B` (`OS=16 HDC [1,2,3]`, `229,302` p) runs (`47e28756`, `EXPERIMENTS.tsv` = `76` rows):**
+  - `gate0_sha`: **`57.64 / 91.21`** Best, `59.38 / 95.79` EMA (`bias=+0.12`, `58.3 ms` CPU 1T `512×512`) — beats `OS=8` `S100` (`60.03±2.17 / 60.91±1.43`, `72.2 ms`) at `0` extra params and `19%` lower latency.
+  - `gate0b_nwpu`: **`73.05 / 428.29`** Best, **`73.51 / 418.21`** EMA (`zero(35)=12.37`) — `-8.73` Best / `-8.74` EMA MAE vs `gate0_nwpu` (`81.78 / 82.25`).
+  - `gate0b_qnrf`: `97.25 / 167.91` Best, `102.72 / 174.64` EMA (`GAME2 128.66 / 128.12`), still behind `LFI-Lite 99k` (`94.67 / 98.57`).
+  - `gate0_shb` / `gate0b_shb`: `9.54 / 11.58` EMA and `9.36 / 10.93` EMA — diagnosed systematic `-4.5%` to `-4.8%` negative count bias (`ratio=0.952–0.955`, `81%` negative predictions; global scalar recalibration alone drops `9.36 -> 7.72` and `9.54 -> 8.10`).
+- **Critical Pretraining Normalization Bug Fixed (`rmr_core/transforms.py`, `rmr_core/data.py`):**
+  - `timm.models.get_pretrained_cfg` revealed `mobilenetv4_conv_small_050.e3000_r224_in1k` uses `inception` (`0.5/0.5`), whereas `mobilenetv4_conv_small.e2400_r224_in1k` (`S100`) and `mobilenetv4_conv_medium.e500_r256_in1k` use `imagenet` (`mean=(0.485,0.456,0.406), std=(0.229,0.224,0.225)` — `2.2×` smaller std).
+  - Replaced substring heuristic `"mobilenetv4" in bname` in `resolve_backbone_norm_mode` with cached `_resolve_timm_norm_mode` querying `timm` pretrained cfg directly, and aligned `train_transform` small-image padding color (`(124, 116, 104)` for ImageNet vs `(128, 128, 128)` for Inception).
+  - Added regression assertions in `tests/core/test_audit_fixes_p0_p1_p3.py` (`23/23` passed).
+- **Clean Controlled Re-Baseline Configs (`configs/benchmarks/clean_s100/`):**
+  - Added 4 fast 1-variable configs (`SHA`, `SHB`, `SHB + lambda_count_l1=0.10`, `QNRF`; no NWPU during iteration) with explicit `data.norm_mode: imagenet`.
+
 ## [2026-12-01] — Knowledge Graph, Literature Mirror & 5-Dataset Diagnosis (`7503e7fb` → `4a2b2d48`)
 - **Graphify & Token-Economy Governance (`4a2b2d48`):**
   - Updated `.graphifyignore` (`Paper/`, `paper/`, `markdown/`, `figures/`) and rebuilt `graphify-out/` (`115,930` nodes, `124,338` edges, `4,463` communities across `1,448` code/config/doc files).
