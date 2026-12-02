@@ -4,6 +4,16 @@ All dates, commits, and metrics below are grounded in `git log`, `EXPERIMENTS.ts
 
 ---
 
+## [2026-12-03] — Bayesian Loss Mathematical Audit, `SHB 8.49` Breakthrough & `bayes_fix` Suite
+- **Logged `recipe_v2` runs (`e6f819bf`, `EXPERIMENTS.tsv` = `79` rows, `ADR-009`):**
+  - `v2_shb_s100_os16_plainfpn_l1cal_bg15_225k` (`bg_ratio=0.15`): **All-time repo best SHB `8.49 / 13.02`** Best (`@375`) and **`8.72 / 13.29`** Final EMA (`-0.89` Best MAE, `-2.33` RMSE, **`-2.23` Final EMA** vs `v2_shb_l1cal` `bg=0.05` `9.38 / 10.95`), completely eliminating late-epoch collapse.
+  - `v2_sha_s100_os16_plainfpn_225k` (`wd=0.01`, `500ep`, `bg=0.05`): `58.38 / 93.08` Best, `59.62` EMA (`+1.07` vs `clean_sha` `57.31`), proving `wd=0.01` over-regularized `>=1000` dense crowds (`+26.54` MAE on `18` images despite `-1.1` to `-3.8` gains on `0–500`).
+- **Mathematical Audit of `bayesian_fast.py` vs Ma et al. (ICCV 2019):**
+  - Identified that `189/189` historical benchmark configs used unnormalized `bayesian_adaptive_sigma: true` (stealing `14%–32%` dense head mass & adding `4.5×–9.1×` fake loss on perfect density maps) and `171/189` used `bg_ratio: 0.05` (`4.77%` leak matching empirical `0.9521`).
+  - Verified exact gradient & fast/chunked path parity (`max_grad_diff = 3.58e-07`) for `adaptive_sigma=False, sigma=8.0, bg_ratio=0.15`.
+- **Added `configs/benchmarks/bayes_fix/` (`Test 1`, canonical `wd=1e-4`, exact Ma et al. Bayesian+):**
+  - `bfix_sha_s100_os16_plainfpn_225k.yaml` (`1000` ep), `bfix_shb_s100_os16_plainfpn_l1cal_225k.yaml` (`500` ep, `l1=0.10`), `bfix_qnrf_s100_os16_hdc_229k.yaml` (`1000` ep).
+
 ## [2026-12-03] — `clean_s100` Plateau Diagnosis & `Recipe v2` (`500/600` ep + `wd=0.01`)
 - **Diagnosed `S100` `ep 200–400` plateau & dense negative-bias drift (`5eb496b6`, `ADR-008`):**
   - `clean_sha` hit **`57.31 / 90.82`** (`@245`, `170` ep faster than `gate0_sha` `57.64 @415`) and `clean_shb_l1cal` hit **`9.19 / 15.15`** (`@215`, `-0.64` MAE vs `clean_shb` `9.83`, bias `-5.85 → -2.49`).

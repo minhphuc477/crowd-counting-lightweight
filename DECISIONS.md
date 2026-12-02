@@ -97,3 +97,17 @@ Every decision below is grounded in `EXPERIMENTS.tsv`, `markdown/paper_results.c
 - **Decision (`configs/benchmarks/recipe_v2/`):**
   - Replace the `1500`-epoch / `wd=1e-4` schedule for `S100` with **`Recipe v2`**: `epochs: 500` (SHA/SHB) / `600` (QNRF), `min_lr_ratio: 0.01`, `weight_decay: 0.01`, `norm_mode: imagenet`, keeping `lr: 0.0003`, `backbone_lr_scale: 0.25`, `ema_decay: 0.999` invariant (and `lambda_count_l1: 0.10` on SHB).
   - Add 1-variable ablation `v2_shb_s100_os16_plainfpn_l1cal_bg15_225k.yaml` (`bayesian_background_ratio: 0.15`, Ma et al. ICCV 2019 `76.8 px` margin vs `25.6 px`) to test large-head outer-rim background over-penalization on SHB.
+
+## ADR-009: Falsification of `wd=0.01` on SHA & Root-Cause Fix of Two Bayesian Loss Defects (`189/189` Runs)
+- **Status:** Accepted (`2026-12-03`, `e6f819bf`)
+- **Empirical Falsification & Breakthrough (`EXPERIMENTS.tsv`):**
+  1. **`wd=0.01 + 500ep` alone did NOT cure collapse (`v2_shb_l1cal` `bg=0.05`):** Still peaked at ep `170` (`9.38`) and collapsed `+1.57` to `10.95`.
+  2. **`bg_ratio: 0.05 → 0.15` alone cured SHB collapse (`v2_shb_l1cal_bg15`):** All-time repo best SHB **`8.49 / 13.02`** Best (`@375`, `-0.89` MAE, `-2.33` RMSE) and **`8.72 / 13.29`** Final EMA (**`-2.23` MAE**), zero late-epoch `dense` collapse (`14.77→14.78`).
+  3. **`wd=0.01` regressed SHA `>1000` extremes (`v2_sha`):** Beat `clean_sha` on `0–500` (`136/182` images) by `-1.13` to `-3.82` MAE and `GAME2` (`81.51` vs `82.34`), but regressed `+26.54` MAE on the `18` `>=1000` images (`155.93 → 182.47`). Literature audit (`Ma 2019`, `DM-Count`, `ZIP`, `P2PNet`, `APGCC`, `Zhao 2025`) confirms all use **`wd = 1e-4`**, never `1e-2`.
+- **Mathematical Audit of `rmr_v3/losses/bayesian_fast.py` vs Ma et al. (ICCV 2019):**
+  1. **`bayesian_background_ratio = 0.05` (`171/189` historical runs):** Exact forward simulation on `SHB IMG_12 (N=65)` yielded `4.77%` background leak (`c_sparse = 0.952`), matching empirical `pred/gt = 0.9521` to 3 digits; `bg=0.15` yields `0.00%` leak (`c_sparse = 1.000`).
+  2. **`bayesian_adaptive_sigma = True` (`189/189` historical runs):** Violates Ma et al.'s fixed-$\sigma$ isotropic Voronoi bisector and omits $-\log(\sigma_n^2)$, causing wider sparse heads ($\sigma=8$) to steal **`14%–32%`** of dense head mass (`c_dense = 0.680–0.861`) and injecting **`4.5×–9.1×` higher spurious loss** on a perfect GT density map (`0.255` vs `0.028` per head = `351.6` fake loss on `SHA IMG_120 N=1379`).
+  3. **Gradient & Path Parity Verified:** `bayesian_loss(..., adaptive_sigma=False, sigma=8.0, background_ratio=0.15)` matches naive Ma et al. ICCV19 reference to `3.58e-07` max gradient diff across both fast GEMM (`N<=512`) and chunked (`N>512`) paths.
+- **Decision (`configs/benchmarks/bayes_fix/` — Test 1):**
+  - Revert `weight_decay` to canonical **`1e-4`** (`min_lr_ratio: 0.05`) and run exact Ma et al. Bayesian+ (`bayesian_adaptive_sigma: false`, `bayesian_sigma: 8.0`, `bayesian_background_ratio: 0.15`) on **SHA** (`1000` ep), **SHB** (`500` ep, `l1=0.10`), and **QNRF** (`1000` ep).
+  - Defer SHA `crop_size` (`256` vs `512` padding audit: `31%` SHA train `<512 px`, `98.3%` `<512 px` at `0.6×`) to **Test 2** after Test 1 completes so loss vs data factors stay strictly separated.
