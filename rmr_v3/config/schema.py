@@ -82,6 +82,7 @@ ALLOWED_MODEL_KEYS = {
     "sfi_decomp_mode", "sfi_gate_mode", "sfi_hf_norm_mode", "sfi_hf_gate_mode",
     "sfi_hf_act_mode", "sfi_pad_aware_laplacian", "lfi_s2_width", "dsimr_init_z_s",
     "backbone_stride_mode", "backbone_max_stage2_blocks", "use_c2_phase_guidance", "ler_use_persp_prior", "pgr_row_stat_mode",
+    "csf_block_stride", "csf_use_hdc",
 }
 
 ALLOWED_LOSS_KEYS = {

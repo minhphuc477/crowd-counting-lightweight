@@ -1,14 +1,14 @@
 # ==============================================================================
-# BAYES FIX (Test 1) — SHB (S100 OS=16 PlainFPN + L1=0.10, 225,318 p)
-# Exact Ma et al. (ICCV 2019) Bayesian+: fixed sigma=8.0, bg_ratio=0.15
-# Canonical wd=1e-4, lr=3e-4, norm_mode=imagenet, 500ep
+# GATE-1 CSF-MR — UCF-QNRF (Unified S100 OS=16 PlainFPN + CSF-MR, 229,302 p)
+# Exact 0-param-delta control vs clean_qnrf (HDC+DSIMR, 96.25) & gate0_qnrf (99.66)
+# Kill-test: beat PlainFPN (99.66) cleanly & match/beat HDC (<= 97.0)
 # ==============================================================================
 
 seed: 42
 
 data:
-  train_manifest: data/shb_train_all.jsonl
-  val_manifest: data/shb_test.jsonl
+  train_manifest: data/qnrf_train.jsonl
+  val_manifest: data/qnrf_test.jsonl
   data_root: data
   norm_mode: imagenet
   crop_size: 512
@@ -34,7 +34,10 @@ model:
   output_stride: 2
   subpixel_stride2: true
   subpixel_kernel_size: 3
-  head_type: dsimr_subpixel
+  head_type: csf_mr_subpixel
+  csf_block_stride: 16
+  csf_use_hdc: true
+  hdc_dilations: [1, 2, 3]
   dsimr_init_z_s: 0.0
   head_activation: softplus
   density_adaptive_scale: true
@@ -60,10 +63,10 @@ loss:
   output_stride: 2
   allocation_loss_type: bayesian
   bayesian_sigma: 8.0
-  bayesian_adaptive_sigma: false
+  bayesian_adaptive_sigma: true
   bayesian_sigma_min: 2.0
   bayesian_sigma_max: 8.0
-  bayesian_background_ratio: 0.15
+  bayesian_background_ratio: 0.05
   bayesian_canonical_bg: true
   empty_scene_full_weight: false
   dm_target: dual
@@ -74,7 +77,7 @@ loss:
   lambda_flat_dm16: 0.0
   lambda_region_nb: 0.0
   lambda_count: 1.0
-  lambda_count_l1: 0.1
+  lambda_count_l1: 0.02
   lambda_cell: 0.0
   lambda_hurdle: 0.0
   lambda_trunc_nb: 0.0
@@ -85,7 +88,7 @@ loss:
   lambda_support_bce: 0.0
 
 train:
-  epochs: 500
+  epochs: 1000
   batch_size: 8
   workers: 4
   pin_memory: true
@@ -103,7 +106,7 @@ train:
   deterministic: true
 
 eval:
-  density_bins: [50.0, 150.0]
+  density_bins: [200.0, 1000.0]
   run_tiling: false
 
-output_dir: runs_fixed/benchmarks/bayes_fix/bfix_shb_s100_os16_plainfpn_l1cal_225k
+output_dir: runs_fixed/benchmarks/csf_mr/csfmr_qnrf_s100_os16_229k

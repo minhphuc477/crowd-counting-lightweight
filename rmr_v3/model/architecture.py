@@ -193,7 +193,8 @@ class RMRv3(nn.Module):
         return router_out, None, None
 
     def _predict_fine_density(
-        self, p4: torch.Tensor, scale_weights: torch.Tensor | None, c2: torch.Tensor | None = None
+        self, p4: torch.Tensor, scale_weights: torch.Tensor | None, c2: torch.Tensor | None = None,
+        p8: torch.Tensor | None = None, p16: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
         if hasattr(self.fine_head, "forward_with_logits"):
             kw: dict[str, Any] = {
@@ -205,6 +206,8 @@ class RMRv3(nn.Module):
                 kw["c2"] = c2
             if getattr(self.cfg, "head_type", "") == "ler_subpixel":
                 kw["row_ctx"] = getattr(self.fusion, "_last_row_context", None)
+            if getattr(self.cfg, "head_type", "") == "csf_mr_subpixel":
+                kw["p16"], kw["p8"] = p16, p8
             z0, y0 = self.fine_head.forward_with_logits(p4, **kw)
         else:
             z0 = self.fine_head.forward_logits(p4, scale_weights=scale_weights)
@@ -291,7 +294,7 @@ class RMRv3(nn.Module):
         scale_weights, pi_scale, pi_aspect = self._route_scales(
             p4, delta_scale=delta_scale, scene_tilt=scene_tilt
         )
-        z0, y0, fg_logit, support_logit = self._predict_fine_density(p4, scale_weights, c2=c2)
+        z0, y0, fg_logit, support_logit = self._predict_fine_density(p4, scale_weights, c2=c2, p8=p8, p16=p16)
 
         target_h4, target_w4 = (h_in + 3) // 4, (w_in + 3) // 4
         target_h2, target_w2 = (h_in + 1) // 2, (w_in + 1) // 2

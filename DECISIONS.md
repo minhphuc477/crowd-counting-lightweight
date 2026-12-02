@@ -111,3 +111,12 @@ Every decision below is grounded in `EXPERIMENTS.tsv`, `markdown/paper_results.c
 - **Decision (`configs/benchmarks/bayes_fix/` — Test 1):**
   - Revert `weight_decay` to canonical **`1e-4`** (`min_lr_ratio: 0.05`) and run exact Ma et al. Bayesian+ (`bayesian_adaptive_sigma: false`, `bayesian_sigma: 8.0`, `bayesian_background_ratio: 0.15`) on **SHA** (`1000` ep), **SHB** (`500` ep, `l1=0.10`), and **QNRF** (`1000` ep).
   - Defer SHA `crop_size` (`256` vs `512` padding audit: `31%` SHA train `<512 px`, `98.3%` `<512 px` at `0.6×`) to **Test 2** after Test 1 completes so loss vs data factors stay strictly separated.
+
+## ADR-010: Closure of `fixed σ=8.0` & Implementation of Unified `CSF-MR` (`229,302` p)
+- **Status:** Accepted (`2026-12-03`, `ede15f5d`)
+- **Falsification of `fixed σ=8.0` on Stride-2 (`bfix_sha`, `bfix_shb`, `bfix_qnrf`):**
+  - Turning off `bayesian_adaptive_sigma` smeared Stride-2 dense peaks (`bfix_sha`: `65.96`, `+8.65` MAE, `GAME2 88.63`, `Bias +11.07`; `bfix_shb`: `9.31`, `+0.82` MAE). Meanwhile `clean_qnrf` (`adaptive_sigma=True, norm_mode=imagenet`) reached **`96.25 / 163.34`** (`GAME2 127.63`). Permanently locked `bayesian_adaptive_sigma: true` for Stride-2.
+- **Architectural Implementation (`rmr_core/csf_mr_head.py`, `tests/test_csf_mr_arch.py`):**
+  - Implemented `CSFMRSubpixelHead` with exact `0`-param-delta vs `Gate-0B` (`229,302` params), isolating `HDC [1,2,3]` (`TRF=399 px`) strictly inside the coarse Stride-16 mass & zero-support branch while keeping `PlainFPN P4` completely unblurred for Stride-2 `8×8` intra-block allocation (`ONNX opset-17 max_diff = 4.66e-09`, `35.2 ms / 28.4 FPS` CPU 1T ORT `512×512`).
+- **Gate-1 Kill-Test (`configs/benchmarks/csf_mr/`):**
+  - Evaluate 1 single unified `CSF-MR` architecture (`229,302` p) on **SHA**, **SHB**, and **QNRF**, plus the `Standard Head (dw_subpixel)` SHA control (`225,220` p) to quantify `DSIMR` vs `CSF-MR` gains cleanly.

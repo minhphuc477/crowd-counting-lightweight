@@ -221,6 +221,24 @@ def build_1x1_gate(enabled: bool, in_channels: int) -> nn.Conv2d | None:
 def build_fine_carrier_head(cfg: RMRv3Config, c2_channels: int = 0) -> nn.Module:
     """Construct fine carrier head from configuration."""
     init_bias = _softplus_inverse(cfg.init_m0)
+    if getattr(cfg, "head_type", "standard") == "csf_mr_subpixel":
+        from rmr_core.csf_mr_head import CSFMRSubpixelHead
+        return CSFMRSubpixelHead(
+            width=cfg.feature_width,
+            init_bias=float(init_bias),
+            temp_softplus=cfg.temp_softplus,
+            floor_tau=cfg.floor_tau,
+            density_adaptive_scale=getattr(cfg, "density_adaptive_scale", False),
+            density_scale_gamma=getattr(cfg, "density_scale_gamma", 0.0),
+            density_scale_learnable=getattr(cfg, "density_scale_learnable", False),
+            head_activation=getattr(cfg, "head_activation", "softplus"),
+            head_blocks=getattr(cfg, "head_blocks", 1),
+            subpixel_kernel_size=getattr(cfg, "subpixel_kernel_size", 3),
+            dsimr_init_z_s=float(getattr(cfg, "dsimr_init_z_s", 0.0)),
+            block_stride=int(getattr(cfg, "csf_block_stride", 16)),
+            use_hdc=bool(getattr(cfg, "csf_use_hdc", True)),
+            hdc_dilations=tuple(getattr(cfg, "hdc_dilations", (1, 2, 3))),
+        )
     if getattr(cfg, "fine_carrier_type", "standard") == "mpc":
         from rmr_core.mpc_head import MicroSpatialPolyphaseCarrierHead
         return MicroSpatialPolyphaseCarrierHead(

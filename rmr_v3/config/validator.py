@@ -85,9 +85,13 @@ def validate_v3_config(cfg: dict[str, Any]) -> None:
                 )
         if "head_type" in m_cfg and m_cfg["head_type"] is not None:
             ht = str(m_cfg["head_type"]).lower().strip()
-            valid_heads = ("standard", "residual_dilated", "first_principles", "rd_finehead", "dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_c2_phase", "ler_subpixel", "native_s2_dsimr")
+            valid_heads = ("standard", "residual_dilated", "first_principles", "rd_finehead", "dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_c2_phase", "ler_subpixel", "native_s2_dsimr", "csf_mr_subpixel")
             if ht not in valid_heads:
                 raise ValueError(f"head_type must be one of {valid_heads}, got {m_cfg['head_type']!r}")
+            if ht == "csf_mr_subpixel" and str(m_cfg.get("backbone_stride_mode", "standard")).lower().strip() != "standard":
+                raise ValueError("head_type='csf_mr_subpixel' requires backbone_stride_mode='standard'.")
+        if "csf_block_stride" in m_cfg and int(m_cfg["csf_block_stride"]) not in (8, 16):
+            raise ValueError(f"csf_block_stride must be 8 or 16, got {m_cfg['csf_block_stride']!r}")
         if "backbone_stride_mode" in m_cfg and m_cfg["backbone_stride_mode"] is not None:
             bsm = str(m_cfg["backbone_stride_mode"]).lower().strip()
             if bsm not in ("standard", "split_s8_s16", "dilated_os8", "os8_hdc"):

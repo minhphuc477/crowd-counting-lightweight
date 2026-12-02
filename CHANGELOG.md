@@ -4,6 +4,17 @@ All dates, commits, and metrics below are grounded in `git log`, `EXPERIMENTS.ts
 
 ---
 
+## [2026-12-03] — Thesis Pivot & `CSF-MR` (`229,302` p, `35.2 ms` ORT CPU 1T) Implementation
+- **Closed `bayes_fix` (`fixed σ=8.0`) & Logged `ede15f5d` (`EXPERIMENTS.tsv` = `83` rows, `DEAD_ENDS.md`):**
+  - Verified `fixed σ=8.0` smeared Stride-2 supervision (`bfix_sha`: `65.96`, `+8.65` MAE, `GAME2 88.63`; `bfix_shb`: `9.31`, `+0.82` MAE); deleted `configs/benchmarks/bayes_fix/` and permanently recorded `adaptive_sigma=False` and `wd=0.01` on dense SHA/QNRF in `DEAD_ENDS.md`.
+  - Logged `clean_sha` (**`57.31 / 90.82`** Best, `58.40` EMA) and `clean_qnrf` (**`96.25 / 163.34`**, `GAME2 127.63`).
+- **Locked Unified `<250k` Contribution (`RESEARCH_CONTRACT.md` & `DECISIONS.md` `ADR-010`):**
+  - Replaced stale `LFI-99k` contract with the unified **`CSF-MR`** thesis addressing the verified `PlainFPN` vs. `HDC` conflict across 5 benchmarks.
+- **Implemented `CSFMRSubpixelHead` (`rmr_core/csf_mr_head.py`, `212` lines):**
+  - Exact two-scale measure disintegration (`block_stride=16` / `8×8` sub-cell Softmax, `HDC [1,2,3]` strictly isolated to coarse Stride-16 mass & zero-support branch, crisp `PlainFPN P4` for intra-block Stride-2 allocation).
+  - Exact `0`-param-delta vs `Gate-0B` (`229,302` vs `229,302` params), ONNX opset-17 export verified (`1.12 MB`, `max_diff = 4.66e-09`, **`35.2 ms / 28.4 FPS` CPU 1T ORT `512×512`**), `21/21` tests passing (`tests/test_csf_mr_arch.py`).
+  - Added 4 Gate-1 configs under `configs/benchmarks/csf_mr/` (`SHA`, `SHB`, `QNRF`, + `Standard Head dw_subpixel` SHA ablation).
+
 ## [2026-12-03] — Bayesian Loss Mathematical Audit, `SHB 8.49` Breakthrough & `bayes_fix` Suite
 - **Logged `recipe_v2` runs (`e6f819bf`, `EXPERIMENTS.tsv` = `79` rows, `ADR-009`):**
   - `v2_shb_s100_os16_plainfpn_l1cal_bg15_225k` (`bg_ratio=0.15`): **All-time repo best SHB `8.49 / 13.02`** Best (`@375`) and **`8.72 / 13.29`** Final EMA (`-0.89` Best MAE, `-2.33` RMSE, **`-2.23` Final EMA** vs `v2_shb_l1cal` `bg=0.05` `9.38 / 10.95`), completely eliminating late-epoch collapse.

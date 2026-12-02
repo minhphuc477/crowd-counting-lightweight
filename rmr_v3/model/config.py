@@ -33,6 +33,8 @@ class RMRv3Config:
     backbone_lr_scale: float = 0.1
     backbone_stride_mode: str = "standard"  # "standard" | "split_s8_s16" | "dilated_os8" | "os8_hdc"
     backbone_max_stage2_blocks: int = 0
+    csf_block_stride: int = 16
+    csf_use_hdc: bool = True
     use_c2_phase_guidance: bool = False
     ler_use_persp_prior: bool = False
     init_m0: float = 0.015763  # Canonical Stride-4 cell density m0^{(4)} (heads scale by 1/4 for subpixel_stride2)

@@ -1,14 +1,13 @@
 # ==============================================================================
-# BAYES FIX (Test 1) — UCF-QNRF (S100 OS=16 HDC [1,2,3], 229,302 p)
-# Exact Ma et al. (ICCV 2019) Bayesian+: fixed sigma=8.0, bg_ratio=0.15
-# Canonical wd=1e-4, lr=3e-4, norm_mode=imagenet (1-hypothesis vs clean_qnrf)
+# GATE-1 H2 ABLATION — SHA Standard Direct Stride-2 Head (dw_subpixel, 225,220 p)
+# Exact 1-var head ablation vs clean_sha (DSIMR, 225,318 p) & csfmr_sha (CSF-MR)
 # ==============================================================================
 
 seed: 42
 
 data:
-  train_manifest: data/qnrf_train.jsonl
-  val_manifest: data/qnrf_test.jsonl
+  train_manifest: data/sha_a_train_all.jsonl
+  val_manifest: data/sha_a_test.jsonl
   data_root: data
   norm_mode: imagenet
   crop_size: 512
@@ -34,8 +33,7 @@ model:
   output_stride: 2
   subpixel_stride2: true
   subpixel_kernel_size: 3
-  head_type: dsimr_subpixel
-  dsimr_init_z_s: 0.0
+  head_type: dw_subpixel
   head_activation: softplus
   density_adaptive_scale: true
   density_scale_gamma: 0.15
@@ -47,8 +45,8 @@ model:
   pretrained: true
   backbone_lr_scale: 0.25
   init_m0: auto
-  neck_type: hdc_lite
-  hdc_dilations: [1, 2, 3]
+  neck_type: additive
+  context_dilations: []
   use_aspp_gap: false
   enable_regional_head: false
   enable_solver: false
@@ -60,10 +58,10 @@ loss:
   output_stride: 2
   allocation_loss_type: bayesian
   bayesian_sigma: 8.0
-  bayesian_adaptive_sigma: false
+  bayesian_adaptive_sigma: true
   bayesian_sigma_min: 2.0
   bayesian_sigma_max: 8.0
-  bayesian_background_ratio: 0.15
+  bayesian_background_ratio: 0.05
   bayesian_canonical_bg: true
   empty_scene_full_weight: false
   dm_target: dual
@@ -103,7 +101,7 @@ train:
   deterministic: true
 
 eval:
-  density_bins: [200.0, 1000.0]
+  density_bins: [100.0, 500.0]
   run_tiling: false
 
-output_dir: runs_fixed/benchmarks/bayes_fix/bfix_qnrf_s100_os16_hdc_229k
+output_dir: runs_fixed/benchmarks/csf_mr/abl_sha_s100_os16_plainfpn_stdhead_225k
