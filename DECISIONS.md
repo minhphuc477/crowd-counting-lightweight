@@ -84,3 +84,16 @@ Every decision below is grounded in `EXPERIMENTS.tsv`, `markdown/paper_results.c
 - **Decision — Pause `CSF-MR` & Defer NWPU Until `clean_s100` Baselines Complete:**
   - Do **not** build `CSF-MR` on top of corrupted `S100` baselines or waste `~20h+` GPU runs on NWPU during rapid iteration.
   - Run the 4 fast `configs/benchmarks/clean_s100/*.yaml` controls first (`SHA`, `SHB`, `SHB+L1cal`, `QNRF`). Only after measuring the exact post-fix baselines and bias behavior will we decide whether `CSF-MR` or another targeted lever is warranted.
+
+## ADR-008: `Recipe v2` — Fixing the `S100` `ep 200–400` Plateau & Unregularized Head Inflation
+- **Status:** Accepted (`2026-12-03`)
+- **Empirical Diagnosis (`5eb496b6`, `clean_s100` + `gate0`/`gate0b`):**
+  1. `clean_sha` (`norm_mode=imagenet`) reached **`57.31 / 90.82`** at **ep `245`** (`170` epochs faster than `gate0_sha` `57.64 @415`, `-5.01` MAE ahead at ep `245`), then degraded to `59.86 @765`.
+  2. `clean_shb_l1cal` (`lambda_count_l1=0.10`) confirmed our bias fix: **`9.19 / 15.15`** (`Bias=-2.49`, `pred/gt=0.9799`) at **ep `215`** vs `clean_shb` `9.83` (`Bias=-5.85`, `-0.64` MAE), then degraded to `9.92 @645` (`Bias=-6.00`).
+  3. **Why every `S100` run peaks at ep `215–445` and then degrades:**
+     - `epochs = 1500` (inherited from `98k S050`, which peaked at `810–1420`) still holds `lr_main` at **`84%–96%` of peak (`2.52e-4–2.88e-4`)** at ep `215–415`, so `S100` never receives cosine annealing in its generalization valley and instead memorizes the 300–400 training images (`train_count_l1` drops `24%–34%`).
+     - `weight_decay = 1e-4` under decoupled `AdamW` produces `~0.03%` total weight shrinkage over `500` SHA epochs (effectively zero), allowing `||W_head||_2` to inflate **`+11.7%` to `+14.0%`** while `||W_bb||_2` moves only `+1.6%–3.0%`.
+     - As head weights grow under Bayesian `c_hat_bg` pressure, `sparse` MAE and `GAME2` keep improving (`clean_sha` `GAME2: 82.43→81.25`), while unseen **`dense`** crowds drop below the sharpened Softplus threshold (`dense` MAE `+6.8` to `+12.5`, strictly negative `val_bias` drift).
+- **Decision (`configs/benchmarks/recipe_v2/`):**
+  - Replace the `1500`-epoch / `wd=1e-4` schedule for `S100` with **`Recipe v2`**: `epochs: 500` (SHA/SHB) / `600` (QNRF), `min_lr_ratio: 0.01`, `weight_decay: 0.01`, `norm_mode: imagenet`, keeping `lr: 0.0003`, `backbone_lr_scale: 0.25`, `ema_decay: 0.999` invariant (and `lambda_count_l1: 0.10` on SHB).
+  - Add 1-variable ablation `v2_shb_s100_os16_plainfpn_l1cal_bg15_225k.yaml` (`bayesian_background_ratio: 0.15`, Ma et al. ICCV 2019 `76.8 px` margin vs `25.6 px`) to test large-head outer-rim background over-penalization on SHB.

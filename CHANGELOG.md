@@ -4,6 +4,16 @@ All dates, commits, and metrics below are grounded in `git log`, `EXPERIMENTS.ts
 
 ---
 
+## [2026-12-03] — `clean_s100` Plateau Diagnosis & `Recipe v2` (`500/600` ep + `wd=0.01`)
+- **Diagnosed `S100` `ep 200–400` plateau & dense negative-bias drift (`5eb496b6`, `ADR-008`):**
+  - `clean_sha` hit **`57.31 / 90.82`** (`@245`, `170` ep faster than `gate0_sha` `57.64 @415`) and `clean_shb_l1cal` hit **`9.19 / 15.15`** (`@215`, `-0.64` MAE vs `clean_shb` `9.83`, bias `-5.85 → -2.49`).
+  - Checkpoint weight-norm + per-bin analysis proved `epochs=1500` held LR at `84%–96%` of peak at the generalization minimum while `wd=1e-4` allowed `||W_head||_2` to inflate `+11.7%–14.0%`, sharpening Softplus thresholds (improving `sparse`/`GAME2` while degrading unseen `dense` crowds `+6.8–12.5` and driving negative bias).
+- **Added `configs/benchmarks/recipe_v2/` (`4` fast configs):**
+  - `v2_sha_s100_os16_plainfpn_225k.yaml` (`500` ep, `wd=0.01`, `min_lr_ratio=0.01`).
+  - `v2_shb_s100_os16_plainfpn_l1cal_225k.yaml` (`500` ep, `wd=0.01`, `min_lr_ratio=0.01`, `l1=0.10`).
+  - `v2_shb_s100_os16_plainfpn_l1cal_bg15_225k.yaml` (1-var `bayesian_background_ratio=0.15` ablation).
+  - `v2_qnrf_s100_os16_hdc_229k.yaml` (`600` ep, `wd=0.01`, `min_lr_ratio=0.01`).
+
 ## [2026-12-02] — Gate-0 / Gate-0B 10-Run Audit & Critical `S100` ImageNet Normalization Fix
 - **Logged all 10 `Gate-0` (`OS=16 PlainFPN`, `225,318` p) and `Gate-0B` (`OS=16 HDC [1,2,3]`, `229,302` p) runs (`47e28756`, `EXPERIMENTS.tsv` = `76` rows):**
   - `gate0_sha`: **`57.64 / 91.21`** Best, `59.38 / 95.79` EMA (`bias=+0.12`, `58.3 ms` CPU 1T `512×512`) — beats `OS=8` `S100` (`60.03±2.17 / 60.91±1.43`, `72.2 ms`) at `0` extra params and `19%` lower latency.
