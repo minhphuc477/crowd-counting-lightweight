@@ -56,12 +56,16 @@ class FineMeasureHead(nn.Module):
         pre_shuffle_kernel_size: int = 1,
         dsimr_mode: bool = False,
         dsimr_init_z_s: float = 2.0,
+        dsimr_use_support_gate: bool = True,
+        dsimr_use_softmax_alloc: bool = True,
     ):
         super().__init__()
         self.head_activation = str(head_activation).lower()
         self.scale_prior_boost = float(scale_prior_boost)
         self.subpixel_stride2 = bool(subpixel_stride2)
         self.dsimr_mode = bool(dsimr_mode) and self.subpixel_stride2
+        self.dsimr_use_support_gate = bool(dsimr_use_support_gate)
+        self.dsimr_use_softmax_alloc = bool(dsimr_use_softmax_alloc)
         self._last_dsimr_state: tuple[torch.Tensor, torch.Tensor] | None = None
         self._last_support_logit: torch.Tensor | None = None
         self.floor_tau = float(floor_tau) / (4.0 if self.subpixel_stride2 else 1.0)
@@ -93,7 +97,7 @@ class FineMeasureHead(nn.Module):
                 nn.init.normal_(self.dsimr_proj.weight, std=0.01)
                 nn.init.zeros_(final_conv.bias)
                 z_s_init = float(dsimr_init_z_s)
-                s0 = 1.0 / (1.0 + math.exp(-z_s_init))
+                s0 = (1.0 / (1.0 + math.exp(-z_s_init))) if self.dsimr_use_support_gate else 1.0
                 target_sub = (m0 / 4.0) / s0
                 if self.head_activation == "relu":
                     b_lambda = target_sub
@@ -164,7 +168,7 @@ class FineMeasureHead(nn.Module):
         ):
             z_s, alpha = self._last_dsimr_state
             self._last_dsimr_state = None
-            support_gate = torch.sigmoid(z_s)
+            support_gate = torch.sigmoid(z_s) if getattr(self, "dsimr_use_support_gate", True) else torch.ones_like(z_s)
             m2 = self.pixel_shuffle(support_gate * alpha)
             return y_intensity * m2
         return y_intensity
@@ -258,7 +262,7 @@ class FineMeasureHead(nn.Module):
         if getattr(self, "dsimr_mode", False) and getattr(self, "dsimr_proj", None) is not None and self.pixel_shuffle is not None:
             h4 = self.body[:-1](f)
             z_sub = self.body[-1](h4)
-            alpha = 4.0 * F.softmax(z_sub, dim=1)
+            alpha = (4.0 * F.softmax(z_sub, dim=1)) if getattr(self, "dsimr_use_softmax_alloc", True) else torch.ones_like(z_sub)
             dsimr_out = self.dsimr_proj(h4)  # type: ignore[misc]
             z_s = dsimr_out[:, 0:1]
             z_lambda = dsimr_out[:, 1:2]
@@ -298,13 +302,14 @@ class FineMeasureHead(nn.Module):
         ):
             h4 = self.body[:-1](f)
             z_sub = self.body[-1](h4)
-            alpha = 4.0 * F.softmax(z_sub, dim=1)
+            alpha = (4.0 * F.softmax(z_sub, dim=1)) if getattr(self, "dsimr_use_softmax_alloc", True) else torch.ones_like(z_sub)
             dsimr_out = self.dsimr_proj(h4)  # type: ignore[misc]
             z_s = dsimr_out[:, 0:1]
             z_lambda = dsimr_out[:, 1:2]
             self._last_support_logit = z_s
             y_cell = self._activate_base(z_lambda, scale_weights=None)
-            y0 = self.pixel_shuffle((y_cell * torch.sigmoid(z_s)) * alpha)
+            gate = torch.sigmoid(z_s) if getattr(self, "dsimr_use_support_gate", True) else torch.ones_like(z_s)
+            y0 = self.pixel_shuffle((y_cell * gate) * alpha)
             z0 = self.pixel_shuffle(z_lambda.expand(-1, 4, -1, -1)) if need_full_z0 else z_lambda
             return z0, y0
 
@@ -401,10 +406,10 @@ def build_fine_head(
             head_activation=head_activation,
             temp_softplus=temp_softplus,
         )
-    if head_type_l not in ("standard", "dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_c2_phase"):
+    if head_type_l not in ("standard", "dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc", "dsimr_c2_phase"):
         raise ValueError(
             f"Unsupported head_type: '{head_type}'. "
-            "Must be 'standard', 'residual_dilated', 'first_principles', 'rd_finehead', 'dw_subpixel', 'subpixel_k3', 'dsimr_subpixel', or 'dsimr_c2_phase'."
+            "Must be 'standard', 'residual_dilated', 'first_principles', 'rd_finehead', 'dw_subpixel', 'subpixel_k3', 'dsimr_subpixel', 'dsimr_no_gate', 'dsimr_no_alloc', or 'dsimr_c2_phase'."
         )
     kw = {
         "width": width,
@@ -425,8 +430,8 @@ def build_fine_head(
     }
     if scale_conditioned_fine_head:
         return ScaleConditionedFineHead(num_scales=num_scales, **kw)
-    is_dsimr = head_type_l == "dsimr_subpixel"
-    is_dw_subpixel = head_type_l in ("dw_subpixel", "subpixel_k3", "dsimr_subpixel")
+    is_dsimr = head_type_l in ("dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc")
+    is_dw_subpixel = head_type_l in ("dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc")
     return FineMeasureHead(
         scale_conditioned=scale_conditioned_prior,
         num_scales=num_scales,
@@ -437,5 +442,7 @@ def build_fine_head(
         pre_shuffle_kernel_size=max(3, int(subpixel_kernel_size)) if is_dw_subpixel else 1,
         dsimr_mode=is_dsimr,
         dsimr_init_z_s=float(dsimr_init_z_s),
+        dsimr_use_support_gate=(head_type_l != "dsimr_no_gate"),
+        dsimr_use_softmax_alloc=(head_type_l != "dsimr_no_alloc"),
         **kw,
     )

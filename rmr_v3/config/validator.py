@@ -85,7 +85,7 @@ def validate_v3_config(cfg: dict[str, Any]) -> None:
                 )
         if "head_type" in m_cfg and m_cfg["head_type"] is not None:
             ht = str(m_cfg["head_type"]).lower().strip()
-            valid_heads = ("standard", "residual_dilated", "first_principles", "rd_finehead", "dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_c2_phase", "ler_subpixel", "native_s2_dsimr", "csf_mr_subpixel")
+            valid_heads = ("standard", "residual_dilated", "first_principles", "rd_finehead", "dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc", "dsimr_c2_phase", "ler_subpixel", "native_s2_dsimr", "csf_mr_subpixel")
             if ht not in valid_heads:
                 raise ValueError(f"head_type must be one of {valid_heads}, got {m_cfg['head_type']!r}")
             if ht == "csf_mr_subpixel" and str(m_cfg.get("backbone_stride_mode", "standard")).lower().strip() != "standard":

@@ -1,32 +1,23 @@
-# RESEARCH_CONTRACT.md — Unified Sub-250k `VBSRF-FPN + DSIMR` Thesis & Gate-1 Plan
+# RESEARCH_CONTRACT.md — DSIMR Publication Matrix Contract (Fresh Zero-Confounder Protocol)
 
-## 1. Publication Target & Locked Scientific Thesis (Direction B)
-- **Primary Venue:** *Journal of Visual Communication and Image Representation* (JVCI, Elsevier) / *Neurocomputing* / *Pattern Recognition Letters* (`0%-KD` unified `<250k` track); optional Measure-Factorized KD add-on if upgrading to *Pattern Recognition* / *IEEE TCSVT*.
-- **Contribution 1 — Head (`DSIMR`, PROVEN in `346f3be9`):**
-  - Decoupled Support-and-Intensity Subpixel Measure Recovery (`+98` params over standard `dw_subpixel`, Stride-4→2 conservation):
-    - Verified 1-var SHA ablation (`abl_sha_stdhead` vs `clean_sha`): **`-4.38` Best MAE** (`61.69 → 57.31`), **`-4.78` Final EMA MAE** (`63.18 → 58.40`), **`-10.05` Final EMA RMSE** (`101.54 → 91.49`), halving dense undercounting (`[500,1000): -21.7`, `>1000: -25.5` MAE).
-    - Conservation-scale U-curve verified across $S_c \in \{2, 4, 16\}$ (`61.69 → 57.31 → 62.99`).
-- **Contribution 2 — Mechanistic Diagnosis of 3 Neck Collapse Modes & Unified `VBSRF-FPN` Neck:**
-  Measured directly across 5 trained `PlainFPN` and `HDC-Lite` checkpoints (`SHA`, `SHB`, `QNRF`):
-  1. **`PlainFPN` Top-Down Amplitude Dominance:** Unnormalized `DSResidual` accumulation drives `||up(P8)|| / ||L4|| = 2.43–2.72×` (`5.9×–7.4×` energy), drowning `L4` (`HF(P4) = 1.6%–2.5%`) and collapsing `erank(P4) = 7.4–8.1 / 48`.
-  2. **`PlainFPN` Narrow Empirical ERF & Weak FG/BG Separation on Multi-Scale Crowds:** `R50 = 35–44 px`, `QNRF FG/BG Fisher Sep = 0.518` (vs `0.646` in `HDC`), causing `PlainFPN` regressions on QNRF (`99.66`) and NWPU (`81.78 / 583.8`).
-  3. **`HDC-Lite` Rank Collapse (`-29%`) & Rigid ERF Over-Smoothing on SHA:** Uniform `l16 + h1 + h2 + h3` (`||hdc||/||l16|| = 1.93×`) collapses `erank(P16)` from `10.4 → 7.4`, doubles `R50` (`35 → 74 px`), and flips block-error spatial correlation `err16_corr` from `-0.0072` to `+0.0065` (`+3.57` MAE on SHA).
-  - **Proposed Neck — `VBSRFFPNNeck` (`rmr_core/necks/vb_rf_fpn.py`, `229,545` total params, `44.1 ms / 22.7 FPS` CPU 1T ORT `512×512`):**
-    - **Mechanism 1 (`vb_fpn`, `+96` p):** Pre-fusion parameter-free GroupNorm variance equalization + WD-exempt 1D channel balance $\gamma_i$ (`1/sqrt(2)` variance-preserving blend).
-    - **Mechanism 2 (`vb_rf_fpn`, `+4.1k` p):** Spatially-adaptive convex receptive-field Softmax router over 3 unit-variance branches (`d=0` local, `d=1`, `d=2→3` `TRF=399 px`) at `L16`, mathematically bounding `||f16_sel|| <= ||l16||`.
+## 1. Core Contribution (Locked)
+- **Decoupled Support-and-Intensity Measure Recovery (`DSIMR`, $S_c = 4$, `+98` params at `w=48`, `+66` params at `w=32`):**
+  $$y_{\text{sub}}(u, v) = \sigma(z_s) \cdot \phi(z_\lambda) \cdot \left(4\,\text{Softmax}_4(z_{\text{sub}})\right)$$
+  Implemented in `rmr_core/heads.py` (`dsimr_subpixel`), decoupling zero-inflation support gating ($\sigma(z_s)$), Stride-4 cell mass rate ($\phi(z_\lambda)$), and exact mass-conserving $2\times 2$ subpixel allocation ($4\,\text{Softmax}_4$).
+- **Policy:** No reuse of legacy/mixed-setting runs. Every result in the paper matrix is trained fresh from scratch under `configs/benchmarks/dsimr_matrix/` $\to$ `runs_fixed/benchmarks/dsimr_matrix/` on a single locked protocol.
 
-## 2. Gate-1 Falsifiable Go/No-Go Criteria (2-Stage Isolated Tests)
-- **Test 1 (`vb_fpn` Mechanism 1 Only on SHA, `225,414` p vs `clean_sha` `57.31 / 58.40`):**
-  - Verifies whether equalizing `||up8||/||l4||` (`2.43× → 1.0×`) improves `PlainFPN + DSIMR` MAE/EMA and increases `erank(P4)` & `HF(P4)`.
-- **Test 2 (`vb_rf_fpn` Unified Architecture on SHA, SHB, QNRF, `229,545` p):**
-  - **SHA:** Must beat `HDC-Lite` (`60.88 / 64.37`) cleanly and match/beat `PlainFPN` (`<= 57.5` Best, `<= 58.5` EMA) while preserving `erank(P16) >= 9.5` and `err16_corr <= 0`.
-  - **QNRF:** Must beat `PlainFPN` (`99.66 / 106.07`) cleanly and match/beat `HDC-Lite` (`<= 96.5` Best).
-  - **SHB:** Must match/beat `8.49 / 8.72` EMA without late-epoch collapse.
-  - **Kill Criterion:** If `vb_rf_fpn` fails to resolve the SHA-vs-QNRF conflict under one single architecture, pivot to **Direction A** (pure plug-and-play `DSIMR` head across multiple standard backbones & 5 datasets).
+## 2. Locked Unified Training Protocol
+- **Evaluation cadence:** `eval_every: 5` across ALL 26 configs (non-negotiable).
+- **Optimizer & schedule:** `AdamW`, `lr=3e-4`, `backbone_lr_scale=0.25`, `weight_decay=1e-4`, `warmup_epochs=15`, `min_lr_ratio=0.05`, `grad_clip=1.0`, `amp=true`, `ema_decay=0.999`, `early_stopping=false`.
+- **Epochs:** `1000` (SHA, SHB, QNRF), `800` (NWPU, JHU).
+- **Normalization:** `imagenet` for `MobileNetV4-Conv-S` (`225k–229k`); `inception` for `MobileNetV4-Conv-S-0.5x` (`98k`), matching exact `timm` pretrained statistics.
+- **Data I/O:** Shared transparent disk cap-cache (`data/.cap_cache_2048/`) in `rmr_core/data.py` (`workers=4` SHA/SHB, `workers=8` QNRF/NWPU/JHU).
 
-## 3. Required Evidence Checklist
-- [x] `DSIMR` vs `Standard Head (dw_subpixel)` SHA control (`-4.38/-4.78` MAE, `-10.05` RMSE) + $S_c \in \{2, 4, 16\}$ study.
-- [x] Mechanistic neck forensic autopsy across 5 trained checkpoints (`PlainFPN` vs `HDC-Lite`).
-- [x] `VBSRFFPNNeck` implementation, unit/invariant tests (`19/19`), ONNX opset-17 parity (`4.19e-09`), and CPU 1T ORT profiling (`44.1 ms`).
-- [ ] **Gate-1:** `vbfpn_sha` (Test 1) + `vbrffpn_{sha,shb,qnrf}` (Test 2) + post-training mechanistic autopsy confirming collapse resolution.
-- [ ] **Gate-2 (only if Gate-1 passes):** 3-seed SHA/SHB, full JHU/NWPU, `DSIMR` component ablations (`no_z_s`, `no_softmax`), and cross-backbone (`MobileNetV4-S050`, `ResNet-18`) plug-and-play proof.
+## 3. Complete 26-Run Experimental Matrix (`configs/benchmarks/dsimr_matrix/`)
+1. **`m1_datasets/` (10 runs, `seed=42`):** Exact 1-variable `dw_subpixel` vs `dsimr_subpixel` across all 5 benchmarks (SHA `PlainFPN`, SHB `PlainFPN`, QNRF `HDC-Lite`, NWPU `HDC-Lite`, JHU `PlainFPN`).
+2. **`m2_multiseed/` (8 runs, `seeds=123, 2025`):** Multi-seed rigor on SHA & SHB paired with `m1_datasets/` `seed=42` (`3` seeds $\times$ `2` heads $\times$ `2` datasets $\to$ `mean ± std` + paired t-test).
+3. **`m3_plug_and_play/` (4 runs, `seed=42`):** Architecture-agnostic drop-in proof on SHA across `HDC-Lite (229k)` and `MobileNetV4-S-0.5x + PlainFPN (98k)`.
+4. **`m4_m5_ablations/` (4 runs, `seed=42`):** Granularity study $S_c=16$ (`csf_mr_subpixel`, paired with M1 $S_c=2$ `dw_subpixel` and $S_c=4$ `dsimr_subpixel`) + internal 3-factor ablations (`density_adaptive_scale=false`, `dsimr_no_gate`, `dsimr_no_alloc`).
+
+## 4. Mandatory Failure-Mode Reporting
+- Report dense bin (`>=1000`, `>=3000`) undercounting, zero-scene background fog (NWPU/JHU), multi-seed spread on SHA/SHB, and exact ONNX opset-17 CPU 1-thread `512×512` latency for every variant.
