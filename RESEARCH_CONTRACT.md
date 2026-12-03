@@ -9,7 +9,7 @@
 ## 2. Locked Unified Training Protocol
 - **Evaluation cadence:** `eval_every: 5` across ALL 26 configs (non-negotiable).
 - **Optimizer & schedule:** `AdamW`, `lr=3e-4`, `backbone_lr_scale=0.25`, `weight_decay=1e-4`, `warmup_epochs=15`, `min_lr_ratio=0.05`, `grad_clip=1.0`, `amp=true`, `ema_decay=0.999`, `early_stopping=false`.
-- **Epochs:** `1000` (SHA, SHB, QNRF), `800` (NWPU, JHU).
+- **Epochs:** `1500` (SHA `55.5k` steps, SHB `75k` steps), `1000` (QNRF `150k` steps), `800` (JHU `227k` steps, NWPU `310k` steps).
 - **Normalization:** `imagenet` for `MobileNetV4-Conv-S` (`225k–229k`); `inception` for `MobileNetV4-Conv-S-0.5x` (`98k`), matching exact `timm` pretrained statistics.
 - **Data I/O:** Shared transparent disk cap-cache (`data/.cap_cache_2048/`) in `rmr_core/data.py` (`workers=4` SHA/SHB, `workers=8` QNRF/NWPU/JHU).
 
