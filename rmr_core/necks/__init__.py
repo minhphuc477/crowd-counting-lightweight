@@ -60,6 +60,9 @@ from .frankenstein import (
 from .vb_rf_fpn import (
     VBSRFFPNNeck,
 )
+from .dlk_concat_fpn import (
+    DecoupledDLKConcatNeck,
+)
 
 __all__ = [
     "ASPPLiteFPNNeck",
@@ -70,6 +73,7 @@ __all__ = [
     "ConvexFastNormalizedFusion",
     "CoordinateAttention",
     "DSResidual",
+    "DecoupledDLKConcatNeck",
     "DepthwiseDilated",
     "FrankensteinSOTALiteNeck",
     "HDCLiteFPNNeck",

@@ -70,7 +70,7 @@ def validate_v3_config(cfg: dict[str, Any]) -> None:
             valid_necks = (
                 "additive", "aspp_lite", "hdc_lite", "sfi_lite", "lfi_s2", "sc_lfi", "rlk_hdc",
                 "rep_weighted", "rep_aspp_lite", "bifpn_lite",
-                "pafpn_binorm", "pafpn_lite", "pgr_fpn", "pconv_fpn", "frankenstein_lite", "vb_fpn", "vb_rf_fpn", "srf_fpn",
+                "pafpn_binorm", "pafpn_lite", "pgr_fpn", "pconv_fpn", "frankenstein_lite", "vb_fpn", "vb_rf_fpn", "srf_fpn", "dlk_concat_fpn",
             )
             if nt not in valid_necks:
                 raise ValueError(f"neck_type must be one of {valid_necks}, got {m_cfg['neck_type']!r}")

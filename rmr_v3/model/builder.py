@@ -21,6 +21,7 @@ from rmr_core.necks import (
     SCLFINeck,
     SFILiteFPNNeck,
     VBSRFFPNNeck,
+    DecoupledDLKConcatNeck,
 )
 from rmr_core.scale_routing import ScaleRoutingHead, FactorizedRoutingHead
 from rmr_core.operators import RegionSet
@@ -148,6 +149,11 @@ def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Modu
         )
     if cfg.neck_type == "pconv_fpn":
         return HighResPConvFPNNeck(
+            in_channels=in_channels,
+            width=cfg.feature_width,
+        )
+    if cfg.neck_type == "dlk_concat_fpn":
+        return DecoupledDLKConcatNeck(
             in_channels=in_channels,
             width=cfg.feature_width,
         )
