@@ -24,6 +24,7 @@ data/*
 !data/ucf_cc_50/
 !data/ucf_cc_50/**
 .cache/
+.cap_cache_*/
 *.tar.gz
 *.zip
 *.npy

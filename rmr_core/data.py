@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -104,6 +106,10 @@ class CrowdManifestDataset(Dataset):
         # Safeguard: Prevent multi-worker RAM explosion on large datasets (> 500 images, e.g. QNRF, NWPU)
         if self.cache_images and len(self.items) > 500 and not preload:
             self.cache_images = False
+        # Shared disk cache for pre-capped images (> max_size) across all DataLoader workers
+        self._cap_cache_dir: Path | None = (
+            (self.root / f".cap_cache_{self.max_size}") if (not self.cache_images and self.max_size > 0) else None
+        )
 
         seen_ids, seen_images = set(), set()
         for idx, it in enumerate(self.items):
@@ -158,12 +164,71 @@ class CrowdManifestDataset(Dataset):
     def __len__(self) -> int:
         return len(self.items)
 
+    def _load_with_cap_cache(
+        self, path: Path, pts: torch.Tensor
+    ) -> tuple[Image.Image, torch.Tensor]:
+        """Load image with transparent shared disk cap-cache for > max_size images."""
+        cache_dir = self._cap_cache_dir
+        if cache_dir is not None:
+            key = hashlib.md5(f"{path.resolve().as_posix()}|{self.max_size}".encode()).hexdigest()[:16]
+            c_jpg = cache_dir / f"{key}.jpg"
+            c_sz = cache_dir / f"{key}.sz"
+            if c_jpg.is_file() and c_sz.is_file():
+                try:
+                    w0, h0 = (int(v) for v in c_sz.read_text(encoding="utf-8").split())
+                    with Image.open(c_jpg) as img:
+                        image = img.convert("RGB")
+                    wc, hc = image.size
+                    if pts.numel() > 0:
+                        in_b = (
+                            (pts[:, 0] >= 0.0) & (pts[:, 0] < float(w0)) &
+                            (pts[:, 1] >= 0.0) & (pts[:, 1] < float(h0))
+                        )
+                        pts = pts[in_b]
+                        if pts.numel() > 0:
+                            pts[:, 0] = ((pts[:, 0] + 0.5) * (wc / float(w0)) - 0.5).clamp(0.0, float(wc) - 1e-4)
+                            pts[:, 1] = ((pts[:, 1] + 0.5) * (hc / float(h0)) - 0.5).clamp(0.0, float(hc) - 1e-4)
+                    return image, pts
+                except Exception:
+                    pass
+
+        with Image.open(path) as img:
+            image = img.convert("RGB")
+        w0, h0 = image.size
+        if pts.numel() > 0:
+            in_b = (
+                (pts[:, 0] >= 0.0) & (pts[:, 0] < float(w0)) &
+                (pts[:, 1] >= 0.0) & (pts[:, 1] < float(h0))
+            )
+            pts = pts[in_b]
+        if cache_dir is not None and max(w0, h0) > self.max_size:
+            capped, pts = cap_image_resolution(image, pts, max_size=self.max_size)
+            image.close()
+            image = capped
+            try:
+                cache_dir.mkdir(parents=True, exist_ok=True)
+                pid = os.getpid()
+                tmp_jpg = cache_dir / f"{key}.{pid}.tmp.jpg"
+                tmp_sz = cache_dir / f"{key}.{pid}.tmp.sz"
+                image.save(tmp_jpg, format="JPEG", quality=95)
+                tmp_sz.write_text(f"{w0} {h0}", encoding="utf-8")
+                os.replace(tmp_jpg, c_jpg)
+                os.replace(tmp_sz, c_sz)
+            except OSError:
+                pass
+        return image, pts
+
     def __getitem__(self, idx: int) -> dict:
         self._getitem_calls += 1
         if self._getitem_calls % 256 == 0:
             trim_host_memory()
         item = self.items[idx]
         path = resolve_image_path(item["image"], data_root=self.root)
+        pts_tensor = item.get("points_tensor")
+        if pts_tensor is not None:
+            pts = pts_tensor.clone()
+        else:
+            pts = torch.tensor(item.get("points", []), dtype=torch.float32).reshape(-1, 2)
         if self.cache_images:
             raw_b = self._raw_bytes_cache.get(idx)
             if raw_b is None:
@@ -173,23 +238,15 @@ class CrowdManifestDataset(Dataset):
                     self._raw_bytes_total += len(raw_b)
             with io.BytesIO(raw_b) as buf, Image.open(buf) as raw_img:
                 image = raw_img.convert("RGB")
+            w_img, h_img = image.size
+            if pts.numel() > 0:
+                in_bounds = (
+                    (pts[:, 0] >= 0.0) & (pts[:, 0] < float(w_img)) &
+                    (pts[:, 1] >= 0.0) & (pts[:, 1] < float(h_img))
+                )
+                pts = pts[in_bounds]
         else:
-            with Image.open(path) as img:
-                image = img.convert("RGB")
-        pts_tensor = item.get("points_tensor")
-        if pts_tensor is not None:
-            pts = pts_tensor.clone()
-        else:
-            pts = torch.tensor(item.get("points", []), dtype=torch.float32).reshape(-1, 2)
-
-        # Invariant: Discard invalid out-of-bounds annotations from raw dataset releases
-        w_img, h_img = image.size
-        if pts.numel() > 0:
-            in_bounds = (
-                (pts[:, 0] >= 0.0) & (pts[:, 0] < float(w_img)) &
-                (pts[:, 1] >= 0.0) & (pts[:, 1] < float(h_img))
-            )
-            pts = pts[in_bounds]
+            image, pts = self._load_with_cap_cache(path, pts)
 
         if self.train:
             image_t, pts = train_transform(

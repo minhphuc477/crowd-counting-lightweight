@@ -86,7 +86,7 @@ loss:
 train:
   epochs: 1000
   batch_size: 8
-  workers: 4
+  workers: 8
   pin_memory: true
   lr: 0.0003
   backbone_lr_scale: 0.25
@@ -98,7 +98,7 @@ train:
   ema_decay: 0.999
   early_stopping: false
   patience: 0
-  eval_every: 5
+  eval_every: 10
   deterministic: true
 
 eval:
