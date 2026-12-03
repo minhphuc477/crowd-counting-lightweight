@@ -65,7 +65,7 @@ loss:
   bayesian_adaptive_sigma: true
   bayesian_sigma_min: 2.0
   bayesian_sigma_max: 8.0
-  bayesian_background_ratio: 0.1
+  bayesian_background_ratio: 0.15
   bayesian_canonical_bg: true
   empty_scene_full_weight: false
   dm_target: dual
