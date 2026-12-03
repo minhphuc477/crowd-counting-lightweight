@@ -120,3 +120,15 @@ Every decision below is grounded in `EXPERIMENTS.tsv`, `markdown/paper_results.c
   - Implemented `CSFMRSubpixelHead` with exact `0`-param-delta vs `Gate-0B` (`229,302` params), isolating `HDC [1,2,3]` (`TRF=399 px`) strictly inside the coarse Stride-16 mass & zero-support branch while keeping `PlainFPN P4` completely unblurred for Stride-2 `8×8` intra-block allocation (`ONNX opset-17 max_diff = 4.66e-09`, `35.2 ms / 28.4 FPS` CPU 1T ORT `512×512`).
 - **Gate-1 Kill-Test (`configs/benchmarks/csf_mr/`):**
   - Evaluate 1 single unified `CSF-MR` architecture (`229,302` p) on **SHA**, **SHB**, and **QNRF**, plus the `Standard Head (dw_subpixel)` SHA control (`225,220` p) to quantify `DSIMR` vs `CSF-MR` gains cleanly.
+
+## ADR-011: `DSIMR` Breakthrough Proof, Closure of `CSF-MR (S16)`, Mechanistic Neck Forensics & `VBSRF-FPN`
+- **Status:** Accepted (`2026-12-03`, `346f3be9`)
+- **Gate-1 Outcomes (`EXPERIMENTS.tsv` = `86` rows):**
+  1. **`DSIMR` Head Proven (`abl_sha_stdhead` vs `clean_sha`):** `+98` params delivered **`-4.38` Best MAE / `-4.78` EMA MAE / `-10.05` EMA RMSE** (`61.69/63.18 → 57.31/58.40`), halving dense undercounting (`[500,1000): -21.7`, `>1000: -25.5` MAE).
+  2. **`CSF-MR (S16)` Closed:** Failed SHA (`62.99`) and SHB (`9.66`) kill-tests. Forensic autopsy proved `CSF-MR` actually beat `PlainFPN+DSIMR` on local `s16/s8/s4` block L1 (`387.3` vs `400.7`), but uniform `HDC` induced positive spatial error correlation (`err16_corr: +0.0095` vs `-0.0072`) while copying Stride-2 `Softplus(-4.83)*64` distorted Stride-16 mass scaling.
+- **Mechanistic Neck Forensics (5 Trained Checkpoints):**
+  - `PlainFPN`: `||up(P8)||/||L4|| = 2.43–2.72×` (`5.9–7.4×` energy drowning), `HF(P4) = 1.6%–2.5%`, `erank(P4) = 7.4–8.1 / 48`, narrow `R50 = 35–44 px`, weak QNRF `P16` FG/BG sep (`0.518`).
+  - `HDC-Lite`: `||hdc||/||l16|| = 1.93×` collapses `erank(P16)` by `-29%` (`10.4 → 7.4`) and doubles SHA `R50` (`35 → 74 px`).
+- **Decision (Direction B — `VBSRFFPNNeck`, `rmr_core/necks/vb_rf_fpn.py`):**
+  - Keep proven `DSIMR` head (`S_c=4`) and address all 3 neck collapse modes directly with two orthogonal toggles: `vb_fpn` (Mechanism 1: parameter-free `GN` variance equalization + WD-exempt 1D $\gamma_i$, `225,414` p, `40.3 ms` ORT) and `vb_rf_fpn` (Mechanism 1 + Mechanism 2: spatially-adaptive convex 3-branch RF Softmax router at `L16`, `229,545` p, `44.1 ms` ORT, `max_diff=4.19e-09`).
+  - Run isolated Test 1 (`vbfpn_sha`) and unified Test 2 (`vbrffpn_{sha,shb,qnrf}`) under `configs/benchmarks/vb_rf_fpn/`.

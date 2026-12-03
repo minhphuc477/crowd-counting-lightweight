@@ -20,6 +20,7 @@ from rmr_core.necks import (
     RepWeightedFPNNeck,
     SCLFINeck,
     SFILiteFPNNeck,
+    VBSRFFPNNeck,
 )
 from rmr_core.scale_routing import ScaleRoutingHead, FactorizedRoutingHead
 from rmr_core.operators import RegionSet
@@ -149,6 +150,14 @@ def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Modu
         return HighResPConvFPNNeck(
             in_channels=in_channels,
             width=cfg.feature_width,
+        )
+    if cfg.neck_type in ("vb_fpn", "vb_rf_fpn", "srf_fpn"):
+        return VBSRFFPNNeck(
+            in_channels=in_channels,
+            width=cfg.feature_width,
+            use_balanced_fusion=(cfg.neck_type != "srf_fpn"),
+            use_spatial_rf_select=(cfg.neck_type != "vb_fpn"),
+            hdc_dilations=tuple(getattr(cfg, "hdc_dilations", (1, 2, 3))),
         )
     if cfg.neck_type == "additive":
         return AdditiveFPNNeck(

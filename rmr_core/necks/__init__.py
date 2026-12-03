@@ -57,6 +57,9 @@ from .lfi_s2 import (
 from .frankenstein import (
     FrankensteinSOTALiteNeck,
 )
+from .vb_rf_fpn import (
+    VBSRFFPNNeck,
+)
 
 __all__ = [
     "ASPPLiteFPNNeck",
@@ -85,5 +88,6 @@ __all__ = [
     "StaticFastNormalizedFusion",
     "StripMultiKernelContext",
     "TinyIR",
+    "VBSRFFPNNeck",
     "_gn",
 ]

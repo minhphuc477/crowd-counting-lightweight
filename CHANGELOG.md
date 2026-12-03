@@ -4,6 +4,15 @@ All dates, commits, and metrics below are grounded in `git log`, `EXPERIMENTS.ts
 
 ---
 
+## [2026-12-03] — `DSIMR` Proof (`-4.78` EMA), Neck Collapse Forensics & `VBSRF-FPN` (`229.5k`)
+- **Logged `346f3be9` Gate-1 runs (`EXPERIMENTS.tsv` = `86` rows, `DEAD_ENDS.md`, `ADR-011`):**
+  - `abl_sha_s100_os16_plainfpn_stdhead_225k` (`225,220` p): `61.69 / 95.53` Best, `63.18 / 101.54` EMA (`Bias=-14.05/-15.81`) — proves `DSIMR` (`+98` p) delivers **`-4.38` Best / `-4.78` EMA / `-10.05` RMSE**.
+  - Closed `CSF-MR (S16)` (`csfmr_sha`: `62.99 / 63.59`, `csfmr_shb`: `9.66 / 10.03`); autopsy exposed positive `err16_corr (+0.0095)` from uniform `HDC`.
+- **Mechanistic Neck Forensics (5 trained checkpoints) & `VBSRFFPNNeck` (`rmr_core/necks/vb_rf_fpn.py`, `147` lines):**
+  - Measured `PlainFPN` top-down amplitude dominance (`||up8||/||l4|| = 2.43–2.72×`, `HF(P4) = 1.6%–2.5%`, `erank(P4) = 7.4–8.1`), `PlainFPN` narrow `R50` (`35–44 px`), and `HDC-Lite` `-29%` `P16` rank collapse (`10.4 → 7.4`, `||hdc||/||l16|| = 1.93×`).
+  - Implemented `VBSRFFPNNeck` with isolated `vb_fpn` (`225,414` p, `40.3 ms` ORT) and unified `vb_rf_fpn` (`229,545` p, `44.1 ms` ORT, ONNX opset-17 `max_diff = 4.19e-09`, `19/19` tests passing).
+  - Updated `RESEARCH_CONTRACT.md` (Direction B) and added Test 1 & Test 2 configs under `configs/benchmarks/vb_rf_fpn/`.
+
 ## [2026-12-03] — Thesis Pivot & `CSF-MR` (`229,302` p, `35.2 ms` ORT CPU 1T) Implementation
 - **Closed `bayes_fix` (`fixed σ=8.0`) & Logged `ede15f5d` (`EXPERIMENTS.tsv` = `83` rows, `DEAD_ENDS.md`):**
   - Verified `fixed σ=8.0` smeared Stride-2 supervision (`bfix_sha`: `65.96`, `+8.65` MAE, `GAME2 88.63`; `bfix_shb`: `9.31`, `+0.82` MAE); deleted `configs/benchmarks/bayes_fix/` and permanently recorded `adaptive_sigma=False` and `wd=0.01` on dense SHA/QNRF in `DEAD_ENDS.md`.
