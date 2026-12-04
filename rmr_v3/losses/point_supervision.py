@@ -109,9 +109,15 @@ def bayesian_loss(
         if adaptive_sigma:
             with torch.no_grad():
                 if n >= 2:
-                    dist_mat = torch.cdist(pts, pts)
                     k_eff = min(4, n)
-                    knn_d = torch.topk(dist_mat, k=k_eff, largest=False).values[:, -1]
+                    if n <= 1024:
+                        dist_mat = torch.cdist(pts, pts)
+                        knn_d = torch.topk(dist_mat, k=k_eff, largest=False).values[:, -1]
+                    else:
+                        knn_d = torch.empty(n, device=device, dtype=torch.float32)
+                        for c_k in range(0, n, 1024):
+                            d_blk = torch.cdist(pts[c_k : c_k + 1024], pts)
+                            knn_d[c_k : c_k + 1024] = torch.topk(d_blk, k=k_eff, largest=False).values[:, -1]
                     sig_pts = (knn_d * 0.5).clamp(float(sigma_min), float(sigma_max))
                 else:
                     sig_pts = torch.full((1,), float(sigma_max), device=device, dtype=torch.float32)
