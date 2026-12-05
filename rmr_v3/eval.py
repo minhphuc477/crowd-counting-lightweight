@@ -241,6 +241,8 @@ def main() -> None:
     traj_rows: list[dict] = []
 
     def sample_callback(sample: dict, out: dict, y: torch.Tensor, row: dict) -> dict:
+        if "regions" not in out:
+            return {}
         target = sample["target_y"].to(device)
         d_rows = regional_reliability_rows(out, target.unsqueeze(0), max_regions=300)
         for r in d_rows:
@@ -272,6 +274,10 @@ def main() -> None:
     density_bins = (float(raw_bins[0]), float(raw_bins[1]))
     tile_blend = str(args.tile_blend if args.tile_blend is not None else eval_cfg.get("tile_blend_mode", "hann"))
 
+    is_direct_no_reg = (
+        getattr(model, "region_head", None) is None
+        and not getattr(model.cfg, "enable_solver", True)
+    )
     rows, summary = evaluate_dataset(
         model=model,
         loader=loader,
@@ -279,7 +285,7 @@ def main() -> None:
         output_stride=stride,
         run_tiling=use_tiling,
         forward_kwargs={"uniform_reliability": uniform_reliability},
-        extra_sample_callback=sample_callback,
+        extra_sample_callback=None if is_direct_no_reg else sample_callback,
         enforce_gt_consistency=True,
         density_bins=density_bins,
         use_tta=use_tta,
