@@ -50,6 +50,20 @@ def _binary_auroc_ap(scores: np.ndarray, labels: np.ndarray) -> tuple[float, flo
     return auroc, ap
 
 
+def _colormap_rgb(arr: np.ndarray, mode: str) -> np.ndarray:
+    """Dependency-free [0,1] -> uint8 RGB colormap for Pillow fallback."""
+    x = np.clip(arr, 0.0, 1.0)
+    if mode == "viridis":
+        r = np.clip(0.267 + 0.005 * x + 1.7 * (x**2) - 0.98 * (x**3), 0, 1)
+        g = np.clip(0.005 + 1.40 * x - 0.50 * (x**2), 0, 1)
+        b = np.clip(0.329 + 0.85 * x - 1.55 * (x**2) + 0.50 * (x**3), 0, 1)
+    else:  # magma/inferno-like heat
+        r = np.clip(np.power(x, 0.5), 0, 1)
+        g = np.clip(np.power(x, 1.5), 0, 1)
+        b = np.clip(np.sin(x * np.pi) * 0.65 + (x**3) * 0.35, 0, 1)
+    return (np.stack([r, g, b], axis=-1) * 255.0).astype(np.uint8)
+
+
 def _save_vis_panel(
     out_path: Path,
     img_t: torch.Tensor,
@@ -59,31 +73,45 @@ def _save_vis_panel(
     gt_cnt: float,
     pred_cnt: float,
 ) -> None:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
     img = img_t.detach().cpu().numpy().transpose(1, 2, 0)
     img = (img - img.min()) / max(float(img.max() - img.min()), 1e-6)
-
-    fig, axes = plt.subplots(1, 4, figsize=(16, 4))
-    axes[0].imshow(np.clip(img, 0.0, 1.0))
-    axes[0].set_title(f"Image (GT={gt_cnt:.0f}, Pred={pred_cnt:.1f})")
-    im1 = axes[1].imshow(gate_2d, cmap="viridis", vmin=0.0, vmax=1.0)
-    axes[1].set_title(f"Gate σ(z_s) [mean={gate_2d.mean():.3f}]")
-    fig.colorbar(im1, ax=axes[1], fraction=0.046, pad=0.04)
-    im2 = axes[2].imshow(rate_2d, cmap="magma")
-    axes[2].set_title(f"Rate φ(z_λ) [max={rate_2d.max():.2f}]")
-    fig.colorbar(im2, ax=axes[2], fraction=0.046, pad=0.04)
-    im3 = axes[3].imshow(dens_2d, cmap="inferno")
-    axes[3].set_title(f"Density y_sub [sum={dens_2d.sum():.1f}]")
-    fig.colorbar(im3, ax=axes[3], fraction=0.046, pad=0.04)
-    for ax in axes:
-        ax.axis("off")
-    fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=150, bbox_inches="tight")
-    plt.close(fig)
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        fig, axes = plt.subplots(1, 4, figsize=(16, 4))
+        axes[0].imshow(np.clip(img, 0.0, 1.0))
+        axes[0].set_title(f"Image (GT={gt_cnt:.0f}, Pred={pred_cnt:.1f})")
+        im1 = axes[1].imshow(gate_2d, cmap="viridis", vmin=0.0, vmax=1.0)
+        axes[1].set_title(f"Gate sigma(z_s) [mean={gate_2d.mean():.3f}]")
+        fig.colorbar(im1, ax=axes[1], fraction=0.046, pad=0.04)
+        im2 = axes[2].imshow(rate_2d, cmap="magma")
+        axes[2].set_title(f"Rate phi(z_lam) [max={rate_2d.max():.2f}]")
+        fig.colorbar(im2, ax=axes[2], fraction=0.046, pad=0.04)
+        im3 = axes[3].imshow(dens_2d, cmap="inferno")
+        axes[3].set_title(f"Density y_sub [sum={dens_2d.sum():.1f}]")
+        fig.colorbar(im3, ax=axes[3], fraction=0.046, pad=0.04)
+        for ax in axes:
+            ax.axis("off")
+        fig.tight_layout()
+        fig.savefig(out_path, dpi=150, bbox_inches="tight")
+        plt.close(fig)
+    except ImportError:
+        from PIL import Image
+
+        h, w = img.shape[:2]
+        p0 = Image.fromarray((np.clip(img, 0.0, 1.0) * 255.0).astype(np.uint8))
+        p1 = Image.fromarray(_colormap_rgb(gate_2d, "viridis")).resize((w, h), Image.NEAREST)
+        r_norm = rate_2d / max(float(rate_2d.max()), 1e-6)
+        p2 = Image.fromarray(_colormap_rgb(r_norm, "heat")).resize((w, h), Image.NEAREST)
+        d_norm = dens_2d / max(float(dens_2d.max()), 1e-6)
+        p3 = Image.fromarray(_colormap_rgb(d_norm, "heat")).resize((w, h), Image.NEAREST)
+        canvas = Image.new("RGB", (w * 4 + 12, h), (255, 255, 255))
+        for i, panel in enumerate((p0, p1, p2, p3)):
+            canvas.paste(panel, (i * (w + 4), 0))
+        canvas.save(out_path)
 
 
 @torch.no_grad()
