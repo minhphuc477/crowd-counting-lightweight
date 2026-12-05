@@ -1,7 +1,8 @@
-"""Publication-grade ONNX opset-17 CPU latency & parameter benchmark for DSIMR models.
+"""Publication-grade CPU latency, GFLOPs & parameter benchmark for DSIMR models.
 
-Measures exact trainable parameter counts and ONNX Runtime FP32 CPU latency (1-thread
-and multi-thread optional) at 512x512 resolution, recording full hardware/runtime metadata.
+Measures exact trainable parameter counts, exact 512x512 GFLOPs (via PyTorch FlopCounterMode),
+and CPU latency using ONNX Runtime (opset 17, FP32) with automatic PyTorch CPU fallback
+when onnxruntime is not installed. Records full hardware/runtime metadata.
 
 Usage:
     python scripts/benchmark_onnx_latency.py --threads 1 --height 512 --width 512 --runs 50
@@ -58,6 +59,16 @@ def _get_cpu_name() -> str:
     return platform.processor() or platform.machine()
 
 
+def _measure_gflops(wrapper: torch.nn.Module, dummy: torch.Tensor) -> float:
+    try:
+        from torch.utils.flop_counter import FlopCounterMode
+        with torch.inference_mode(), FlopCounterMode(display=False) as fc:
+            _ = wrapper(dummy)
+        return float(fc.get_total_flops()) / 1e9
+    except Exception:
+        return float("nan")
+
+
 def benchmark_one(
     cfg_path: Path,
     height: int,
@@ -65,9 +76,8 @@ def benchmark_one(
     threads: int,
     warmup: int,
     runs: int,
+    use_ort: bool,
 ) -> dict[str, Any]:
-    import onnxruntime as ort
-
     raw_cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
     m_cfg = dict(raw_cfg.get("model", {}))
     m_cfg["pretrained"] = False
@@ -78,35 +88,49 @@ def benchmark_one(
 
     wrapper = _DensityExportWrapper(model).eval()
     dummy = torch.randn(1, 3, height, width, dtype=torch.float32)
+    gflops = _measure_gflops(wrapper, dummy)
 
-    with tempfile.TemporaryDirectory() as tmpdir:
-        onnx_path = Path(tmpdir) / "model.onnx"
-        torch.onnx.export(
-            wrapper,
-            dummy,
-            str(onnx_path),
-            input_names=["image"],
-            output_names=["density"],
-            opset_version=17,
-            do_constant_folding=True,
-        )
-        sess_opts = ort.SessionOptions()
-        sess_opts.intra_op_num_threads = threads
-        sess_opts.inter_op_num_threads = 1
-        sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        sess = ort.InferenceSession(str(onnx_path), sess_options=sess_opts, providers=["CPUExecutionProvider"])
-        inp_np = dummy.numpy()
-        for _ in range(warmup):
-            sess.run(None, {"image": inp_np})
-        times_ms: list[float] = []
-        for _ in range(runs):
-            t0 = time.perf_counter()
-            sess.run(None, {"image": inp_np})
-            times_ms.append((time.perf_counter() - t0) * 1000.0)
+    times_ms: list[float] = []
+    if use_ort:
+        import onnxruntime as ort
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            onnx_path = Path(tmpdir) / "model.onnx"
+            torch.onnx.export(
+                wrapper,
+                dummy,
+                str(onnx_path),
+                input_names=["image"],
+                output_names=["density"],
+                opset_version=17,
+                do_constant_folding=True,
+            )
+            sess_opts = ort.SessionOptions()
+            sess_opts.intra_op_num_threads = threads
+            sess_opts.inter_op_num_threads = 1
+            sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+            sess = ort.InferenceSession(str(onnx_path), sess_options=sess_opts, providers=["CPUExecutionProvider"])
+            inp_np = dummy.numpy()
+            for _ in range(warmup):
+                sess.run(None, {"image": inp_np})
+            for _ in range(runs):
+                t0 = time.perf_counter()
+                sess.run(None, {"image": inp_np})
+                times_ms.append((time.perf_counter() - t0) * 1000.0)
+    else:
+        torch.set_num_threads(threads)
+        with torch.inference_mode():
+            for _ in range(warmup):
+                _ = wrapper(dummy)
+            for _ in range(runs):
+                t0 = time.perf_counter()
+                _ = wrapper(dummy)
+                times_ms.append((time.perf_counter() - t0) * 1000.0)
 
     arr = np.asarray(times_ms, dtype=np.float64)
     return {
         "params": params,
+        "gflops": gflops,
         "mean_ms": float(arr.mean()),
         "std_ms": float(arr.std(ddof=1)) if len(arr) > 1 else 0.0,
         "p50_ms": float(np.median(arr)),
@@ -115,16 +139,26 @@ def benchmark_one(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="ONNX opset-17 CPU latency benchmark")
+    ap = argparse.ArgumentParser(description="CPU latency, GFLOPs & parameter benchmark")
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--height", type=int, default=512)
     ap.add_argument("--width", type=int, default=512)
     ap.add_argument("--warmup", type=int, default=10)
     ap.add_argument("--runs", type=int, default=50)
+    ap.add_argument("--backend", choices=("auto", "onnx", "torch"), default="auto")
     ap.add_argument("--configs", nargs="*", default=None, help="Optional list of config YAML paths")
     args = ap.parse_args()
 
-    import onnxruntime as ort
+    use_ort = False
+    runtime_str = f"PyTorch {torch.__version__} CPU (FP32, inference_mode)"
+    if args.backend in ("auto", "onnx"):
+        try:
+            import onnxruntime as ort
+            use_ort = True
+            runtime_str = f"ONNX Runtime {ort.__version__} (FP32, opset 17)"
+        except ImportError:
+            if args.backend == "onnx":
+                raise
 
     items = (
         [(Path(p).stem, p) for p in args.configs]
@@ -132,12 +166,13 @@ def main() -> None:
         else DEFAULT_CONFIGS
     )
     print(f"CPU: {_get_cpu_name()}")
-    print(f"Runtime: ONNX Runtime {ort.__version__} (FP32, opset 17) | Threads: {args.threads} | Input: 1x3x{args.height}x{args.width} | Warmup={args.warmup}, Runs={args.runs}\n")
-    print("| Model Variant | Params | Latency Mean ± Std (ms) | Median (ms) | FPS |")
-    print("|---|---:|---:|---:|---:|")
+    print(f"Runtime: {runtime_str} | Threads: {args.threads} | Input: 1x3x{args.height}x{args.width} | Warmup={args.warmup}, Runs={args.runs}\n")
+    print("| Model Variant | Params | GFLOPs | Latency Mean ± Std (ms) | Median (ms) | FPS |")
+    print("|---|---:|---:|---:|---:|---:|")
     for label, cfg_str in items:
-        res = benchmark_one(Path(cfg_str), args.height, args.width, args.threads, args.warmup, args.runs)
-        print(f"| {label} | {res['params']:,} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['p50_ms']:.2f} | {res['fps']:.1f} |")
+        res = benchmark_one(Path(cfg_str), args.height, args.width, args.threads, args.warmup, args.runs, use_ort=use_ort)
+        gf = f"{res['gflops']:.2f}" if np.isfinite(res["gflops"]) else "N/A"
+        print(f"| {label} | {res['params']:,} | {gf} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['p50_ms']:.2f} | {res['fps']:.1f} |")
 
 
 if __name__ == "__main__":
