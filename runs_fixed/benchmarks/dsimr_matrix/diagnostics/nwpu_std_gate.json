@@ -1,0 +1,8 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_nwpu_hdc_std_s42/best_val_mae.pt",
+  "manifest": "data/nwpu_val.jsonl",
+  "head_type": "dw_subpixel",
+  "bg_leakage_rate": 0.5059157609019214,
+  "zero_scene_count": 35,
+  "zero_scene_mae": 9.882871888559853
+}

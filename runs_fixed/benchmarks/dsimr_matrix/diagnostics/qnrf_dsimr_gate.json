@@ -1,0 +1,15 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_qnrf_hdc_dsimr_s42/best_val_mae.pt",
+  "manifest": "data/qnrf_test.jsonl",
+  "head_type": "dsimr_subpixel",
+  "bg_leakage_rate": 0.5206722740012639,
+  "zero_scene_count": 0,
+  "zero_scene_mae": null,
+  "gate_auroc": 0.9157057014388859,
+  "gate_ap": 0.45003869096982385,
+  "gate_mean_fg": 0.8491637994954874,
+  "gate_mean_bg": 0.20549735698943697,
+  "false_suppression_thresh": 0.1,
+  "false_suppression_rate": 0.037098201424044124,
+  "zero_scene_mean_gate": null
+}

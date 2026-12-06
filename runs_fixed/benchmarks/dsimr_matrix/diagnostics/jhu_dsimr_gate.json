@@ -1,0 +1,15 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_jhu_plainfpn_dsimr_s42/best_val_mae.pt",
+  "manifest": "data/jhu_test.jsonl",
+  "head_type": "dsimr_subpixel",
+  "bg_leakage_rate": 0.4910135382956082,
+  "zero_scene_count": 4,
+  "zero_scene_mae": 39.391659155488014,
+  "gate_auroc": 0.9277910534108145,
+  "gate_ap": 0.4425398869889816,
+  "gate_mean_fg": 0.875303622789124,
+  "gate_mean_bg": 0.1865496370750615,
+  "false_suppression_thresh": 0.1,
+  "false_suppression_rate": 0.03753625090386016,
+  "zero_scene_mean_gate": 0.1104893145384267
+}

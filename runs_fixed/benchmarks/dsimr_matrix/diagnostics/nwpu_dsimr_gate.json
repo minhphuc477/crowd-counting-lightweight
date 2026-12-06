@@ -1,0 +1,15 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_nwpu_hdc_dsimr_s42/best_val_mae.pt",
+  "manifest": "data/nwpu_val.jsonl",
+  "head_type": "dsimr_subpixel",
+  "bg_leakage_rate": 0.5041060091476921,
+  "zero_scene_count": 35,
+  "zero_scene_mae": 8.344095789812354,
+  "gate_auroc": 0.9443255466302842,
+  "gate_ap": 0.31841795607996465,
+  "gate_mean_fg": 0.8874047920065501,
+  "gate_mean_bg": 0.10939444268433687,
+  "false_suppression_thresh": 0.1,
+  "false_suppression_rate": 0.0587985047563255,
+  "zero_scene_mean_gate": 0.007978035856051844
+}
