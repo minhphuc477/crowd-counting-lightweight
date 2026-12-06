@@ -92,6 +92,8 @@ def benchmark_one(
     dummy_cpu = torch.randn(1, 3, height, width, dtype=torch.float32)
     gflops = _measure_gflops(wrapper, dummy_cpu)
 
+    parity_max = float("nan")
+    parity_sum = float("nan")
     times_ms: list[float] = []
     if device_str.startswith("cuda"):
         dev = torch.device(device_str)
@@ -115,6 +117,8 @@ def benchmark_one(
     elif use_ort:
         import onnxruntime as ort
 
+        with torch.inference_mode():
+            ref_y = wrapper(dummy_cpu).numpy()
         with tempfile.TemporaryDirectory() as tmpdir:
             onnx_path = Path(tmpdir) / "model.onnx"
             torch.onnx.export(
@@ -132,6 +136,9 @@ def benchmark_one(
             sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
             sess = ort.InferenceSession(str(onnx_path), sess_options=sess_opts, providers=["CPUExecutionProvider"])
             inp_np = dummy_cpu.numpy()
+            ort_y = sess.run(None, {"image": inp_np})[0]
+            parity_max = float(np.max(np.abs(ref_y - ort_y)))
+            parity_sum = float(abs(float(ref_y.sum()) - float(ort_y.sum())))
             for _ in range(warmup):
                 sess.run(None, {"image": inp_np})
             for _ in range(runs):
@@ -149,13 +156,17 @@ def benchmark_one(
                 times_ms.append((time.perf_counter() - t0) * 1000.0)
 
     arr = np.asarray(times_ms, dtype=np.float64)
+    p50 = float(np.median(arr))
     return {
         "params": params,
         "gflops": gflops,
         "mean_ms": float(arr.mean()),
         "std_ms": float(arr.std(ddof=1)) if len(arr) > 1 else 0.0,
-        "p50_ms": float(np.median(arr)),
-        "fps": 1000.0 / max(float(arr.mean()), 1e-6),
+        "p50_ms": p50,
+        "p95_ms": float(np.percentile(arr, 95)),
+        "fps_p50": 1000.0 / max(p50, 1e-6),
+        "parity_max": parity_max,
+        "parity_sum": parity_sum,
     }
 
 
@@ -191,7 +202,7 @@ def main() -> None:
             try:
                 import onnxruntime as ort
                 use_ort = True
-                runtime_str = f"ONNX Runtime {ort.__version__} (FP32, opset 17)"
+                runtime_str = f"ONNX Runtime {ort.__version__} (FP32, opset 17, ORT_ENABLE_ALL)"
             except ImportError:
                 if args.backend == "onnx":
                     raise
@@ -204,17 +215,18 @@ def main() -> None:
     print(hw_line)
     print(f"Runtime: {runtime_str} | Threads: {args.threads} | Input: 1x3x{args.height}x{args.width} | Warmup={args.warmup}, Runs={args.runs}\n")
     if args.multi_res:
-        print("| Model Variant | Params | GFLOPs (512²) | GFLOPs (1024×768) | GFLOPs (1920×1080) | Latency Mean ± Std (ms) | Median (ms) | FPS |")
-        print("|---|---:|---:|---:|---:|---:|---:|---:|")
+        print("| Model Variant | Params | GFLOPs (512²) | GFLOPs (1024×768) | GFLOPs (1920×1080) | Median p50 (ms) | p95 (ms) | Mean ± Std (ms) | FPS (p50) | ONNX Δsum |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     else:
-        print("| Model Variant | Params | GFLOPs | Latency Mean ± Std (ms) | Median (ms) | FPS |")
-        print("|---|---:|---:|---:|---:|---:|")
+        print("| Model Variant | Params | GFLOPs | Median p50 (ms) | p95 (ms) | Mean ± Std (ms) | FPS (p50) | ONNX Δsum |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|")
     for label, cfg_str in items:
         res = benchmark_one(
             Path(cfg_str), args.height, args.width, args.threads, args.warmup, args.runs,
             use_ort=use_ort, device_str=args.device, fp16=args.fp16,
         )
         gf = f"{res['gflops']:.2f}" if np.isfinite(res["gflops"]) else "N/A"
+        ds = f"{res['parity_sum']:.2e}" if np.isfinite(res["parity_sum"]) else "—"
         if args.multi_res:
             raw_cfg = yaml.safe_load(Path(cfg_str).read_text(encoding="utf-8"))
             m_cfg = dict(raw_cfg.get("model", {}))
@@ -225,9 +237,9 @@ def main() -> None:
             gf_512 = _measure_gflops(wrap, torch.randn(1, 3, 512, 512))
             gf_768 = _measure_gflops(wrap, torch.randn(1, 3, 768, 1024))
             gf_1080 = _measure_gflops(wrap, torch.randn(1, 3, 1080, 1920))
-            print(f"| {label} | {res['params']:,} | {gf_512:.2f} | {gf_768:.2f} | {gf_1080:.2f} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['p50_ms']:.2f} | {res['fps']:.1f} |")
+            print(f"| {label} | {res['params']:,} | {gf_512:.2f} | {gf_768:.2f} | {gf_1080:.2f} | {res['p50_ms']:.2f} | {res['p95_ms']:.2f} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['fps_p50']:.1f} | {ds} |")
         else:
-            print(f"| {label} | {res['params']:,} | {gf} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['p50_ms']:.2f} | {res['fps']:.1f} |")
+            print(f"| {label} | {res['params']:,} | {gf} | {res['p50_ms']:.2f} | {res['p95_ms']:.2f} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['fps_p50']:.1f} | {ds} |")
 
 
 if __name__ == "__main__":
