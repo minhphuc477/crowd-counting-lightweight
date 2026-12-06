@@ -146,6 +146,12 @@ def main() -> None:
     ap.add_argument("--warmup", type=int, default=10)
     ap.add_argument("--runs", type=int, default=50)
     ap.add_argument("--backend", choices=("auto", "onnx", "torch"), default="auto")
+    ap.add_argument(
+        "--multi-res",
+        action="store_true",
+        default=False,
+        help="Report exact GFLOPs at 512x512, 1024x768 (FFNet/LMSFFNet), and 1920x1080 (ZIP) alongside latency",
+    )
     ap.add_argument("--configs", nargs="*", default=None, help="Optional list of config YAML paths")
     args = ap.parse_args()
 
@@ -167,12 +173,28 @@ def main() -> None:
     )
     print(f"CPU: {_get_cpu_name()}")
     print(f"Runtime: {runtime_str} | Threads: {args.threads} | Input: 1x3x{args.height}x{args.width} | Warmup={args.warmup}, Runs={args.runs}\n")
-    print("| Model Variant | Params | GFLOPs | Latency Mean ± Std (ms) | Median (ms) | FPS |")
-    print("|---|---:|---:|---:|---:|---:|")
+    if args.multi_res:
+        print("| Model Variant | Params | GFLOPs (512²) | GFLOPs (1024×768) | GFLOPs (1920×1080) | Latency Mean ± Std (ms) | Median (ms) | FPS |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|")
+    else:
+        print("| Model Variant | Params | GFLOPs | Latency Mean ± Std (ms) | Median (ms) | FPS |")
+        print("|---|---:|---:|---:|---:|---:|")
     for label, cfg_str in items:
         res = benchmark_one(Path(cfg_str), args.height, args.width, args.threads, args.warmup, args.runs, use_ort=use_ort)
         gf = f"{res['gflops']:.2f}" if np.isfinite(res["gflops"]) else "N/A"
-        print(f"| {label} | {res['params']:,} | {gf} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['p50_ms']:.2f} | {res['fps']:.1f} |")
+        if args.multi_res:
+            raw_cfg = yaml.safe_load(Path(cfg_str).read_text(encoding="utf-8"))
+            m_cfg = dict(raw_cfg.get("model", {}))
+            m_cfg["pretrained"] = False
+            mdl = RMRv3(RMRv3Config.from_dict(m_cfg)).eval()
+            mdl.switch_to_deploy()
+            wrap = _DensityExportWrapper(mdl).eval()
+            gf_512 = _measure_gflops(wrap, torch.randn(1, 3, 512, 512))
+            gf_768 = _measure_gflops(wrap, torch.randn(1, 3, 768, 1024))
+            gf_1080 = _measure_gflops(wrap, torch.randn(1, 3, 1080, 1920))
+            print(f"| {label} | {res['params']:,} | {gf_512:.2f} | {gf_768:.2f} | {gf_1080:.2f} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['p50_ms']:.2f} | {res['fps']:.1f} |")
+        else:
+            print(f"| {label} | {res['params']:,} | {gf} | {res['mean_ms']:.2f} ± {res['std_ms']:.2f} | {res['p50_ms']:.2f} | {res['fps']:.1f} |")
 
 
 if __name__ == "__main__":
