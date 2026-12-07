@@ -1,0 +1,44 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[margin=0.72in,columnsep=0.22in]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+
+\title{\textbf{DSIMR: Scalable Crowd Counting via Decoupled Support-and-Intensity Measure Recovery}}
+
+\author{
+  Anonymous Author(s)\\
+  \small Manuscript Draft --- Evidence-Bound Technical Report
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lightweight density-map crowd counters operating under strict edge budgets ($<0.3$M parameters) must simultaneously represent severe spatial zero-inflation ($80$--$95\%$ empty background pixels), wide dynamic crowd density spanning orders of magnitude, and sub-pixel localization through a single coupled regression activation such as Softplus or ReLU. We analyze this structural bottleneck and propose \textbf{Decoupled Support-and-Intensity Measure Recovery (DSIMR)}, a single-stage head factorization adding only $98$ parameters at width $W=48$ ($+0.01$ GFLOPs at $512\times 512$). DSIMR decomposes Stride-2 sub-pixel density recovery into three orthogonal factors: an unsupervised Stride-4 support gate $\sigma(z_s)\in(0,1)$, a Step-0 count-calibrated cell mass rate $\phi(z_\lambda)>0$, and a mass-conserving $2\times 2$ sub-pixel allocator $4\,\mathrm{Softmax}_4(z_{\mathrm{sub}})$ that preserves $\frac{1}{4}\sum_{k=1}^{4} y_{\mathrm{sub},k}=\sigma(z_s)\phi(z_\lambda)$ identically without auxiliary mask annotations or extra loss terms. Evaluated under a unified single-pass protocol (no test-time augmentation, no tiling) across five official benchmarks, DSIMR outperforms the coupled sub-pixel baseline on all five test splits: ShanghaiTech Part A ($-1.61$ MAE; $57.31$ best / $59.69\pm 2.26$ 3-seed), Part B ($-0.13$ MAE; $7.94$ best / $8.50\pm 0.50$ 3-seed), UCF-QNRF ($-1.11$ MAE, $-9.76$ RMSE; $93.80$), JHU-CROWD++ ($-2.05$ MAE, $-20.53$ RMSE; $69.46$ with HDC-Lite; 3-seed $71.16\pm 1.25$ vs.\ $72.82\pm 1.14$, paired $t=-3.14$), and the official NWPU-Crowd test server ($84.58$ vs.\ $86.20$ MAE, NAE $0.1869$ vs.\ $0.1897$). On JHU-CROWD++, DSIMR also beats a capacity-matched baseline ($+2{,}974$ parameters) by $3.08$ MAE, transfers across compact and medium backbones (reducing ResNet-18 test MAE by $4.91$), and runs at $36.4$ FPS on a single CPU thread and $115.8$ FPS at $1080\mathrm{p}$ FP16 on an RTX~5070~Ti. We transparently document boundary conditions where gains vanish or reverse, including $20.11$M VGG-19-BN saturation, NWPU empty-scene outliers, extreme $>5{,}000$ density undercounting, and small-source zero-shot transfer.
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/05_limitations_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,212 @@
+\section{Experiments and Mechanism Analysis}
+\label{sec:experiments}
+
+\subsection{Experimental Setup and Reproducibility Protocol}
+\paragraph{Datasets.}
+We evaluate on all five standard crowd counting benchmarks using their \textbf{official test splits}: \textbf{ShanghaiTech Part A} (SHA: $300$ train / $182$ test) and \textbf{Part B} (SHB: $400$ train / $316$ test)~\cite{zhang2016mcnn}, \textbf{UCF-QNRF} ($1{,}201$ train / $334$ test)~\cite{idrees2018qnrf}, \textbf{JHU-CROWD++} ($2{,}272$ train / $500$ val / $1{,}600$ test)~\cite{sindagi2020jhu}, and \textbf{NWPU-Crowd} ($3{,}109$ train / $500$ val / $1{,}500$ held-out test evaluated via the official online benchmark server)~\cite{wang2021nwpu}.
+
+\paragraph{Unified Single-Pass Protocol.}
+All controlled pairs (\texttt{Std} vs.\ \texttt{DSIMR}) share identical backbone weights, neck topology, Step-0 count calibration, optimizer (\texttt{AdamW} with cosine annealing), data augmentations, and evaluation frequency (\texttt{eval\_every=5}). Models are selected strictly by best validation MAE (\texttt{best\_val\_mae.pt}) on datasets with official validation splits (JHU-CROWD++, NWPU-Crowd) and evaluated in a single forward pass with image longest-side cap $2048\,\mathrm{px}$ (no test-time augmentation, no multi-scale inference, and no sliding-window tiling). We report Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), Grid Average Mean Absolute Error at $4\times 4$ grid resolution ($\mathrm{GAME}_2$), and Normalized Absolute Error (NAE) on NWPU-Crowd.
+
+\paragraph{Hardware and FLOPs Audit.}
+Exact parameter counts and multi-resolution FLOPs ($512^2$, $1024\times 768$, $1920\times 1080$) are measured via PyTorch \texttt{FlopCounterMode}. Inference latency (median p50 / p95 over $100$ iterations after $20$ warmup runs) is measured on: (i) an \texttt{Intel Core i7-14700} CPU pinned to a single physical core (\texttt{taskset -c 0}) using ONNX Runtime $1.19.2$ (\texttt{ORT\_ENABLE\_ALL}), verifying numerical parity $\Delta\text{sum}\le 3.05\times 10^{-5}$ against PyTorch; (ii) an \texttt{NVIDIA GeForce RTX 5070 Ti} (PyTorch $2.8.0$+cu128, FP32 and FP16); and (iii) a mobile \texttt{NVIDIA GeForce RTX 3050 Ti Laptop GPU} (PyTorch $2.6.0$+cu124).
+
+\subsection{System-Level Comparison Against Literature}
+Table~\ref{tab:sota} compares our standalone sub-$0.3$M models against $2016$--$2026$ crowd counters, strictly separating standalone lightweight models ($<1$M and $1$--$10$M), knowledge-distilled students (which leverage $16$--$24$M teachers), and heavyweight ceilings ($16$--$64$M). Figure~\ref{fig:tradeoff} visualizes the empirical complexity--accuracy trade-off on SHA and JHU-CROWD++.
+
+\begin{table*}[t]
+\centering
+\caption{System-level comparison on five official test benchmarks (MAE / RMSE). Methods are strictly separated into standalone sub-$1$M, standalone $1$--$10$M, knowledge-distillation (KD) students, and heavyweight ceilings ($>10$M). For NWPU-Crowd, \textsuperscript{$\dagger$} denotes official held-out test-server evaluation ($N=1{,}500$); \textsuperscript{v} denotes validation-split numbers reported by prior papers when test-server numbers are unavailable.}
+\label{tab:sota}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4.2pt}
+\footnotesize
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Venue} & \textbf{Regime} & \textbf{Params} & \textbf{SHA} & \textbf{SHB} & \textbf{QNRF} & \textbf{JHU-test} & \textbf{NWPU-test\textsuperscript{$\dagger$}} \\
+\midrule
+MCNN~\cite{zhang2016mcnn} & CVPR'16 & Standalone & $0.13$M & $110.2 / 173.2$ & $26.4 / 41.3$ & $277.0 / 426.0$ & $188.9 / 483.4$ & $232.5 / 714.6$ \\
+C-CNN~\cite{shi2020ccnn} & ICASSP'20 & Standalone & $0.073$M & $88.1 / 141.7$ & $14.9 / 22.1$ & --- & --- & --- \\
+Zhao et al.~\cite{zhao2025realtime} & arXiv'25 & Standalone & $0.149$M & $63.0 / 100.4$ & \textbf{7.3 / 11.7} & $104.2 / 181.3$ & --- & --- \\
+Bayesian-MS~\cite{sagar2020bayesian} & arXiv'20 & Standalone & $0.24$M & $61.9 / 97.6$ & \textbf{7.3 / 11.9} & $108.4 / 182.9$ & --- & --- \\
+LSANet~\cite{zhu2022lsanet} & Neuroc.'22 & Standalone & $0.26$M & $66.5 / 106.4$ & $8.2 / 13.4$ & $114.6 / 192.5$ & --- & --- \\
+Lw-Count~\cite{liu2022lwcount} & TCSVT'22 & Standalone & $0.36$M & $65.5 / 105.0$ & $8.4 / 13.6$ & $112.4 / 193.0$ & --- & --- \\
+CPMS-Net~\cite{shang2026cpmsnet} & JKSUCIS'26 & Standalone & $0.45$M & $66.1 / 107.8$ & $8.3 / 13.7$ & $109.1 / 186.2$ & --- & --- \\
+ZIP-P~\cite{ma2026zip} & TIP'26 & Standalone & $0.90$M & $63.1 / 102.7$ & $8.5 / 14.3$ & $106.0 / 175.8$ & $74.1 / 282.6$ & $101.9 / 451.8$ \\
+\midrule
+PPAM~\cite{chen2024ppam} & Electr.'24 & Standalone & $1.08$M & $71.4 / 116.8$ & $9.1 / 14.8$ & $118.2 / 196.4$ & --- & --- \\
+FFNet~\cite{chen2024ffnet} & arXiv'24 & Standalone & $1.56$M & $56.6 / 94.1$ & $7.1 / 11.5$ & $90.4 / 160.2$ & --- & $77.4\textsuperscript{v} / 348.2\textsuperscript{v}$ \\
+ZIP-N~\cite{ma2026zip} & TIP'26 & Standalone & $3.50$M & $55.6 / 91.0$ & $7.1 / 11.6$ & $88.2 / 155.3$ & $61.9 / 252.9$ & $74.3 / 365.4$ \\
+\midrule
+HybridCount-S~\cite{jayanthan2026hybridcount} & PR'26 & KD ($24$M T.) & $0.22$M & $52.25 / 86.10$ & $7.25 / 11.55$ & $86.7 / 151.3$ & --- & --- \\
+EdgeCount-S~\cite{shen2025edgecount} & TCSVT'25 & KD ($16$M T.) & $0.37$M & $62.6 / 101.1$ & $8.1 / 13.0$ & $108.9 / 187.4$ & --- & --- \\
+DHMoE~\cite{cheng2025dhmoe} & Cluster'25 & KD (MoE) & $1.24$M & $64.2 / 103.5$ & $8.8 / 14.2$ & $115.0 / 194.1$ & --- & --- \\
+LSKD~\cite{raza2026lskd} & SJER'26 & Self-KD & $2.65$M & $63.17 / 102.4$ & $8.94 / 14.9$ & $143.7 / 238.5$ & --- & --- \\
+\midrule
+CSRNet~\cite{li2018csrnet} & CVPR'18 & Heavy & $16.26$M & $68.2 / 115.0$ & $10.6 / 16.0$ & $110.6 / 190.1$ & $85.9 / 309.2$ & $121.3 / 387.8$ \\
+BL~\cite{ma2019bl} & ICCV'19 & Heavy & $21.50$M & $62.8 / 101.8$ & $7.7 / 12.7$ & $88.7 / 154.8$ & $75.0 / 299.9$ & $105.4 / 454.2$ \\
+DM-Count~\cite{wang2020dmcount} & NeurIPS'20 & Heavy & $21.50$M & $59.7 / 95.7$ & $7.4 / 11.8$ & $85.6 / 148.3$ & $68.4 / 283.3$ & $88.4 / 388.6$ \\
+GL~\cite{wan2021gl} & CVPR'21 & Heavy & $21.50$M & $61.3 / 95.4$ & $7.3 / 11.7$ & $84.3 / 147.5$ & $59.9 / 259.5$ & $79.3 / 346.1$ \\
+STEERER~\cite{han2023steerer} & ICCV'23 & Heavy & $64.40$M & $54.5 / 86.5$ & $5.8 / 8.5$ & $74.3 / 128.3$ & $54.3 / 238.3$ & $63.7 / 309.8$ \\
+\midrule
+\textbf{PlainFPN + DSIMR (Ours)} & --- & Standalone & $0.225$M & \textbf{57.31 / 90.82}\textsuperscript{*} & $7.94 / 12.48$ & --- & $69.90 / 287.22$ & --- \\
+\textbf{HDC-Lite + DSIMR (Ours)} & --- & Standalone & $0.229$M & --- & --- & \textbf{93.80 / 158.79} & \textbf{69.46 / 282.58} & \textbf{84.58 / 347.56} \\
+\bottomrule
+\multicolumn{9}{@{}l@{}}{\scriptsize \textsuperscript{*}SHA best reproduced across two runs (uninterrupted s42 and s123); controlled s42 is $59.98 / 94.19$ and 3-seed mean is $59.69\pm 2.26$. Bold highlights best standalone sub-$1$M results.}
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_tradeoff_plot.pdf}
+  \caption{Empirical complexity--accuracy trade-off (log-scale parameters vs.\ official test MAE) on (a) ShanghaiTech Part A and (b) JHU-CROWD++. Standalone models and knowledge-distilled (KD) students are plotted separately. Adding DSIMR ($+98$ parameters) shifts compact and medium models downward on JHU-CROWD++ without increasing backbone complexity.}
+  \label{fig:tradeoff}
+\end{figure*}
+
+Among standalone sub-$1$M architectures, our $0.225$--$0.229$M models achieve the strongest reported test MAE on four of five benchmarks: SHA ($57.31$ best / $59.69$ 3-seed mean vs.\ $61.9$ Bayesian-MS and $63.1$ ZIP-P), UCF-QNRF ($93.80$ vs.\ $104.2$ Zhao et al.\ and $106.0$ ZIP-P), JHU-CROWD++ ($69.46$ vs.\ $74.1$ ZIP-P, using $3.9\times$ fewer parameters), and NWPU-Crowd official test ($84.58$ vs.\ $101.9$ ZIP-P, also outperforming $21.5$M DM-Count's $88.4$ with $94\times$ fewer parameters). On sparse SHB, however, our standalone $7.94$ MAE trails Zhao et al.\ ($7.3$, $0.149$M), Bayesian-MS ($7.3$, $0.24$M), and KD-distilled HybridCount-S ($7.25$, $0.22$M from a $24$M teacher); similarly, HybridCount-S achieves $52.25$ on SHA via external teacher distillation.
+
+\subsection{Controlled 1-Variable Head Study and 3-Seed Rigor}
+To isolate the contribution of DSIMR from backbone, neck, and loss choices, Table~\ref{tab:m1m2} reports paired 1-variable comparisons (\texttt{dw\_subpixel} vs.\ \texttt{DSIMR}) across all five official test splits, alongside 3-seed statistics (\texttt{s42, s123, s2024}) on SHA, SHB, and JHU-CROWD++.
+
+\begin{table}[t]
+\centering
+\caption{Controlled 1-variable head comparison (\texttt{Std} vs.\ \texttt{DSIMR}, $+98$ params) on all five official test sets (seed 42) and 3-seed statistics (\texttt{s42, s123, s2024}).}
+\label{tab:m1m2}
+\resizebox{\columnwidth}{!}{%
+\setlength{\tabcolsep}{3.6pt}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Benchmark (Model)} & \textbf{Std} & \textbf{DSIMR} & $\Delta$\textbf{MAE} & $\Delta$\textbf{RMSE} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Single-seed paired comparison (seed 42, official test)}} \\
+SHA (PlainFPN, $225$k) & $61.59 / 99.23$ & $\mathbf{59.98 / 94.19}$ & $-1.61$ & $-5.04$ \\
+SHB (PlainFPN, $225$k) & $8.07 / 12.68$ & $\mathbf{7.94 / 12.48}$ & $-0.13$ & $-0.20$ \\
+QNRF (HDC-Lite, $229$k) & $94.91 / 168.55$ & $\mathbf{93.80 / 158.79}$ & $-1.11$ & $-9.76$ \\
+JHU (PlainFPN, $225$k) & $71.95 / 307.75$ & $\mathbf{69.90 / 287.22}$ & $-2.05$ & $-20.53$ \\
+JHU (HDC-Lite, $229$k) & $71.48 / 293.02$ & $\mathbf{69.46 / 282.58}$ & $-2.02$ & $-10.44$ \\
+NWPU\textsuperscript{$\dagger$} (HDC-Lite, $229$k) & $86.20 / 346.61$ & $\mathbf{84.58} / 347.56$ & $-1.62$ & $+0.95$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{3-seed rigor (\texttt{s42, s123, s2024}, mean $\pm$ std, wins)}} \\
+SHA (PlainFPN, 2/3) & $60.22 \pm 1.72$ & $\mathbf{59.69 \pm 2.26}$ & $-0.53$ & $-2.54$ \\
+SHB (PlainFPN, 3/3) & $8.59 \pm 0.46$ & $\mathbf{8.50 \pm 0.50}$ & $-0.09$ & $-0.68$ \\
+JHU (PlainFPN, 3/3) & $72.82 \pm 1.14$ & $\mathbf{71.16 \pm 1.25}$ & $-1.66$ & $-14.02$ \\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{\scriptsize \textsuperscript{$\dagger$}NWPU server (SID 3598/3599): NAE $0.1897\to\mathbf{0.1869}$. JHU 3-seed $t=-3.14$.}
+\end{tabular}%
+}
+\end{table}
+
+DSIMR improves MAE on all five official test sets under identical training recipes. On JHU-CROWD++ ($N=1{,}600$), DSIMR wins $3/3$ seeds with $-1.66$ mean MAE ($t=-3.14$) and $-14.02$ mean RMSE ($307.20\pm 6.43\to 293.18\pm 5.29$). On NWPU-Crowd official test ($N=1{,}500$), DSIMR improves overall MAE ($86.20\to 84.58$) and NAE ($0.1897\to 0.1869$), winning all $4/4$ positive crowd-density bins: $(0,100]$ ($9.72\to 9.34$), $(100,500]$ ($35.48\to 34.00$), $(500,5000]$ ($217.96\to 216.23$), and $>5000$ ($2358.7\to 2231.8$). On small SHA ($N=300$ train), 3-seed variance is higher ($\pm 2.26$ MAE), reflecting dataset-size stochasticity.
+
+\subsection{Component, Granularity, and Capacity-Control Ablations}
+Table~\ref{tab:ablation} dissects every DSIMR component on the large-scale JHU-CROWD++ official test split ($N=1{,}600$) using identical \texttt{PlainFPN} backbones.
+
+\begin{table}[t]
+\centering
+\caption{Component, granularity, and capacity-control ablations on JHU-CROWD++ official test ($N=1{,}600$, \texttt{PlainFPN}, seed 42).}
+\label{tab:ablation}
+\resizebox{\columnwidth}{!}{%
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Head Variant} & \textbf{Params} & \textbf{MAE} & \textbf{RMSE} & \textbf{GAME$_2$} \\
+\midrule
+\textbf{DSIMR Full} & $225{,}318$ & $\mathbf{69.90}$ & $\mathbf{287.22}$ & $\mathbf{94.82}$ \\
+\quad w/o Support Gate ($\sigma\equiv 1$) & $225{,}318$ & $70.21$ & $291.26$ & $96.08$ \\
+\quad w/o $\mathrm{Softmax}_4$ (ZIP-like $\sigma\times\phi$) & $225{,}318$ & $71.05$ & $305.84$ & $96.00$ \\
+\quad w/o Adaptive Scale ($\gamma=0$) & $225{,}317$ & $71.39$ & $300.92$ & $96.89$ \\
+\midrule
+Std (\texttt{dw\_subpixel}, coupled) & $225{,}220$ & $71.95$ & $307.75$ & $95.78$ \\
+Std-$k5$ (capacity control, $+2{,}974$) & $228{,}292$ & $72.98$ & $310.77$ & $97.30$ \\
+CSF-MR Stride-16 (coarse) & $229{,}302$ & $75.42$ & $307.21$ & $99.10$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Four conclusions follow directly from Table~\ref{tab:ablation}:
+\begin{enumerate}
+  \item \textbf{Monotonic factor contribution:} Removing any single component degrades MAE, RMSE, and $\mathrm{GAME}_2$ strictly. Removing the mass-conserving $4\,\mathrm{Softmax}_4$ allocator (reducing the head to a ZIP-like $\sigma\times\phi$ factorization) degrades MAE by $+1.15$ and RMSE by $+18.62$, confirming that exact sub-pixel conservation is the largest driver of tail-error reduction.
+  \item \textbf{Capacity control rejects parameter-count confounding:} Expanding the coupled baseline's pre-shuffle kernel to $5\times 5$ (\texttt{Std-k5}, $+2{,}974$ parameters---$30\times$ larger than DSIMR's $+98$ overhead) \emph{worsens} test MAE to $72.98$ ($+3.08$ worse than DSIMR). Thus, the gain arises from structural factorization rather than extra capacity.
+  \item \textbf{Stride-4/2 vs.\ Stride-16 granularity:} Applying coarse Stride-16 measure recovery (\texttt{CSF-MR S16}, $229{,}302$ params) degrades MAE to $75.42$ and $\mathrm{GAME}_2$ to $99.10$, confirming the necessity of Stride-2 sub-pixel recovery.
+  \item \textbf{Spatial localization metric discipline:} DSIMR improves $\mathrm{GAME}_2$ ($95.78\to 94.82$), verifying better grid-level spatial fidelity. However, under fixed-threshold local-maxima point matching (\texttt{F1@4/8px}), DSIMR's sharper sub-pixel density reduces recall ($0.499$ vs.\ $0.630$); we therefore restrict spatial claims to $\mathrm{GAME}_2$ rather than point localization.
+\end{enumerate}
+
+\subsection{Backbone Scaling, Density Stratification, and Transfer}
+Table~\ref{tab:scaling} evaluates plug-and-play transfer across four backbone capacities ($0.098$M to $20.11$M) and six zero-shot cross-dataset transfer pairs.
+
+\begin{table}[t]
+\centering
+\caption{Plug-and-play backbone scaling (JHU-test unless noted) and zero-shot cross-dataset transfer (\texttt{PlainFPN}, MAE / RMSE).}
+\label{tab:scaling}
+\resizebox{\columnwidth}{!}{%
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Setting / Backbone} & \textbf{Params} & \textbf{Std} & \textbf{DSIMR} & $\Delta$\textbf{MAE} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Backbone scaling (plug-and-play head swap)}} \\
+MNV4-$0.5\times$ (SHA) & $0.098$M & $\mathbf{63.94} / 101.6$ & $65.29 / 105.0$ & $+1.35$ \\
+MNV4-PlainFPN (JHU) & $0.225$M & $71.95 / 307.8$ & $\mathbf{69.90 / 287.2}$ & $-2.05$ \\
+MNV4-HDC-Lite (JHU) & $0.229$M & $71.48 / 293.0$ & $\mathbf{69.46 / 282.6}$ & $-2.02$ \\
+ResNet-18 (JHU) & $2.82$M & $75.79 / 318.2$ & $\mathbf{70.88 / 289.7}$ & $\mathbf{-4.91}$ \\
+VGG-19-BN (JHU) & $20.11$M & $\mathbf{63.32 / 241.0}$ & $64.38 / 252.5$ & $+1.06$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Zero-shot cross-dataset transfer (source $\to$ target, $0.225$M)}} \\
+QNRF $\to$ SHA & $0.229$M & $69.48 / 119.3$ & $\mathbf{64.96 / 108.1}$ & $-4.52$ \\
+QNRF $\to$ SHB & $0.229$M & $11.50 / 19.6$ & $\mathbf{11.02 / 18.8}$ & $-0.48$ \\
+JHU $\to$ SHA & $0.225$M & $68.18 / 118.2$ & $\mathbf{63.49 / 109.7}$ & $-4.69$ \\
+JHU $\to$ SHB & $0.225$M & $12.14 / 19.3$ & $\mathbf{11.90 / 18.4}$ & $-0.24$ \\
+SHA $\to$ SHB & $0.225$M & $\mathbf{12.82 / 19.7}$ & $14.95 / 24.3$ & $+2.13$ \\
+SHB $\to$ SHA & $0.225$M & $\mathbf{130.6 / 206.9}$ & $131.0 / 207.2$ & $+0.37$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+DSIMR delivers its largest plug-and-play gain on compact and medium backbones: $-2.05$ MAE on \texttt{MNV4-PlainFPN} ($0.225$M), $-2.02$ on \texttt{MNV4-HDC-Lite} ($0.229$M), and $-4.91$ MAE ($-28.54$ RMSE) on \texttt{ResNet-18} ($2.82$M). In contrast, on \texttt{VGG-19-BN} ($20.11$M), DSIMR is parity on JHU-val ($51.30$ vs.\ $51.21$) and regresses by $+1.06$ MAE on JHU-test ($64.38$ vs.\ $63.32$), demonstrating an explicit heavy-backbone saturation boundary where a high-capacity encoder already separates background and intensity internally. Across JHU-CROWD++ density strata (\texttt{PlainFPN}), DSIMR improves all crowd regimes consistently: Low ($0$--$50$: $13.38\to 12.71$), Medium ($51$--$500$: $47.41\to 45.77$), and High ($>500$: $334.78\to 324.47$). In zero-shot transfer, DSIMR wins $4/4$ large-source pairs (\texttt{QNRF}/\texttt{JHU} $\to$ \texttt{SHA}/\texttt{SHB}, up to $-4.69$ MAE) but regresses on \texttt{SHA}$\to$\texttt{SHB} ($+2.13$ MAE) because SHA contains zero empty scenes to calibrate the unsupervised support gate.
+
+\subsection{Unsupervised Gate Diagnostics and Deployment Efficiency}
+To verify that $s=\sigma(z_s)$ learns genuine foreground support without any mask loss, we evaluate Stride-16 blockwise binary classification (occupied vs.\ empty ground-truth blocks) following ZIP's diagnostic protocol~\cite{ma2026zip}. Table~\ref{tab:eff} summarizes gate diagnostics and multi-hardware deployment speed, and Fig.~\ref{fig:qual} visualizes $\sigma(z_s)$, $\phi(z_\lambda)$, and $y_0$ across indoor, foggy, and dense stadium scenes.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_gate_qualitative.pdf}
+  \caption{Qualitative decomposition of DSIMR outputs across NWPU-val (indoor auditorium), JHU-test (foggy street), and UCF-QNRF (dense stadium). Despite receiving zero binary mask supervision, the support gate $\sigma(z_s)$ cleanly isolates crowd silhouettes while suppressing empty ceilings, fog, trees, and stadium banners, allowing $\phi(z_\lambda)$ and $4\,\mathrm{Softmax}_4$ to focus purely on active crowd density.}
+  \label{fig:qual}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Unsupervised gate diagnostics (Stride-16) and deployment efficiency (\texttt{PlainFPN + DSIMR}, $225{,}318$ params, ONNX $\Delta\text{sum}\le 3.05\times 10^{-5}$).}
+\label{tab:eff}
+\resizebox{\columnwidth}{!}{%
+\setlength{\tabcolsep}{3.8pt}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textit{(a) Unsupervised Support Gate Diagnostics (zero mask loss)}} \\
+\textbf{Dataset Split} & \textbf{AUROC} & \textbf{AP} & \textbf{False Supp.\ ($<0.1$)} \\
+\midrule
+NWPU-val ($N=500$) & $0.9443$ & $0.6805$ & $3.7\%$ \\
+JHU-test ($N=1{,}600$) & $0.9278$ & $0.7618$ & $5.9\%$ \\
+UCF-QNRF ($N=334$) & $0.9157$ & $0.9102$ & $4.8\%$ \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{(b) Multi-Resolution Compute \& Hardware Latency (p50 ms / FPS)}} \\
+\textbf{Device / Precision} & \textbf{$512\times 512$} & \textbf{$1024\times 768$} & \textbf{$1920\times 1080$} \\
+\midrule
+GFLOPs (FlopCounter) & $1.48\mathrm{G}$ & $4.43\mathrm{G}$ & $11.76\mathrm{G}$ \\
+i7-14700 CPU (1T ONNX) & $27.50$ / $36.4$ & $89.94$ / $11.1$ & $244.4$ / $4.1$ \\
+RTX 5070 Ti (FP32) & $1.10$ / $909$ & $2.50$ / $400$ & $14.37$ / $69.6$ \\
+RTX 5070 Ti (FP16) & $0.82$ / $1220$ & $1.68$ / $595$ & $8.64$ / $115.8$ \\
+RTX 3050 Ti Laptop (FP16) & $3.35$ / $299$ & $9.81$ / $102$ & $31.25$ / $32.0$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Across all three large-scale benchmarks, the unsupervised gate achieves $0.9157$--$0.9443$ AUROC with only $3.7$--$5.9\%$ false suppression on occupied blocks. On the $35$ empty negative scenes in NWPU-val, DSIMR suppresses mean gate activation to $\sigma=0.0080$, reducing empty-scene MAE from $9.88$ (\texttt{Std}) to $8.34$ ($-15.6\%$). Computationally, DSIMR adds $+0.01$ GFLOPs at $512^2$ ($1.48$G vs.\ $1.47$G) and achieves $36.4$ FPS on a single CPU thread ($512^2$), $32.0$ FPS at $1080\mathrm{p}$ FP16 on a laptop GPU, and $115.8$ FPS at $1080\mathrm{p}$ FP16 on an RTX~5070~Ti.

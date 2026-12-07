@@ -1,0 +1,60 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Lightweight Backbone and FPN Decoder}
+To isolate head-level gains from backbone complexity, our default standalone model pairs a truncated ImageNet-pretrained \texttt{MobileNetV4-Conv-S} encoder~\cite{qin2024mobilenetv4} (stages through Stride-16, \texttt{b2[:4]}) with a minimal top-down Feature Pyramid Network~\cite{lin2017fpn} (\texttt{PlainFPN}, $225{,}318$ total parameters at decoder width $W=48$). Lateral $1\times 1$ projections map multi-scale encoder stages $(C_4, C_8, C_{16})$ to width $W=48$ using Group Normalization~\cite{wu2018gn} and SiLU activations, fusing $P_{16}\!\to\!P_8\!\to\!P_4$ via bilinear upsampling and additive skip connections. For high-resolution multi-scale benchmarks (UCF-QNRF and NWPU-Crowd), we also evaluate a lightweight Hybrid Dilated Convolution neck (\texttt{HDC-Lite}, $229{,}414$ parameters), which adds parallel depthwise dilated context branches ($d\in\{1,2,3\}$) on $P_{16}$ before top-down fusion. To test plug-and-play generality, we further attach the identical head module to \texttt{MobileNetV4-0.5x} ($98\mathrm{k}$), \texttt{ResNet-18} ($2.82\mathrm{M}$), and \texttt{VGG-19-BN} ($20.11\mathrm{M}$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_dsimr_architecture.pdf}
+  \caption{Architectural comparison between (a) the standard coupled sub-pixel baseline (\texttt{dw\_subpixel}) and (b) the proposed \textbf{DSIMR} head ($+98$ parameters at width $W=48$). Both share an identical depthwise-separable trunk producing $h_4\in\mathbb{R}^{48\times H/4\times W_{\mathrm{im}}/4}$ and matched Step-0 count calibration. DSIMR factors Stride-2 density synthesis into an unsupervised support gate $\sigma(z_s)$, a cell mass rate $\phi(z_\lambda)$, and a mass-conserving $2\times 2$ sub-pixel allocator $4\,\mathrm{Softmax}_4(z_{\mathrm{sub}})$.}
+  \label{fig:arch}
+\end{figure*}
+
+\subsection{Coupled Baseline vs.\ DSIMR Factorization}
+Both the baseline head (\texttt{dw\_subpixel}) and DSIMR begin with the same shared Stride-4 refinement trunk on $P_4\in\mathbb{R}^{W\times H/4\times W_{\mathrm{im}}/4}$: a $3\times 3$ depthwise convolution followed by a $1\times 1$ pointwise convolution, each with Group Normalization and SiLU, yielding $h_4\in\mathbb{R}^{W\times H/4\times W_{\mathrm{im}}/4}$ (Fig.~\ref{fig:arch}).
+
+In the coupled baseline, a single $1\times 1$ convolution projects $h_4$ to $4$ channels, $\mathrm{PixelShuffle}(2)$ rearranges the tensor to Stride-2 ($1\times H/2\times W_{\mathrm{im}}/2$), and a non-negative activation $\phi(z)$ produces the final density map $y_0$. Consequently, every sub-pixel logit must jointly regulate zero suppression, total cell mass, and $2\times 2$ spatial placement.
+
+In \textbf{DSIMR}, we add a single $1\times 1$ convolution $\mathcal{P}_{\mathrm{dsimr}}:\mathbb{R}^{W}\!\to\!\mathbb{R}^{2}$ ($2W+2 = 98$ parameters at $W=48$, $66$ at $W=32$) alongside the existing $1\times 1$ projection $z_{\mathrm{sub}}\in\mathbb{R}^{4\times H/4\times W_{\mathrm{im}}/4}$. Splitting $\mathcal{P}_{\mathrm{dsimr}}(h_4)$ into support logit $z_s$ and intensity logit $z_\lambda$ (each in $\mathbb{R}^{1\times H/4\times W_{\mathrm{im}}/4}$), we compute the four sub-pixel densities within each Stride-4 cell $(u,v)$ as:
+\begin{equation}
+\begin{aligned}
+  y_{\mathrm{sub},k}(u,v) &= \underbrace{\sigma\!\big(z_s(u,v)\big)}_{\text{support gate } s}
+  \cdot \underbrace{\phi\!\big(z_\lambda(u,v)\big)}_{\text{cell mass rate } \lambda} \\
+  &\quad \cdot \underbrace{4\,\mathrm{Softmax}_4\!\big(z_{\mathrm{sub}}(u,v)\big)_k}_{\text{sub-pixel allocation } \alpha_k},
+\end{aligned}
+  \label{eq:dsimr}
+\end{equation}
+for $k\in\{1,2,3,4\}$, followed by $y_0 = \mathrm{PixelShuffle}_2(y_{\mathrm{sub}})\in\mathbb{R}^{1\times H/2\times W_{\mathrm{im}}/2}$.
+
+\paragraph{Exact Stride-4 Cell Conservation.}
+Because $\sum_{k=1}^{4}\mathrm{Softmax}_4(z_{\mathrm{sub}})_k = 1$ at every spatial coordinate $(u,v)$, averaging the four sub-pixels inside each Stride-4 cell yields:
+\begin{equation}
+  \frac{1}{4}\sum_{k=1}^{4} y_{\mathrm{sub},k}(u,v) = \sigma\!\big(z_s(u,v)\big)\,\phi\!\big(z_\lambda(u,v)\big).
+  \label{eq:conservation}
+\end{equation}
+Thus, $z_{\mathrm{sub}}$ purely governs intra-cell $2\times 2$ mass placement with zero effect on total cell count, while $(z_s, z_\lambda)$ govern cell-level occupancy and intensity without fighting sub-pixel gradients. Furthermore, because $\sigma(z_s)$ and $\phi(z_\lambda)$ are evaluated at Stride-4 before $\mathrm{PixelShuffle}(2)$, DSIMR executes $4\times$ fewer nonlinear activation evaluations than Stride-2 coupled heads.
+
+\paragraph{Density-Adaptive Rate Activation.}
+To handle wide dynamic ranges without saturating sparse regions, the positive rate function $\phi(\cdot)$ combines Softplus with a piecewise-linear high-density slope extension:
+\begin{equation}
+  \phi(z) = \mathrm{Softplus}(z)\,\big(1 + \gamma\,\mathrm{ReLU}(z - z_{\mathrm{ref}})\big),
+  \label{eq:adapt_scale}
+\end{equation}
+where $\gamma \ge 0$ is a learnable scalar (initialized at $0.1$) and $z_{\mathrm{ref}} = b_{\lambda,0} + \ln 4$ anchors the extension above the background operating point. Both the coupled baseline and DSIMR use the exact same $\phi(\cdot)$ in all controlled comparisons; we also ablate $\gamma=0$ (\texttt{w/o Adapt Scale}) on JHU-CROWD++.
+
+\paragraph{Zero-Confounder Step-0 Calibration.}
+A subtle confounder in density head comparisons is initial total-count bias. Let $m_0$ denote the target initial per-Stride-4-cell mass computed automatically from training-set mean crowd density (\texttt{init\_m0: auto}). In the baseline, all $4$ output biases are initialized to $\mathrm{Softplus}^{-1}(m_0/4)$. In DSIMR, we initialize $z_{\mathrm{sub}}$ biases to $0$ (so $\alpha_k = 1$ uniformly), set the support gate bias to $z_{s,0} = +2.0$ ($s_0 = \sigma(2.0)\approx 0.8808$, avoiding dead gates at Step 0), and calibrate the intensity bias to:
+\begin{equation}
+  b_{\lambda,0} = \mathrm{Softplus}^{-1}\!\left(\frac{m_0}{4\,s_0}\right).
+  \label{eq:step0}
+\end{equation}
+Substituting Eq.~\eqref{eq:step0} into Eq.~\eqref{eq:dsimr} guarantees $\mathbb{E}[y_{\mathrm{sub},k}]_{t=0} = s_0 \cdot \frac{m_0}{4 s_0} \cdot 1 = \frac{m_0}{4}$, giving bit-for-bit identical initial expected counts between DSIMR and \texttt{dw\_subpixel}.
+
+\subsection{Point-Supervised Training Objective}
+We train end-to-end strictly from point annotations with zero auxiliary mask losses. Following Bayesian point supervision~\cite{ma2019bl}, each annotated point $p_n$ induces a likelihood posterior over Stride-2 grid coordinates using adaptive $k$-nearest-neighbor bandwidths (\texttt{bayesian\_adaptive\_sigma}) with a canonical background sink (\texttt{bg\_ratio} calibrated to each dataset's scale). The total objective combines the Bayesian expected-count loss $\mathcal{L}_{\mathrm{BL}}$, an Anscombe variance-stabilizing global count loss $\mathcal{L}_{\mathrm{Ans}} = \big|2\sqrt{\hat{C}+\frac{3}{8}} - 2\sqrt{C+\frac{3}{8}}\big|$, and an $L_1$ count regularizer $\mathcal{L}_{\mathrm{cnt}} = |\hat{C} - C|$:
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\mathrm{BL}} + \lambda_{\mathrm{Ans}}\mathcal{L}_{\mathrm{Ans}} + \lambda_{\mathrm{cnt}}\mathcal{L}_{\mathrm{cnt}}.
+  \label{eq:loss}
+\end{equation}
+Critically, no binary mask loss is applied to $z_s$; support gating emerges solely from minimizing Eq.~\eqref{eq:loss} through the multiplicative bottleneck in Eq.~\eqref{eq:dsimr}.
