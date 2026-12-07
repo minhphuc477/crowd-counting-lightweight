@@ -8,7 +8,7 @@ ultra_light_standalone,Zhao_et_al,2025_arXiv,No,0.149,1.32,,63.4,106.3,7.3,11.2,
 ultra_light_standalone,LSANet,2022,No,0.20,14.4,1920x1080,66.1,110.2,8.6,13.9,112.3,186.9,,,,,,,Ma_2025_ZIP_Scalable_Crowd_Counting_Zero_Inflated_Poisson.md
 ultra_light_standalone,Ours_PlainFPN_DSIMR_best,2026_Ours,No,0.225,1.48,512x512,57.31,90.82,7.94,12.48,,,69.90,287.22,,,,,runs_fixed/benchmarks/dsimr_matrix
 ultra_light_standalone,Ours_PlainFPN_DSIMR_3seed_mean,2026_Ours,No,0.225,1.48,512x512,59.69,95.75,8.50,13.02,,,71.16,293.18,,,,,runs_fixed/benchmarks/dsimr_matrix
-ultra_light_standalone,Ours_HDCLite_DSIMR,2026_Ours,No,0.229,1.50,512x512,60.76,97.77,,,93.80,158.79,69.46,298.83,80.61,605.17,,,runs_fixed/benchmarks/dsimr_matrix
+ultra_light_standalone,Ours_HDCLite_DSIMR,2026_Ours,No,0.229,1.50,512x512,60.76,97.77,,,93.80,158.79,69.46,298.83,80.61,605.17,84.58,347.56,runs_fixed/benchmarks/dsimr_matrix
 ultra_light_standalone,PCC-Net-light,2020_TCSVT,No,0.55,,,73.5,102.7,11.0,19.0,148.7,247.3,,,,,167.4,566.2,1-s2.0-S0031320326000063-main.md / Zhao_2025
 ultra_light_standalone,ZIP-P_MNV4,2026_TIP,No,0.80,6.4,1920x1080,71.1,109.6,8.2,12.6,96.2,161.8,,,,,,,Ma_2025_ZIP_Scalable_Crowd_Counting_Zero_Inflated_Poisson.md
 ultra_light_standalone,LCNet,2021,No,0.86,,,93.3,149.0,15.3,25.2,,,,,,,,,1-s2.0-S0031320326000063-main.md
