@@ -4,7 +4,7 @@ All numbers below are directly measured via [scripts/benchmark_onnx_latency.py](
 
 ---
 
-## 1. Ubuntu Server — CPU 1-Thread (`taskset -c 0`, ONNX Runtime `1.19.2`, FP32, opset 17, `ORT_ENABLE_ALL`, `512×512`, `warmup=50, runs=200`)
+## 1. Ubuntu Server — CPU 1-Thread (`Intel(R) Core(TM) i7-14700`, `taskset -c 0`, ONNX Runtime `1.19.2`, FP32, opset 17, `ORT_ENABLE_ALL`, `512×512`, `warmup=50, runs=200`)
 
 | Model Variant | Params | GFLOPs (`512²`) | GFLOPs (`1024×768`) | GFLOPs (`1920×1080`) | Median `p50` (ms) | `p95` (ms) | Mean ± Std (ms) | FPS (`p50`) | ONNX `Δsum` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

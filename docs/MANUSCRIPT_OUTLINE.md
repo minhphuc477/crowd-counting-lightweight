@@ -69,7 +69,7 @@
 - 3-seed statistical rigor (`SHA`, `SHB`, `JHU-test`), capacity-matched control (`Std-k5`), component & granularity ablations (`JHU-test`), backbone scaling (`0.098M → 20.11M`), zero-shot transfer (`6` pairs), mechanism diagnostics (`AUROC/AP`, visualizations), and multi-resolution FLOPs + locked-core ONNX/GPU latency.
 
 ### Minor Writing-Phase Items (0 Train Hours — Do During LaTeX Prep)
-1. **Verify exact CPU model string & PyTorch/ONNX versions** on the Ubuntu server (`lscpu` / `cat /proc/cpuinfo | head -n 20`) to complete the Table 5 hardware footnote.
+1. **Verified Hardware Footnote (Done):** Ubuntu server CPU = `Intel(R) Core(TM) i7-14700` (`20` cores / `28` threads, pinned `taskset -c 0`, ONNX Runtime `1.19.2`), GPU = `NVIDIA GeForce RTX 5070 Ti` (`PyTorch 2.8.0+cu128`); Laptop GPU = `NVIDIA GeForce RTX 3050 Ti Laptop GPU` (`PyTorch 2.6.0+cu124`). `[E03]`
 2. **Generate 2 clean vector/composite figures:**
    - **Fig. 1:** Architecture diagram comparing coupled `Std` head vs. 3-branch `DSIMR` factorization (with exact dimensions & `+98` params).
    - **Fig. 2:** Curated 4-panel qualitative figure from `diagnostics/*_gate_vis/` (1 empty NWPU scene showing `σ ≈ 0`, 1 dense JHU/QNRF scene showing `σ`, `φ`, `y_sub`) + 1 complexity-accuracy trade-off plot (never using the banned P-word).
