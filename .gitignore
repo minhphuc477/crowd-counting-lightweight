@@ -66,3 +66,15 @@ graphify-out/GRAPH_TREE.html
 # Local paper workspace
 Paper/
 paper/
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/best_val_mae.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/best_model.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/last.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_val_mae.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_model.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/last.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/best_val_mae.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/best_model.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/last.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_val_mae.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_model.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/last.pt
