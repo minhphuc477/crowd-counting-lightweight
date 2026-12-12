@@ -223,10 +223,16 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     clipped_patch_groups: dict[str, list[dict[str, float]]] = defaultdict(list)
     image_rows: list[dict[str, Any]] = []
     probe_weights = weights.to(device)
+    eval_images_seen = 0
     for index, batch in enumerate(eval_loader):
-        if args.max_eval_images > 0 and index >= args.max_eval_images:
-            break
         sample = batch[0]
+        image_id = str(sample.get("id", index))
+        if args.eval_image_id is not None:
+            if image_id != args.eval_image_id:
+                continue
+        elif args.max_eval_images > 0 and eval_images_seen >= args.max_eval_images:
+            break
+        eval_images_seen += 1
         captured.clear()
         model(sample["image"].unsqueeze(0).to(device), uniform_reliability=uniform_reliability, solver_strength=0.0)
         feature = captured["feature"][0].float()
@@ -250,7 +256,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
                 "pred": float(clipped_patch[patch_index].item()),
             })
         image_rows.append({
-            "id": str(sample.get("id", index)),
+            "id": image_id,
             "gt": float(target.sum().item()),
             "pred_raw": float(raw_map.sum().item()),
             "pred_nonnegative": float(clipped_map.sum().item()),
@@ -258,6 +264,11 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         })
     handle.remove()
     if not image_rows:
+        if args.eval_image_id is not None:
+            raise ValueError(
+                f"Evaluation image id {args.eval_image_id!r} was not found in "
+                f"{args.eval_manifest}."
+            )
         raise RuntimeError("No evaluation samples were processed by the P4 probe.")
 
     report = {
@@ -265,6 +276,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "train_manifest": str(args.train_manifest),
         "eval_manifest": str(args.eval_manifest),
         "dataset": args.dataset,
+        "target_eval_image_id": args.eval_image_id,
         "feature_tap": args.feature_tap,
         "device": str(device),
         "head_type": m_cfg.get("head_type"),
@@ -348,6 +360,10 @@ def main() -> None:
     parser.add_argument("--eval-manifest", required=True)
     parser.add_argument("--dataset", choices=("nwpu", "jhu"), required=True)
     parser.add_argument("--feature-tap", choices=("c4", "l4", "p4"), default="p4")
+    parser.add_argument(
+        "--eval-image-id",
+        help="Evaluate only this image id from the evaluation manifest after fitting on train.",
+    )
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--max-size", type=int, default=2048)
