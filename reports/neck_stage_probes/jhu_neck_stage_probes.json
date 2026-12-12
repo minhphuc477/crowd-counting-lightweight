@@ -22,7 +22,10 @@
     "ref4_pw",
     "ref4_gn2",
     "ref4_residual_pre_act",
-    "p4"
+    "p4",
+    "c4_3x3",
+    "sum_before_ref4_3x3",
+    "p4_3x3"
   ],
   "definitions": {
     "patch_gt": "Exact point counts at stride 4; non-overlapping 64x64-pixel patches.",
@@ -33,6 +36,8 @@
     "c4": {
       "feature_location": "Backbone output at stride 4, before neck.",
       "feature_channels": 32,
+      "probe_input_dimensions": 32,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -88,7 +93,7 @@
               "mae": 60.00899757739419,
               "rmse": 65.32934426360582,
               "bias": 60.005445718681216,
-              "nae": 31.485877392625284
+              "nae": 31.485877392625277
             }
           },
           "26-50": {
@@ -145,6 +150,8 @@
     "lat4_conv": {
       "feature_location": "After lateral Conv1x1; before lateral GroupNorm.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -182,7 +189,7 @@
             "nonnegative_cell_output": {
               "n": 299608,
               "mae": 37.26795785782356,
-              "rmse": 46.07032070639031,
+              "rmse": 46.070320706390305,
               "bias": 37.26795785782356,
               "nae": null
             }
@@ -225,7 +232,7 @@
               "mae": 23.326300953052662,
               "rmse": 30.569374630865003,
               "bias": 5.494404733916859,
-              "nae": 0.3765755104266588
+              "nae": 0.3765755104266589
             },
             "nonnegative_cell_output": {
               "n": 405,
@@ -257,6 +264,8 @@
     "lat4_gn": {
       "feature_location": "After lateral GroupNorm; before SiLU.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -294,7 +303,7 @@
             "nonnegative_cell_output": {
               "n": 299608,
               "mae": 35.38828295618053,
-              "rmse": 44.48336270620875,
+              "rmse": 44.483362706208744,
               "bias": 35.38828295618053,
               "nae": null
             }
@@ -337,7 +346,7 @@
               "mae": 25.94642868983893,
               "rmse": 33.32033643774749,
               "bias": -7.038121880425347,
-              "nae": 0.40644338289262966
+              "nae": 0.4064433828926296
             },
             "nonnegative_cell_output": {
               "n": 405,
@@ -369,6 +378,8 @@
     "l4": {
       "feature_location": "After lateral Conv1x1, GroupNorm, and SiLU; before P8-up addition.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -417,14 +428,14 @@
               "mae": 20.202279537322834,
               "rmse": 27.382898191389305,
               "bias": 7.370788601061239,
-              "nae": 10.779015576575896
+              "nae": 10.779015576575897
             },
             "nonnegative_cell_output": {
               "n": 112057,
               "mae": 45.35592190442332,
-              "rmse": 51.05912560046161,
+              "rmse": 51.05912560046162,
               "bias": 45.35009892950866,
-              "nae": 23.66858714390541
+              "nae": 23.668587143905413
             }
           },
           "26-50": {
@@ -440,7 +451,7 @@
               "mae": 49.64496968452408,
               "rmse": 56.728541047217405,
               "bias": 48.93666797335087,
-              "nae": 1.5292667965980287
+              "nae": 1.5292667965980284
             }
           },
           "51-100": {
@@ -481,6 +492,8 @@
     "sum_before_ref4": {
       "feature_location": "L4 + bilinear-upsampled P8; input to final DSResidual.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -534,7 +547,7 @@
             "nonnegative_cell_output": {
               "n": 112057,
               "mae": 13.201113003704801,
-              "rmse": 17.29335198631209,
+              "rmse": 17.293351986312086,
               "bias": 12.600653273643053,
               "nae": 7.968119583633677
             }
@@ -593,6 +606,8 @@
     "ref4_dw": {
       "feature_location": "After final DSResidual depthwise 3x3 convolution.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -630,7 +645,7 @@
             "nonnegative_cell_output": {
               "n": 299608,
               "mae": 16.50980344246565,
-              "rmse": 21.602078886973896,
+              "rmse": 21.6020788869739,
               "bias": 16.50980344246565,
               "nae": null
             }
@@ -705,6 +720,8 @@
     "ref4_gn1": {
       "feature_location": "After final DSResidual first GroupNorm; before first SiLU.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -760,7 +777,7 @@
               "mae": 19.765514489779285,
               "rmse": 23.27863722475106,
               "bias": 19.60363304262761,
-              "nae": 12.499832954899134
+              "nae": 12.499832954899135
             }
           },
           "26-50": {
@@ -769,14 +786,14 @@
               "mae": 21.64036827128889,
               "rmse": 27.87107888926341,
               "bias": -0.463986419088624,
-              "nae": 0.6534442382542774
+              "nae": 0.6534442382542776
             },
             "nonnegative_cell_output": {
               "n": 1839,
               "mae": 17.620991627764223,
               "rmse": 23.461435400720664,
               "bias": 9.66395055528177,
-              "nae": 0.5366058954850775
+              "nae": 0.5366058954850776
             }
           },
           "51-100": {
@@ -817,6 +834,8 @@
     "ref4_act1": {
       "feature_location": "After final DSResidual first SiLU.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -881,7 +900,7 @@
               "mae": 19.9630835192433,
               "rmse": 25.708239175973677,
               "bias": -1.9222471248591446,
-              "nae": 0.6021206917880505
+              "nae": 0.6021206917880504
             },
             "nonnegative_cell_output": {
               "n": 1839,
@@ -929,6 +948,8 @@
     "ref4_pw": {
       "feature_location": "After final DSResidual pointwise 1x1 convolution.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -966,7 +987,7 @@
             "nonnegative_cell_output": {
               "n": 299608,
               "mae": 11.760766936965641,
-              "rmse": 16.00807563091056,
+              "rmse": 16.008075630910565,
               "bias": 11.760766936965641,
               "nae": null
             }
@@ -1000,7 +1021,7 @@
               "mae": 16.397352800624017,
               "rmse": 22.24155420276956,
               "bias": 3.0427886127550487,
-              "nae": 0.49323362767386325
+              "nae": 0.49323362767386314
             }
           },
           "51-100": {
@@ -1041,6 +1062,8 @@
     "ref4_gn2": {
       "feature_location": "After final DSResidual second GroupNorm.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -1112,7 +1135,7 @@
               "mae": 15.954350582473365,
               "rmse": 21.443194156457952,
               "bias": -0.5634820931887354,
-              "nae": 0.47730469878503456
+              "nae": 0.4773046987850345
             }
           },
           "51-100": {
@@ -1153,6 +1176,8 @@
     "ref4_residual_pre_act": {
       "feature_location": "After DSResidual skip addition; before final SiLU.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -1190,7 +1215,7 @@
             "nonnegative_cell_output": {
               "n": 299608,
               "mae": 13.417544887896579,
-              "rmse": 18.229095331704183,
+              "rmse": 18.229095331704187,
               "bias": 13.417544887896579,
               "nae": null
             }
@@ -1215,7 +1240,7 @@
             "raw_linear_output": {
               "n": 1839,
               "mae": 21.864055865351567,
-              "rmse": 28.16973898758812,
+              "rmse": 28.169738987588122,
               "bias": -3.223800146301004,
               "nae": 0.6583149114603761
             },
@@ -1265,6 +1290,8 @@
     "p4": {
       "feature_location": "Final neck P4 output after DSResidual.",
       "feature_channels": 48,
+      "probe_input_dimensions": 48,
+      "spatial_kernel": 1,
       "ridge_penalty": 0.001,
       "training_patch_counts_by_density_bin": {
         "0": 443775,
@@ -1302,7 +1329,7 @@
             "nonnegative_cell_output": {
               "n": 299608,
               "mae": 11.528927119093712,
-              "rmse": 15.643964300311564,
+              "rmse": 15.643964300311563,
               "bias": 11.528927119093712,
               "nae": null
             }
@@ -1313,7 +1340,7 @@
               "mae": 13.842993132181832,
               "rmse": 17.76923134470579,
               "bias": -1.2187406191612506,
-              "nae": 7.455361656717337
+              "nae": 7.455361656717338
             },
             "nonnegative_cell_output": {
               "n": 112057,
@@ -1352,7 +1379,7 @@
               "mae": 27.83348062067856,
               "rmse": 36.05353601978356,
               "bias": -9.233526773805972,
-              "nae": 0.41768974038910195
+              "nae": 0.417689740389102
             }
           },
           ">100": {
@@ -1369,6 +1396,348 @@
               "rmse": 72.01656025954226,
               "bias": -58.818493166277484,
               "nae": 0.5099434590638484
+            }
+          }
+        }
+      }
+    },
+    "c4_3x3": {
+      "feature_location": "3x3 spatial window at Backbone output at stride 4, before neck.",
+      "feature_channels": 32,
+      "probe_input_dimensions": 288,
+      "spatial_kernel": 3,
+      "ridge_penalty": 0.001,
+      "training_patch_counts_by_density_bin": {
+        "0": 443775,
+        "1-25": 164210,
+        "26-50": 3501,
+        "51-100": 886,
+        ">100": 296
+      },
+      "image_count_metrics": {
+        "raw_linear_output": {
+          "n": 1600,
+          "mae": 4459.063946326971,
+          "rmse": 7329.560059280448,
+          "bias": 2798.250955401659,
+          "nae": 88.90312240638379
+        },
+        "nonnegative_cell_output": {
+          "n": 1600,
+          "mae": 24346.57280303955,
+          "rmse": 32056.07254878896,
+          "bias": 24346.57280303955,
+          "nae": 409.14798992325956
+        }
+      },
+      "patch_64px": {
+        "density_bins": {
+          "0": {
+            "raw_linear_output": {
+              "n": 299608,
+              "mae": 28.648099686267976,
+              "rmse": 37.77016205314838,
+              "bias": 9.752268169226149,
+              "nae": null
+            },
+            "nonnegative_cell_output": {
+              "n": 299608,
+              "mae": 82.01736904694855,
+              "rmse": 94.56485471308748,
+              "bias": 82.01736904694855,
+              "nae": null
+            }
+          },
+          "1-25": {
+            "raw_linear_output": {
+              "n": 112057,
+              "mae": 26.564408174315947,
+              "rmse": 34.8409962846249,
+              "bias": 13.49016647550271,
+              "nae": 14.536767222280558
+            },
+            "nonnegative_cell_output": {
+              "n": 112057,
+              "mae": 125.71014246520284,
+              "rmse": 132.34724583138777,
+              "bias": 125.70961041302873,
+              "nae": 66.10563037416871
+            }
+          },
+          "26-50": {
+            "raw_linear_output": {
+              "n": 1839,
+              "mae": 29.384000208794,
+              "rmse": 36.341391796344126,
+              "bias": 19.429410713531844,
+              "nae": 0.9012461268436028
+            },
+            "nonnegative_cell_output": {
+              "n": 1839,
+              "mae": 136.20953586115792,
+              "rmse": 141.35928907296244,
+              "bias": 136.20953586115792,
+              "nae": 4.185801100973358
+            }
+          },
+          "51-100": {
+            "raw_linear_output": {
+              "n": 405,
+              "mae": 25.413515783239294,
+              "rmse": 32.72568183272033,
+              "bias": 4.820795619634934,
+              "nae": 0.4100346820570847
+            },
+            "nonnegative_cell_output": {
+              "n": 405,
+              "mae": 105.36052558804735,
+              "rmse": 111.52862386010375,
+              "bias": 105.21486307779948,
+              "nae": 1.6928168976856568
+            }
+          },
+          ">100": {
+            "raw_linear_output": {
+              "n": 62,
+              "mae": 45.978155320690526,
+              "rmse": 52.543903460848625,
+              "bias": -44.17889896515877,
+              "nae": 0.35610163858330135
+            },
+            "nonnegative_cell_output": {
+              "n": 62,
+              "mae": 38.18941239387758,
+              "rmse": 49.067303550782306,
+              "bias": 27.636517309373424,
+              "nae": 0.32140929028800497
+            }
+          }
+        }
+      }
+    },
+    "sum_before_ref4_3x3": {
+      "feature_location": "3x3 spatial window at L4 + bilinear-upsampled P8; input to final DSResidual.",
+      "feature_channels": 48,
+      "probe_input_dimensions": 432,
+      "spatial_kernel": 3,
+      "ridge_penalty": 0.001,
+      "training_patch_counts_by_density_bin": {
+        "0": 443775,
+        "1-25": 164210,
+        "26-50": 3501,
+        "51-100": 886,
+        ">100": 296
+      },
+      "image_count_metrics": {
+        "raw_linear_output": {
+          "n": 1600,
+          "mae": 1950.2869799900054,
+          "rmse": 3498.4660835180343,
+          "bias": 140.04742219209672,
+          "nae": 45.724184206148905
+        },
+        "nonnegative_cell_output": {
+          "n": 1600,
+          "mae": 5681.865538158417,
+          "rmse": 7752.613094042264,
+          "bias": 5681.865538158417,
+          "nae": 103.75333283346485
+        }
+      },
+      "patch_64px": {
+        "density_bins": {
+          "0": {
+            "raw_linear_output": {
+              "n": 299608,
+              "mae": 16.120133805776614,
+              "rmse": 21.424660749315777,
+              "bias": 1.2029663970679174,
+              "nae": null
+            },
+            "nonnegative_cell_output": {
+              "n": 299608,
+              "mae": 21.196959158060547,
+              "rmse": 25.725166483106317,
+              "bias": 21.196959158060547,
+              "nae": null
+            }
+          },
+          "1-25": {
+            "raw_linear_output": {
+              "n": 112057,
+              "mae": 15.8698458437464,
+              "rmse": 20.469252030266663,
+              "bias": -1.1015163330018312,
+              "nae": 8.53920053628573
+            },
+            "nonnegative_cell_output": {
+              "n": 112057,
+              "mae": 24.28896545551971,
+              "rmse": 27.442859596946054,
+              "bias": 24.231448517840743,
+              "nae": 14.469616667509474
+            }
+          },
+          "26-50": {
+            "raw_linear_output": {
+              "n": 1839,
+              "mae": 21.837344717759034,
+              "rmse": 28.469977706538597,
+              "bias": 1.1885304049086869,
+              "nae": 0.6606992688564434
+            },
+            "nonnegative_cell_output": {
+              "n": 1839,
+              "mae": 18.994467041944926,
+              "rmse": 24.6888963792988,
+              "bias": 14.497408799985104,
+              "nae": 0.5854199456466501
+            }
+          },
+          "51-100": {
+            "raw_linear_output": {
+              "n": 405,
+              "mae": 30.960269268648123,
+              "rmse": 38.79960515910866,
+              "bias": -9.26967829009633,
+              "nae": 0.48366907492122374
+            },
+            "nonnegative_cell_output": {
+              "n": 405,
+              "mae": 23.85393544656259,
+              "rmse": 30.250088477822242,
+              "bias": 0.47514771120047866,
+              "nae": 0.36611985475518694
+            }
+          },
+          ">100": {
+            "raw_linear_output": {
+              "n": 62,
+              "mae": 40.1435178941296,
+              "rmse": 50.42984994733948,
+              "bias": -34.37605962445659,
+              "nae": 0.30995139945630257
+            },
+            "nonnegative_cell_output": {
+              "n": 62,
+              "mae": 37.39141125832835,
+              "rmse": 46.182226681022236,
+              "bias": -31.45640779310657,
+              "nae": 0.2878659917965242
+            }
+          }
+        }
+      }
+    },
+    "p4_3x3": {
+      "feature_location": "3x3 spatial window at Final neck P4 output after DSResidual.",
+      "feature_channels": 48,
+      "probe_input_dimensions": 432,
+      "spatial_kernel": 3,
+      "ridge_penalty": 0.001,
+      "training_patch_counts_by_density_bin": {
+        "0": 443775,
+        "1-25": 164210,
+        "26-50": 3501,
+        "51-100": 886,
+        ">100": 296
+      },
+      "image_count_metrics": {
+        "raw_linear_output": {
+          "n": 1600,
+          "mae": 1685.8063119524718,
+          "rmse": 2968.7460436905903,
+          "bias": -235.54294807612897,
+          "nae": 39.94037212751308
+        },
+        "nonnegative_cell_output": {
+          "n": 1600,
+          "mae": 5885.370569992066,
+          "rmse": 7779.096930380354,
+          "bias": 5885.370569992066,
+          "nae": 108.93821956023223
+        }
+      },
+      "patch_64px": {
+        "density_bins": {
+          "0": {
+            "raw_linear_output": {
+              "n": 299608,
+              "mae": 14.678756090898304,
+              "rmse": 19.303411644547555,
+              "bias": -0.711610217510099,
+              "nae": null
+            },
+            "nonnegative_cell_output": {
+              "n": 299608,
+              "mae": 20.27322614253394,
+              "rmse": 24.414590750947987,
+              "bias": 20.27322614253394,
+              "nae": null
+            }
+          },
+          "1-25": {
+            "raw_linear_output": {
+              "n": 112057,
+              "mae": 14.540664695873847,
+              "rmse": 18.659026528890447,
+              "bias": -1.260322723546161,
+              "nae": 7.942263424686545
+            },
+            "nonnegative_cell_output": {
+              "n": 112057,
+              "mae": 29.591529878999307,
+              "rmse": 32.51927681312332,
+              "bias": 29.563006459107086,
+              "nae": 17.26411651189351
+            }
+          },
+          "26-50": {
+            "raw_linear_output": {
+              "n": 1839,
+              "mae": 22.845311419220966,
+              "rmse": 29.834536838682318,
+              "bias": -3.4758185020538046,
+              "nae": 0.6891764314607718
+            },
+            "nonnegative_cell_output": {
+              "n": 1839,
+              "mae": 21.211360060695462,
+              "rmse": 27.961656079225865,
+              "bias": 17.970054142626815,
+              "nae": 0.6592887938045643
+            }
+          },
+          "51-100": {
+            "raw_linear_output": {
+              "n": 405,
+              "mae": 32.91414323029695,
+              "rmse": 40.99583425438441,
+              "bias": -14.101414706383222,
+              "nae": 0.5035388937569999
+            },
+            "nonnegative_cell_output": {
+              "n": 405,
+              "mae": 23.47003281440264,
+              "rmse": 32.27707443866314,
+              "bias": 0.4379219879338771,
+              "nae": 0.3518916319345647
+            }
+          },
+          ">100": {
+            "raw_linear_output": {
+              "n": 62,
+              "mae": 68.06988525390625,
+              "rmse": 75.35938198722081,
+              "bias": -61.84559828235257,
+              "nae": 0.5326851526311882
+            },
+            "nonnegative_cell_output": {
+              "n": 62,
+              "mae": 62.45975515919347,
+              "rmse": 68.7107879695465,
+              "bias": -54.74108120702928,
+              "nae": 0.4879405221355874
             }
           }
         }
