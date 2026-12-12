@@ -1,17 +1,17 @@
-# Graph Report - lightweightcrcn  (2026-12-01)
+# Graph Report - lightweightcrcn  (2026-12-12)
 
 ## Corpus Check
-- 1448 files · ~635,492 words
+- 1541 files · ~679,468 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 7 file(s) not represented in the graph (top: (none) 3, .bib 2, .tsv 1)
+- Unclassified: 14 file(s) not represented in the graph (top: .tex 6, (none) 3, .bib 3)
 
 ## Summary
-- 115930 nodes · 124338 edges · 4463 communities (4412 shown, 51 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 645 edges (avg confidence: 0.89)
+- 123305 nodes · 131921 edges · 4831 communities (4781 shown, 50 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 669 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `27d923fe`
+- Built from commit: `029d22ae`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,12 +22,12 @@
 - torch_nn
 - test_audit_fixes_regression.py
 - MICFLite
-- test_deepcode_harmonic_audit.py
-- bayesian_loss
+- TargetSupervisionRouter
+- radon_sliced_wasserstein_loss
 - solver_ops.py
 - TestTier1F2AnscombeSIRTAdjoint
-- push_forward_stride2_to_stride4
-- count_magnitude_loss
+- test_rmr_v4.py
+- test_evaluator_integration.py
 - model
 - TestCanonicalArchitecture
 - model
@@ -480,7 +480,7 @@
 - model
 - model
 - model
-- config/__init__.py
+- train_transform
 - model
 - model
 - model
@@ -3202,7 +3202,7 @@
 - train
 - model
 - train
-- math
+- FineMeasureHead
 - model
 - model
 - model
@@ -3647,7 +3647,7 @@
 - loss
 - loss
 - loss
-- Architectural Lineage, Component Deconstruction, and Novelty Boundary of SFILiteFPNNeck
+- 2. Line-by-Line Component Deconstruction & Prior Art Lineage
 - Scientific Framework & Paper Alignment Matrix (RMRv3)
 - model
 - data
@@ -3690,7 +3690,7 @@
 - loss
 - loss
 - model
-- _init_symmetry_breaking_
+- sqlite3
 - model
 - data
 - data
@@ -3846,11 +3846,12 @@
 - model
 - model
 - model
-- GEMINI.md — RMRv3 Research & Engineering Reference
+- Complete DSIMR Experimental Results (`41 / 41` Runs + Diagnostics + Efficiency)
+- model
 - TestAnisotropicDiffusionPeakPreservation
 - TestBenchmarkAuditMatrixCrossCheck
 - model
-- TestBB1ClampingStress
+- model
 - exp_jhu_abl_a1_flagship_104k.yaml
 - exp_jhu_abl_a2_pure_bayesian_104k.yaml
 - exp_jhu_abl_a3_pure_radon_ot_104k.yaml
@@ -4409,7 +4410,7 @@
 - TestTier2VanishingAndOrthogonalResiduals
 - TestTier2ExtremeTauAndThresholding
 - TestTier2FP16AndUnderflowPrecision
-- TestV46SolverAndRegionalCalibration
+- model
 - exp1a_sha_split_s8s16_plainfpn_98k.yaml
 - exp1b_sha_dilated_os8_plainfpn_98k.yaml
 - exp2_sha_s2d_phase_plainfpn_99k.yaml
@@ -4470,83 +4471,451 @@
 - exp_sha_sfi_v3_comp_101k.yaml
 - Q: Why did gate4 collapse around 0.50 in SFILiteFPNNeck and why did axis_a_v2_no_gate beat V4 on SHA?
 - Q: What is the single invariant hyperparameter baseline for clean nextgen_sub65 runs?
-- RESEARCH_CONTRACT.md — JVCI Target Spec & Gate-1 Validation
+- RESEARCH_CONTRACT.md — DSIMR Publication Matrix Contract (Fresh Zero-Confounder Protocol)
 - TestRMRv23CheckpointAndEvaluationInteroperability
-- TestRMRv22Configs
-- DEAD_ENDS.md
+- model
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- loss
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- model
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- data
+- profile_single_model
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- train
+- game.py
+- recovered_measure_validity
+- _StridedShortcutUIB
+- _BayesianPersonErrorFunction
+- clean_qnrf_s100_os16_hdc_229k.yaml
+- clean_sha_s100_os16_plainfpn_225k.yaml
+- clean_shb_s100_os16_plainfpn_225k.yaml
+- clean_shb_s100_os16_plainfpn_l1cal_225k.yaml
+- abl_sha_s100_os16_plainfpn_stdhead_225k.yaml
+- csfmr_qnrf_s100_os16_229k.yaml
+- csfmr_sha_s100_os16_229k.yaml
+- csfmr_shb_s100_os16_229k.yaml
+- ctrl_hdc_qnrf_s100_os16_229k.yaml
+- ctrl_plainfpn_sha_s100_os16_225k.yaml
+- ctrl_plainfpn_shb_s100_os16_225k.yaml
+- dlk_qnrf_s100_os16_222k.yaml
+- dlk_sha_s100_os16_222k.yaml
+- dlk_shb_s100_os16_222k.yaml
+- m1_jhu_plainfpn_dsimr_s42.yaml
+- m1_jhu_plainfpn_std_s42.yaml
+- m1_nwpu_hdc_dsimr_s42.yaml
+- m1_nwpu_hdc_std_s42.yaml
+- m1_qnrf_hdc_dsimr_s42.yaml
+- m1_qnrf_hdc_std_s42.yaml
+- m1_sha_plainfpn_dsimr_s42.yaml
+- m1_sha_plainfpn_std_s42.yaml
+- m1_shb_plainfpn_dsimr_s42.yaml
+- m1_shb_plainfpn_std_s42.yaml
+- m2_jhu_plainfpn_dsimr_s123.yaml
+- m2_jhu_plainfpn_dsimr_s2025.yaml
+- m2_jhu_plainfpn_std_s123.yaml
+- m2_jhu_plainfpn_std_s2025.yaml
+- m2_sha_plainfpn_dsimr_s123.yaml
+- m2_sha_plainfpn_dsimr_s2025.yaml
+- m2_sha_plainfpn_std_s123.yaml
+- m2_sha_plainfpn_std_s2025.yaml
+- m2_shb_plainfpn_dsimr_s123.yaml
+- m2_shb_plainfpn_dsimr_s2025.yaml
+- m2_shb_plainfpn_std_s123.yaml
+- m2_shb_plainfpn_std_s2025.yaml
+- m3_jhu_hdc_dsimr_s42.yaml
+- m3_jhu_hdc_std_s42.yaml
+- m3_jhu_resnet18_dsimr_s42.yaml
+- m3_jhu_resnet18_std_s42.yaml
+- m3_jhu_vgg19bn_dsimr_s42.yaml
+- m3_jhu_vgg19bn_std_s42.yaml
+- m3_sha_hdc_dsimr_s42.yaml
+- m3_sha_hdc_std_s42.yaml
+- m3_sha_nano98k_dsimr_s42.yaml
+- m3_sha_nano98k_std_s42.yaml
+- m4_jhu_csfmr_s16_s42.yaml
+- m4_sha_csfmr_s16_s42.yaml
+- m5_jhu_dsimr_no_adapt_scale_s42.yaml
+- m5_jhu_dsimr_no_alloc_s42.yaml
+- m5_jhu_dsimr_no_gate_s42.yaml
+- m5_jhu_std_k5_s42.yaml
+- m5_sha_dsimr_no_adapt_scale_s42.yaml
+- m5_sha_dsimr_no_alloc_s42.yaml
+- m5_sha_dsimr_no_gate_s42.yaml
+- gate0_jhu_s100_os16_plainfpn_225k.yaml
+- gate0_nwpu_s100_os16_plainfpn_225k.yaml
+- gate0_qnrf_s100_os16_plainfpn_225k.yaml
+- gate0_sha_s100_os16_plainfpn_225k.yaml
+- gate0_shb_s100_os16_plainfpn_225k.yaml
+- gate0b_jhu_s100_os16_hdc_229k.yaml
+- gate0b_nwpu_s100_os16_hdc_229k.yaml
+- gate0b_qnrf_s100_os16_hdc_229k.yaml
+- gate0b_sha_s100_os16_hdc_229k.yaml
+- gate0b_shb_s100_os16_hdc_229k.yaml
+- v2_qnrf_s100_os16_hdc_229k.yaml
+- v2_sha_s100_os16_plainfpn_225k.yaml
+- v2_shb_s100_os16_plainfpn_l1cal_225k.yaml
+- v2_shb_s100_os16_plainfpn_l1cal_bg15_225k.yaml
+- vbfpn_sha_s100_os16_225k.yaml
+- vbrffpn_qnrf_s100_os16_229k.yaml
+- vbrffpn_sha_s100_os16_229k.yaml
+- vbrffpn_shb_s100_os16_229k.yaml
+- test_sec05_safe_torch_save_cleans_up_on_failure
+- test_sec02_sanitize_run_id_rejects_traversal
+- test_subpixel_allocation_head_step0_parity_and_kernels
 
 ## God Nodes (most connected - your core abstractions)
-1. `RMRv3` - 447 edges
-2. `RMRv3Config` - 352 edges
+1. `RMRv3` - 459 edges
+2. `RMRv3Config` - 361 edges
 3. `build_multiscale_regions()` - 261 edges
 4. `compute_rmr_v3_losses()` - 232 edges
 5. `RMRv3LossConfig` - 197 edges
-6. `regional_sum()` - 139 edges
-7. `validate_v3_config()` - 137 edges
+6. `validate_v3_config()` - 141 edges
+7. `regional_sum()` - 139 edges
 8. `RegionSet` - 131 edges
 9. `make_model()` - 98 edges
 10. `load_config()` - 97 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `3. Non-Negotiable Engineering & Scientific Invariants` --references--> `FineMeasureHead`  [INFERRED]
-  rules/GEMINI.md → rmr_core/heads.py
+- `[2026-12-03] — Thesis Pivot & `CSF-MR` (`229,302` p, `35.2 ms` ORT CPU 1T) Implementation` --references--> `CSFMRSubpixelHead`  [INFERRED]
+  CHANGELOG.md → rmr_core/csf_mr_head.py
+- `[2026-12-03] — `DSIMR` Proof (`-4.78` EMA), Neck Collapse Forensics & `VBSRF-FPN` (`229.5k`)` --references--> `VBSRFFPNNeck`  [INFERRED]
+  CHANGELOG.md → rmr_core/necks/vb_rf_fpn.py
 - `2.1 Recognized Field Gaps Addressed` --references--> `closed_form_mcbpro_transport()`  [INFERRED]
   docs/SCIENTIFIC_FRAMEWORK_AND_PAPER_ALIGNMENT_MATRIX.md → rmr_core/operators/mcbpro.py
-- `1. Architectural Definition and Parameter Inventory` --references--> `TimmPyramidBackbone`  [INFERRED]
-  docs/ARCHITECTURAL_LINEAGE_AND_NOVELTY_DECOMPOSITION.md → rmr_core/backbones.py
-- `1. Active Architecture & Core Modules` --references--> `TimmPyramidBackbone`  [INFERRED]
-  docs/CODEBASE_ENTRYPOINTS_AND_OPERATIONS_MANUAL.md → rmr_core/backbones.py
-- `1. Tóm tắt bảng tham số kiến trúc thực tế (`rmr_v3/model/architecture.py:L40-L106`)` --references--> `TimmPyramidBackbone`  [INFERRED]
-  input_contract.md → rmr_core/backbones.py
+- `Architecture Table` --references--> `TimmPyramidBackbone`  [INFERRED]
+  model_facts.md → rmr_core/backbones.py
+- `ADR-010: Closure of `fixed σ=8.0` & Implementation of Unified `CSF-MR` (`229,302` p)` --references--> `CSFMRSubpixelHead`  [INFERRED]
+  DECISIONS.md → rmr_core/csf_mr_head.py
 
 ## Import Cycles
 - 2-file cycle: `rmr_v3/train.py -> rmr_v3/trainer.py -> rmr_v3/train.py`
 
-## Communities (4463 total, 51 thin omitted)
+## Communities (4831 total, 50 thin omitted)
 
 ### Community 0 - "torch"
 Cohesion: 0.01
-Nodes (361): 1. Tóm tắt bảng tham số kiến trúc thực tế (`rmr_v3/model/architecture.py:L40-L106`), 4. Đầu ước lượng bằng chứng vùng xác suất (`ProbabilisticRegionalEvidenceHead`), Architecture Table, Đối chiếu tham số với các tuyên bố và trần ngân sách (Parameter Reconciliation):, CoordinateAttention, center_scatter(), multiplicative_gated_adjoint(), regional_adjoint() (+353 more)
+Nodes (358): 1. Toán tử hồi phục độ đo MC-BPRO (`closed_form_mcbpro_transport`), 2. Hàm mất mát Radon-OT Sliced Wasserstein (`radon_sliced_wasserstein_loss`), 3. Hàm mất mát điểm Bayesian (`bayesian_loss`), 4. Đầu ước lượng bằng chứng vùng xác suất (`ProbabilisticRegionalEvidenceHead`), 5. Đầu điều hướng tỷ lệ không gian (`ScaleRoutingHead`), Cơ chế Fallback khi tắt các module tùy chọn (`[O]`):, Mechanism Audit, center_scatter() (+350 more)
 
 ### Community 1 - "RMRv3"
 Cohesion: 0.00
-Nodes (360): compute_dct_spectral_weights(), compute_spectral_weights(), count_preserving_dct2_loss(), count_preserving_spectral_loss(), dct_1d(), dct_2d(), _get_chfl_templates(), idct_1d() (+352 more)
+Nodes (327): rasterize_points(), load_config(), route_allocation_loss(), RMRv3LossConfig, compute_elementwise_dense_scaling(), align_target_to_prediction(), compute_dual_lattice_losses(), compute_rmr_v3_losses() (+319 more)
 
 ### Community 2 - "pathlib"
 Cohesion: 0.01
-Nodes (221): direct_tiled_discrepancy(), _flat(), collate_eval(), collate_train(), CrowdManifestDataset, evaluate_dataset(), save_evaluation_artifacts(), bootstrap_ci() (+213 more)
+Nodes (290): direct_tiled_discrepancy(), _flat(), build_checkpoint(), register_safe_globals(), safe_torch_load(), safe_torch_save(), collate_eval(), collate_train() (+282 more)
 
 ### Community 3 - "torch_nn"
 Cohesion: 0.01
-Nodes (118): 1. Architectural Definition and Parameter Inventory, 5. Controlled Ablation Evidence (1500 Epochs, ShanghaiTech Part A), Key Takeaways from Empirical Validation:, Parameter Breakdown (Total: 10,944 Trainable Parameters), Tensor Contract, 1. Active Architecture & Core Modules, 3. Standalone CLI Commands (`configs/benchmarks/nextgen_sub65/`), 4. Evaluation & Verification Commands (Linux Bash) (+110 more)
+Nodes (181): DEAD_ENDS.md — Rejected & Banned Directions (Do Not Re-Propose), ADR-001: Canonical Loss & Training Invariants, ADR-002: Closure of `PGR-Neck` and `LER-Head`, ADR-003: Root-Cause Diagnosis of the 5-Dataset Scale-Aliasing & Zero-Support Paradox, ADR-004: SHA MAE ~50 Capacity & Scaling-Law Reality Check, ADR-005: Anti-Frankenstein Principle & Proposed Original Contribution (`CSF-MR`), ADR-006: Phased Falsifiable 5-Dataset Experimental Plan, ADR-008: `Recipe v2` — Fixing the `S100` `ep 200–400` Plateau & Unregularized Head Inflation (+173 more)
 
 ### Community 4 - "test_audit_fixes_regression.py"
 Cohesion: 0.02
-Nodes (55): build_checkpoint(), register_safe_globals(), safe_torch_load(), safe_torch_save(), get_git_info(), load_rng_state(), make_generator(), save_rng_state() (+47 more)
+Nodes (58): 2. Verified CLI Entrypoints & Flags, 4. Evaluation & Verification Commands (Linux Bash), Codebase Entrypoints & Operations Manual (`rmr_v3`), Core & Loss Unit Tests, Evaluate JHU-Crowd++ Official Test Split (`jhu_test.jsonl`), Evaluate on Target Split + Localization, Evaluation (`rmr_v3.eval`), Multi-Seed Verification (`seed 1337` / `2024`) (+50 more)
 
 ### Community 5 - "MICFLite"
 Cohesion: 0.02
 Nodes (54): compute_measure_diagnostics(), compute_spectral_analysis(), evaluate_rectangle_counts(), query_rectangle_count(), cell_counts_to_cumulative_field(), discrete_mixed_difference(), IntegralLossOnLocalCount, MICFLoss (+46 more)
 
-### Community 6 - "test_deepcode_harmonic_audit.py"
-Cohesion: 0.03
-Nodes (30): 2. Verified CLI Entrypoints & Flags, Evaluation (`rmr_v3.eval`), Training (`rmr_v3.trainer`), characteristic_function_loss(), _build_canonical_chfl_templates(), canonical_chfl_loss(), canonical_fidt_loss(), generate_canonical_fidt_target() (+22 more)
+### Community 6 - "TargetSupervisionRouter"
+Cohesion: 0.09
+Nodes (5): TargetSupervisionRouter, TestLossFormulationsAndSupervisionRouter, test_target_supervision_router(), test_target_supervision_router_modes(), test_allocation_loss_dispatch_weights()
 
-### Community 7 - "bayesian_loss"
-Cohesion: 0.02
-Nodes (67): 1. Toán tử hồi phục độ đo MC-BPRO (`closed_form_mcbpro_transport`), 2. Hàm mất mát Radon-OT Sliced Wasserstein (`radon_sliced_wasserstein_loss`), 3. Hàm mất mát điểm Bayesian (`bayesian_loss`), 5.1. Bảng số liệu đối chiếu song song Raw Single-Pass và TTA, 5. Bảng thực nghiệm chuẩn hóa toàn diện (Unified Benchmark & Ablation Suite: 10 mô hình), 5. Đầu điều hướng tỷ lệ không gian (`ScaleRoutingHead`), 6. Phân tích 3 phát hiện cốt lõi có giá trị thực tiễn cao, Claim-vs-Code Diff (+59 more)
+### Community 7 - "radon_sliced_wasserstein_loss"
+Cohesion: 0.12
+Nodes (10): _get_radon_projection_grid(), radon_sliced_wasserstein_loss(), test_fast_bayesian_radon_parity_and_memory_caps(), test_radon_ot_backward_gradients(), test_radon_ot_empty_images_handling(), test_radon_ot_gradient_dipole(), test_radon_ot_gradient_stability_near_zero(), test_radon_ot_identity_zero() (+2 more)
 
 ### Community 8 - "solver_ops.py"
 Cohesion: 0.02
-Nodes (35): anscombe_discrepancy(), anscombe_transform(), density_gated_anscombe_discrepancy(), prepare_anscombe_target(), resolve_discrepancy_target(), apply_tv_diffusion(), laplacian_tv_diffusion(), perona_malik_anisotropic_diffusion() (+27 more)
+Nodes (47): check_mass_conservation(), pullback_stride4_to_stride2_rn(), push_forward_stride2_to_stride4(), anscombe_discrepancy(), anscombe_transform(), density_gated_anscombe_discrepancy(), prepare_anscombe_target(), resolve_discrepancy_target() (+39 more)
 
-### Community 10 - "push_forward_stride2_to_stride4"
+### Community 10 - "test_rmr_v4.py"
 Cohesion: 0.01
-Nodes (41): balanced_smooth_l1(), compute_cell_loss(), count_harmonized_cell_loss(), count_invariant_cell_loss(), gaussian_blur_density(), mass_weighted_cell_loss(), align_target_to_prediction(), compute_dual_lattice_losses() (+33 more)
+Nodes (118): balanced_smooth_l1(), count_magnitude_loss(), negative_binomial_nll_mean_dispersion(), block_sum_2d(), dm_nll_none(), flat_dm16_loss(), flat_dm_block_loss(), multiscale_dm_loss() (+110 more)
 
-### Community 11 - "count_magnitude_loss"
-Cohesion: 0.03
-Nodes (39): count_magnitude_loss(), negative_binomial_nll_mean_dispersion(), block_sum_2d(), dm_nll_none(), flat_dm16_loss(), flat_dm_block_loss(), multiscale_dm_loss(), probs_from_positive_mass() (+31 more)
+### Community 11 - "test_evaluator_integration.py"
+Cohesion: 0.13
+Nodes (6): create_synthetic_eval_loader(), test_aggregate_multiple_summaries(), test_compare_predictions_exact_id_mismatch(), test_evaluate_all_variants(), test_evaluator_file_output(), test_paired_prediction_comparison()
 
 ### Community 12 - "model"
 Cohesion: 0.03
@@ -4670,7 +5039,7 @@ Nodes (72): model, adjoint_mode, asymmetric_trust, backbone_lr_scale, backbone_n
 
 ### Community 43 - "test_rmr_v9_tools_configs.py"
 Cohesion: 0.03
-Nodes (44): count_trainable_parameters(), main(), measure_clean_peak_memory(), profile_latency(), profiler_flops(), audit_aspp_sampling_geometry(), audit_dataset_collisions(), audit_feature_svd() (+36 more)
+Nodes (47): count_trainable_parameters(), main(), measure_clean_peak_memory(), profile_latency(), profiler_flops(), benchmark_one(), _DensityExportWrapper, _get_cpu_name() (+39 more)
 
 ### Community 44 - "model"
 Cohesion: 0.03
@@ -6352,9 +6721,9 @@ Nodes (61): model, adjoint_mode, aspp_dilations, backbone_lr_scale, backbone_nam
 Cohesion: 0.03
 Nodes (61): model, adjoint_mode, aspp_dilations, backbone_lr_scale, backbone_name, curvature_dense_threshold, curvature_gate_beta, curvature_pool_kernel (+53 more)
 
-### Community 464 - "config/__init__.py"
-Cohesion: 0.02
-Nodes (77): make_generator(), seed_everything(), seed_worker(), compute_manifest_density(), resolve_image_path(), resolve_manifest_path(), compute_file_sha256(), cap_image_resolution() (+69 more)
+### Community 464 - "train_transform"
+Cohesion: 0.04
+Nodes (31): [2026-11-18 – 2026-11-24] — Canonical Loss, Fair Baselines & Multi-Dataset Baselines (`7596b2a1`, `5418c31`), [2026-11-25 – 2026-11-27] — Sub-100k Architecture v2 & Fair Controls (`c12cb699`, `fb91e802`, `261020c7`), [2026-11-28] — `PGR-Neck` & `LER-Head` Suite (`5fc1c8c7`), [2026-11-29] — S100 Multi-Seed Benchmarks & `PGR-Neck` Falsification (`32277457` → `5ef8c17f`), [2026-12-01] — Knowledge Graph, Literature Mirror & 5-Dataset Diagnosis (`7503e7fb` → `4a2b2d48`), [2026-12-02] — Gate-0 / Gate-0B 10-Run Audit & Critical `S100` ImageNet Normalization Fix, [2026-12-03] — Bayesian Loss Mathematical Audit, `SHB 8.49` Breakthrough & `bayes_fix` Suite, [2026-12-03] — `clean_s100` Plateau Diagnosis & `Recipe v2` (`500/600` ep + `wd=0.01`) (+23 more)
 
 ### Community 465 - "model"
 Cohesion: 0.03
@@ -7285,8 +7654,8 @@ Cohesion: 0.05
 Nodes (44): model, backbone_lr_scale, backbone_name, density_curvature, detach_y0_for_solver, dynamic_scale_routing, dynamic_trust_gate, ema_decay (+36 more)
 
 ### Community 697 - "compute_solver_trajectory_diagnostics"
-Cohesion: 0.10
-Nodes (17): _bin_subset(), compute_dispersion_saturation(), compute_nb_interval_coverage(), compute_uncertainty_calibration_bins(), compute_reliability_correlations(), regional_reliability_rows(), resolve_scale_map(), _safe_pearson() (+9 more)
+Cohesion: 0.05
+Nodes (19): _bin_subset(), compute_dispersion_saturation(), compute_nb_interval_coverage(), compute_uncertainty_calibration_bins(), compute_reliability_correlations(), regional_reliability_rows(), resolve_scale_map(), _safe_pearson() (+11 more)
 
 ### Community 698 - "model"
 Cohesion: 0.05
@@ -7373,8 +7742,8 @@ Cohesion: 0.05
 Nodes (39): model, aspp_dilations, backbone_lr_scale, backbone_name, detach_region_mean_in_solver, detach_reliability_in_solver, dispersion_init, dispersion_max (+31 more)
 
 ### Community 719 - "get_rmr_v30_config_spec"
-Cohesion: 0.11
-Nodes (6): canonical_h3_config_dict(), canonical_step0_config_dict(), get_rmr_v30_config_spec(), sha_a_test_manifest_path(), sha_a_train_manifest_path(), TestTier1F6SixModelSuiteConfigs
+Cohesion: 0.08
+Nodes (10): canonical_h3_config_dict(), canonical_step0_config_dict(), get_rmr_v30_config_spec(), sha_a_test_manifest_path(), sha_a_train_manifest_path(), standard_multiscale_regions_stride2(), standard_multiscale_regions_stride4(), synthetic_carrier_stride4() (+2 more)
 
 ### Community 720 - "loss"
 Cohesion: 0.05
@@ -9669,8 +10038,8 @@ Cohesion: 0.07
 Nodes (28): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+20 more)
 
 ### Community 1293 - "mechanism_metrics.py"
-Cohesion: 0.15
-Nodes (9): compute_erf(), gate_response_analysis(), hf_preservation_ratio(), _laplacian_2d(), peak_sharpness(), per_size_mae(), spatial_entropy(), main() (+1 more)
+Cohesion: 0.14
+Nodes (10): compute_erf(), gate_response_analysis(), hf_preservation_ratio(), _laplacian_2d(), peak_sharpness(), per_size_mae(), spatial_entropy(), main() (+2 more)
 
 ### Community 1294 - "loss"
 Cohesion: 0.07
@@ -10370,7 +10739,7 @@ Nodes (26): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_backgr
 
 ### Community 1468 - "rmr_v3/losses/__init__.py"
 Cohesion: 0.01
-Nodes (110): 2. Unified Sub-$105k$ Architecture (`100,596` Trainable Params), _set_conv_dilation(), _StridedShortcutUIB, TimmPyramidBackbone, LERSubpixelHead, CountPreservingSpectralLoss, validate_cross_sections(), build_optimizer() (+102 more)
+Nodes (119): CountPreservingSpectralLoss, validate_cross_sections(), validate_v3_config(), build_optimizer(), make_loss_cfg(), make_model(), main(), verify_config() (+111 more)
 
 ### Community 1469 - "loss"
 Cohesion: 0.08
@@ -17236,9 +17605,9 @@ Nodes (16): model, aspp_dilations, backbone_lr_scale, backbone_name, enable_regi
 Cohesion: 0.12
 Nodes (16): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, epochs, eval_every (+8 more)
 
-### Community 3186 - "math"
-Cohesion: 0.02
-Nodes (62): aggregate_game(), _clipped_cell_edges_1d(), game_errors_one_image(), _gt_region_count(), _points_array(), region_count_from_cell_measure(), aggregate_validity(), recovered_measure_validity() (+54 more)
+### Community 3186 - "FineMeasureHead"
+Cohesion: 0.03
+Nodes (25): FineMeasureHead, FactorizedRoutingHead, _init_symmetry_breaking_(), _make_gn(), 1. Execution Environment, 2. Research Scope & Survey-Anchored Methodology, 3. Non-Negotiable Engineering & Scientific Invariants, 4. Authoritative Repository Documentation (+17 more)
 
 ### Community 3187 - "model"
 Cohesion: 0.13
@@ -19004,9 +19373,9 @@ Nodes (13): loss, allocation_loss_type, cell_beta, count_loss_mode, count_nb_dis
 Cohesion: 0.15
 Nodes (13): loss, allocation_loss_type, cell_beta, count_loss_mode, count_nb_dispersion, kappa_flat16, lambda_cell, lambda_count (+5 more)
 
-### Community 3631 - "Architectural Lineage, Component Deconstruction, and Novelty Boundary of SFILiteFPNNeck"
-Cohesion: 0.15
-Nodes (12): 2. Line-by-Line Component Deconstruction & Prior Art Lineage, 3. Academic Lineage Synthesis, 4. Novelty Boundary and Non-Trivial Architectural Coupling, 6. Formal Bibliographic References, Architectural Lineage, Component Deconstruction, and Novelty Boundary of SFILiteFPNNeck, Component A: Discrete Laplacian Frequency Decomposition, Component B: Parameterized High-Frequency Residual Scaling, Component C: Low-Frequency Gated Context Inheritance (+4 more)
+### Community 3631 - "2. Line-by-Line Component Deconstruction & Prior Art Lineage"
+Cohesion: 0.33
+Nodes (6): 2. Line-by-Line Component Deconstruction & Prior Art Lineage, Component A: Discrete Laplacian Frequency Decomposition, Component B: Parameterized High-Frequency Residual Scaling, Component C: Low-Frequency Gated Context Inheritance, Component D: Gridding-Free Hybrid Dilated Convolution (HDC) without GAP, Component E: Top-Down Feature Pyramid Topology & Refinement Blocks
 
 ### Community 3632 - "Scientific Framework & Paper Alignment Matrix (RMRv3)"
 Cohesion: 0.15
@@ -19175,6 +19544,10 @@ Nodes (11): loss, allocation_loss_type, cell_beta, count_loss_mode, count_nb_dis
 ### Community 3673 - "model"
 Cohesion: 0.08
 Nodes (25): model, backbone_lr_scale, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 3674 - "sqlite3"
+Cohesion: 0.03
+Nodes (49): make_generator(), seed_everything(), seed_worker(), point_preserving_random_erasing(), count_model_params(), fmt_num(), inspect_ckpt_commit(), load_yaml() (+41 more)
 
 ### Community 3675 - "model"
 Cohesion: 0.08
@@ -19545,8 +19918,8 @@ Cohesion: 0.20
 Nodes (10): data, brightness_jitter, contrast_jitter, crop_size, gamma_jitter, hflip_prob, random_invert_prob, scale_range (+2 more)
 
 ### Community 3767 - "RMRModelOutput"
-Cohesion: 0.07
-Nodes (6): MappingMixin, RMRModelOutput, package_subpixel_output(), scale_regions_to_stride2(), test_rmr_output_dynamic_attribute_safety(), test_scale_regions_object_bound_caching()
+Cohesion: 0.05
+Nodes (19): 5.1. Bảng số liệu đối chiếu song song Raw Single-Pass và TTA, 5. Bảng thực nghiệm chuẩn hóa toàn diện (Unified Benchmark & Ablation Suite: 10 mô hình), 6. Phân tích 3 phát hiện cốt lõi có giá trị thực tiễn cao, Architecture Table, Claim-vs-Code Diff, Dependency Map, Model Facts: Technical Inventory and Code-Level Ground Truth, Phát hiện 1: Stride 2 là bước nhảy vọt vật lý cho vùng đám đông cực đông (Dense Crowd) (+11 more)
 
 ### Community 3768 - "train"
 Cohesion: 0.22
@@ -19693,8 +20066,8 @@ Cohesion: 0.08
 Nodes (25): model, backbone_lr_scale, backbone_name, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s, enable_regional_head, enable_solver (+17 more)
 
 ### Community 3805 - "AGENTS.md — Repository Control Rules (Lean SSOT)"
-Cohesion: 0.40
-Nodes (4): 1. Source of Truth & Scope Boundaries, 2. Anti-Drift & Token-Economy Rules, 3. Non-Negotiable Repository Constraints, AGENTS.md — Repository Control Rules (Lean SSOT)
+Cohesion: 0.33
+Nodes (5): 1. Source of Truth & Scope Boundaries, 2. Anti-Drift & Token-Economy Rules, 3. Non-Negotiable Repository Constraints, 4. External Research Knowledge Vaults (Read-Only References), AGENTS.md — Repository Control Rules (Lean SSOT)
 
 ### Community 3806 - "exp_shb_abl_a1_flagship_104k.yaml"
 Cohesion: 0.33
@@ -19792,13 +20165,21 @@ Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name,
 Cohesion: 0.08
 Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
 
-### Community 3831 - "GEMINI.md — RMRv3 Research & Engineering Reference"
-Cohesion: 0.33
-Nodes (5): 1. Execution Environment, 2. Research Scope & Survey-Anchored Methodology, 3. Non-Negotiable Engineering & Scientific Invariants, 4. Authoritative Repository Documentation, GEMINI.md — RMRv3 Research & Engineering Reference
+### Community 3830 - "Complete DSIMR Experimental Results (`41 / 41` Runs + Diagnostics + Efficiency)"
+Cohesion: 0.05
+Nodes (39): 1. Ubuntu Server — CPU 1-Thread (`Intel(R) Core(TM) i7-14700`, `taskset -c 0`, ONNX Runtime `1.19.2`, FP32, opset 17, `ORT_ENABLE_ALL`, `512×512`, `warmup=50, runs=200`), 2. Ubuntu Server — NVIDIA GeForce RTX 5070 Ti (`PyTorch 2.8.0+cu128`, `cuda.Event`, `inference_mode`), 3. Windows Laptop — NVIDIA GeForce RTX 3050 Ti Laptop GPU (`PyTorch 2.6.0+cu124`, `cuda.Event`), Verified Efficiency & Latency Benchmark Table (`DSIMR` Publication Matrix), 1. M1 — Controlled 1-Variable Benchmark Across 5 Datasets (`seed=42`), 2. M2 — Multi-Seed Statistical Rigor (`seeds = 42, 123, 2025`, `MNV4-S + PlainFPN`), 3. M3 — Plug-and-Play Scaling Across Architectures (`0.098M → 20.11M`), 4. M4 & M5 — Component, Granularity & Capacity-Control Ablations on `JHU-Crowd++` (+31 more)
+
+### Community 3831 - "model"
+Cohesion: 0.07
+Nodes (28): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, csf_block_stride, csf_use_hdc (+20 more)
 
 ### Community 3834 - "model"
 Cohesion: 0.08
 Nodes (24): model, backbone_lr_scale, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+16 more)
+
+### Community 3835 - "model"
+Cohesion: 0.07
+Nodes (28): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, csf_block_stride, csf_use_hdc (+20 more)
 
 ### Community 3836 - "exp_jhu_abl_a1_flagship_104k.yaml"
 Cohesion: 0.40
@@ -21908,6 +22289,10 @@ Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stop
 Cohesion: 0.12
 Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
 
+### Community 4398 - "model"
+Cohesion: 0.07
+Nodes (28): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, csf_block_stride, csf_use_hdc (+20 more)
+
 ### Community 4399 - "exp1a_sha_split_s8s16_plainfpn_98k.yaml"
 Cohesion: 0.33
 Nodes (5): eval, density_bins, run_tiling, output_dir, seed
@@ -22148,29 +22533,1489 @@ Nodes (4): Answer, Outcome, Q: Why did gate4 collapse around 0.50 in SFILiteFPNN
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: What is the single invariant hyperparameter baseline for clean nextgen_sub65 runs?, Source Nodes
 
-### Community 4459 - "RESEARCH_CONTRACT.md — JVCI Target Spec & Gate-1 Validation"
-Cohesion: 0.40
-Nodes (4): 1. Publication Target & Active Canonical Architecture, 2. Gate-1 Go/No-Go on SHA (Same Head `DSIMR`, Same Pure Bayesian Loss), 3. Required Evidence Checklist, RESEARCH_CONTRACT.md — JVCI Target Spec & Gate-1 Validation
+### Community 4459 - "RESEARCH_CONTRACT.md — DSIMR Publication Matrix Contract (Fresh Zero-Confounder Protocol)"
+Cohesion: 0.33
+Nodes (5): 1. Core Contribution (Locked), 2. Locked Unified Training Protocol, 3. Complete 26-Run Experimental Matrix (`configs/benchmarks/dsimr_matrix/`), 4. Mandatory Failure-Mode Reporting, RESEARCH_CONTRACT.md — DSIMR Publication Matrix Contract (Fresh Zero-Confounder Protocol)
+
+### Community 4461 - "model"
+Cohesion: 0.07
+Nodes (28): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, csf_block_stride, csf_use_hdc (+20 more)
+
+### Community 4462 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4463 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4464 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4465 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4466 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4467 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4468 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4469 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4470 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4471 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4472 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4473 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4474 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4475 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4476 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4477 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4478 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4479 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4480 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4481 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4482 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4483 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4484 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4485 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4486 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4487 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4488 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4489 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4490 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4491 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4492 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4493 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4494 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4495 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4496 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4497 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4498 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4499 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4500 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4501 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4502 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4503 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4504 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4505 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4506 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4507 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4508 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4509 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4510 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4511 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4512 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4513 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4514 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4515 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4516 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4517 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4518 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4519 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4520 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4521 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4522 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4523 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4524 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4525 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4526 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4527 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4528 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4529 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4530 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4531 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4532 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4533 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4534 - "loss"
+Cohesion: 0.07
+Nodes (27): loss, allocation_loss_type, bayesian_adaptive_sigma, bayesian_background_ratio, bayesian_canonical_bg, bayesian_sigma, bayesian_sigma_max, bayesian_sigma_min (+19 more)
+
+### Community 4535 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4536 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4537 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4538 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4539 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4540 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4541 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4542 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4543 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4544 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4545 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4546 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4547 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4548 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4549 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4550 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4551 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4552 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4553 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4554 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4555 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4556 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4557 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4558 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4559 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4560 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4561 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4562 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4563 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4564 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4565 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4566 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4567 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4568 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4569 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4570 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4571 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4572 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4573 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4574 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4575 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4576 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4577 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4578 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4579 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4580 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4581 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4582 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4583 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4584 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4585 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4586 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4587 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4588 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4589 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4590 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4591 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+17 more)
+
+### Community 4592 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4593 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4594 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4595 - "model"
+Cohesion: 0.08
+Nodes (25): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+17 more)
+
+### Community 4596 - "model"
+Cohesion: 0.08
+Nodes (24): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma (+16 more)
+
+### Community 4597 - "model"
+Cohesion: 0.08
+Nodes (24): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+16 more)
+
+### Community 4598 - "model"
+Cohesion: 0.08
+Nodes (24): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+16 more)
+
+### Community 4599 - "model"
+Cohesion: 0.08
+Nodes (24): model, backbone_lr_scale, backbone_max_stage2_blocks, backbone_name, backbone_stride_mode, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+16 more)
+
+### Community 4600 - "model"
+Cohesion: 0.08
+Nodes (24): model, backbone_lr_scale, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+16 more)
+
+### Community 4601 - "model"
+Cohesion: 0.08
+Nodes (24): model, backbone_lr_scale, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+16 more)
+
+### Community 4602 - "model"
+Cohesion: 0.08
+Nodes (24): model, backbone_lr_scale, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+16 more)
+
+### Community 4603 - "model"
+Cohesion: 0.08
+Nodes (24): model, backbone_lr_scale, backbone_name, backbone_stride_mode, context_dilations, density_adaptive_scale, density_scale_gamma, dsimr_init_z_s (+16 more)
+
+### Community 4604 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4605 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4606 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4607 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4608 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4609 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4610 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4611 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4612 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4613 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4614 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4615 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4616 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4617 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4618 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4619 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4620 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4621 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4622 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4623 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4624 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4625 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4626 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4627 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4628 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4629 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4630 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4631 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4632 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4633 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4634 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4635 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4636 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4637 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4638 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4639 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4640 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4641 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4642 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4643 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4644 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4645 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4646 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4647 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4648 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4649 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4650 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4651 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4652 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4653 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4654 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4655 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4656 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4657 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4658 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4659 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4660 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4661 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4662 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4663 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4664 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4665 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4666 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4667 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4668 - "data"
+Cohesion: 0.09
+Nodes (23): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+15 more)
+
+### Community 4669 - "data"
+Cohesion: 0.09
+Nodes (22): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+14 more)
+
+### Community 4670 - "data"
+Cohesion: 0.09
+Nodes (22): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+14 more)
+
+### Community 4671 - "data"
+Cohesion: 0.09
+Nodes (22): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+14 more)
+
+### Community 4672 - "data"
+Cohesion: 0.09
+Nodes (22): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+14 more)
+
+### Community 4673 - "data"
+Cohesion: 0.09
+Nodes (22): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+14 more)
+
+### Community 4674 - "data"
+Cohesion: 0.09
+Nodes (22): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+14 more)
+
+### Community 4675 - "data"
+Cohesion: 0.09
+Nodes (22): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+14 more)
+
+### Community 4676 - "data"
+Cohesion: 0.09
+Nodes (22): data, brightness_jitter, contrast_jitter, crop_size, crowd_aware_crop, crowd_aware_prob, data_root, erasing_drop_points (+14 more)
+
+### Community 4677 - "profile_single_model"
+Cohesion: 0.14
+Nodes (7): count_macs(), _OnnxY0Wrapper, profile_onnx_runtime(), profile_single_model(), profile_stage_breakdown(), _sync(), _time_fn()
+
+### Community 4678 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4679 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4680 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4681 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4682 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4683 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4684 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4685 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4686 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4687 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4688 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4689 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4690 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4691 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4692 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4693 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4694 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4695 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4696 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4697 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4698 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4699 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4700 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4701 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4702 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4703 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4704 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4705 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4706 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4707 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4708 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4709 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4710 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4711 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4712 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4713 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4714 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4715 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4716 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4717 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4718 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4719 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4720 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4721 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4722 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4723 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4724 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4725 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4726 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4727 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4728 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4729 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4730 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4731 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4732 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4733 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4734 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4735 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4736 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4737 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4738 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4739 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4740 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4741 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4742 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4743 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4744 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4745 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4746 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4747 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4748 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4749 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4750 - "train"
+Cohesion: 0.12
+Nodes (17): train, amp, backbone_lr_scale, batch_size, deterministic, early_stopping, ema_decay, epochs (+9 more)
+
+### Community 4751 - "game.py"
+Cohesion: 0.23
+Nodes (9): aggregate_game(), _clipped_cell_edges_1d(), game_errors_one_image(), _gt_region_count(), _points_array(), region_count_from_cell_measure(), test_full_image_region_preserves_all_edge_mass(), test_game0_equals_absolute_count_error() (+1 more)
+
+### Community 4752 - "recovered_measure_validity"
+Cohesion: 0.35
+Nodes (7): aggregate_validity(), recovered_measure_validity(), ValidityRow, test_micro_aggregation(), test_nvr_is_negative_over_positive_variation(), test_valid_measure_has_zero_invalidity(), test_vr_uses_tau()
+
+### Community 4755 - "clean_qnrf_s100_os16_hdc_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4756 - "clean_sha_s100_os16_plainfpn_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4757 - "clean_shb_s100_os16_plainfpn_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4758 - "clean_shb_s100_os16_plainfpn_l1cal_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4759 - "abl_sha_s100_os16_plainfpn_stdhead_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4760 - "csfmr_qnrf_s100_os16_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4761 - "csfmr_sha_s100_os16_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4762 - "csfmr_shb_s100_os16_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4763 - "ctrl_hdc_qnrf_s100_os16_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4764 - "ctrl_plainfpn_sha_s100_os16_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4765 - "ctrl_plainfpn_shb_s100_os16_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4766 - "dlk_qnrf_s100_os16_222k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4767 - "dlk_sha_s100_os16_222k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4768 - "dlk_shb_s100_os16_222k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4769 - "m1_jhu_plainfpn_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4770 - "m1_jhu_plainfpn_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4771 - "m1_nwpu_hdc_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4772 - "m1_nwpu_hdc_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4773 - "m1_qnrf_hdc_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4774 - "m1_qnrf_hdc_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4775 - "m1_sha_plainfpn_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4776 - "m1_sha_plainfpn_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4777 - "m1_shb_plainfpn_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4778 - "m1_shb_plainfpn_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4779 - "m2_jhu_plainfpn_dsimr_s123.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4780 - "m2_jhu_plainfpn_dsimr_s2025.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4781 - "m2_jhu_plainfpn_std_s123.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4782 - "m2_jhu_plainfpn_std_s2025.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4783 - "m2_sha_plainfpn_dsimr_s123.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4784 - "m2_sha_plainfpn_dsimr_s2025.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4785 - "m2_sha_plainfpn_std_s123.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4786 - "m2_sha_plainfpn_std_s2025.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4787 - "m2_shb_plainfpn_dsimr_s123.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4788 - "m2_shb_plainfpn_dsimr_s2025.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4789 - "m2_shb_plainfpn_std_s123.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4790 - "m2_shb_plainfpn_std_s2025.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4791 - "m3_jhu_hdc_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4792 - "m3_jhu_hdc_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4793 - "m3_jhu_resnet18_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4794 - "m3_jhu_resnet18_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4795 - "m3_jhu_vgg19bn_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4796 - "m3_jhu_vgg19bn_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4797 - "m3_sha_hdc_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4798 - "m3_sha_hdc_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4799 - "m3_sha_nano98k_dsimr_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4800 - "m3_sha_nano98k_std_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4801 - "m4_jhu_csfmr_s16_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4802 - "m4_sha_csfmr_s16_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4803 - "m5_jhu_dsimr_no_adapt_scale_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4804 - "m5_jhu_dsimr_no_alloc_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4805 - "m5_jhu_dsimr_no_gate_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4806 - "m5_jhu_std_k5_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4807 - "m5_sha_dsimr_no_adapt_scale_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4808 - "m5_sha_dsimr_no_alloc_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4809 - "m5_sha_dsimr_no_gate_s42.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4810 - "gate0_jhu_s100_os16_plainfpn_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4811 - "gate0_nwpu_s100_os16_plainfpn_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4812 - "gate0_qnrf_s100_os16_plainfpn_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4813 - "gate0_sha_s100_os16_plainfpn_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4814 - "gate0_shb_s100_os16_plainfpn_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4815 - "gate0b_jhu_s100_os16_hdc_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4816 - "gate0b_nwpu_s100_os16_hdc_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4817 - "gate0b_qnrf_s100_os16_hdc_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4818 - "gate0b_sha_s100_os16_hdc_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4819 - "gate0b_shb_s100_os16_hdc_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4820 - "v2_qnrf_s100_os16_hdc_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4821 - "v2_sha_s100_os16_plainfpn_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4822 - "v2_shb_s100_os16_plainfpn_l1cal_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4823 - "v2_shb_s100_os16_plainfpn_l1cal_bg15_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4824 - "vbfpn_sha_s100_os16_225k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4825 - "vbrffpn_qnrf_s100_os16_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4826 - "vbrffpn_sha_s100_os16_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
+
+### Community 4827 - "vbrffpn_shb_s100_os16_229k.yaml"
+Cohesion: 0.33
+Nodes (5): eval, density_bins, run_tiling, output_dir, seed
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `hpc-lite`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 106927 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **51 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 113733 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **50 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `build_multiscale_regions()` connect `torch` to `RMRv3`, `pathlib`, `torch_nn`, `test_deepcode_harmonic_audit.py`, `bayesian_loss`, `test_no_full_image_region_in_pilot`, `solver_ops.py`, `TestV46SolverAndRegionalCalibration`, `math`, `test_scale_matched_head_arbitrary_scale_ordering`, `RMRModelOutput`, `TestBB1ClampingStress`, `rmr_v3/losses/__init__.py`?**
+- **Why does `physical_scale_alignment_loss()` connect `torch` to `RMRv3`, `test_rmr_v4.py`, `FineMeasureHead`, `TargetSupervisionRouter`?**
   _High betweenness centrality (0.000) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `RMRv3` (e.g. with `Architecture Table` and `TimmPyramidBackbone`) actually correct?**
   _`RMRv3` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `hpc-lite` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `torch` be split into smaller, more focused modules?**
-  _Cohesion score 0.006071420893083654 - nodes in this community are weakly interconnected._
-- **Why does `unrolled_sirt_solver()` connect `torch` to `RMRv3`, `solver_ops.py`, `math`, `TestBB1ClampingStress`, `rmr_v3/losses/__init__.py`?**
+  _Cohesion score 0.006222438279106913 - nodes in this community are weakly interconnected._
+- **Why does `model` connect `model` to `data`?**
   _High betweenness centrality (0.000) - this node is a cross-community bridge._
 - **Are the 33 inferred relationships involving `RMRv3Config` (e.g. with `RMRv3` and `build_fine_carrier_head()`) actually correct?**
   _`RMRv3Config` has 33 INFERRED edges - model-reasoned connections that need verification._
 - **Should `RMRv3` be split into smaller, more focused modules?**
-  _Cohesion score 0.004646036679931629 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.004999853493904014 - nodes in this community are weakly interconnected._
