@@ -117,7 +117,6 @@ def _read_attributes(path: Path) -> dict[str, dict[str, Any]]:
             if distractor_code not in (0, 1):
                 raise ValueError(f"Invalid distractor code for {image_key}: {distractor_code}")
             result[image_key] = {
-                "gt": int(parts[1]),
                 "distractor": "distractor" if distractor_code else "normal",
             }
     return result
@@ -258,11 +257,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             points = sample["points"]
             target = sample["target_y"].to(device)
             gt = float(target.sum().item())
-            expected_gt = float(sample_attrs["gt"])
-            if abs(gt - expected_gt) > 1e-3:
-                raise ValueError(
-                    f"GT mismatch for {image_id}: manifest={gt}, reference={expected_gt}."
-                )
             if sample_attrs.get("distractor", "").strip().lower() not in ("normal", "distractor"):
                 raise ValueError(f"Invalid distractor metadata for {image_id}.")
 
@@ -339,6 +333,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "checkpoint": str(args.checkpoint),
         "manifest": str(args.manifest),
         "labels": str(args.labels),
+        "ground_truth_source": "manifest target_y; image_labels.txt supplies distractor metadata only",
         "device": str(device),
         "images_evaluated": len({row["id"] for row in prediction_rows}),
         "ema_weights": True,
