@@ -1,0 +1,250 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_nwpu_hdc_std_s42",
+  "manifest": "data/nwpu_val.jsonl",
+  "dataset": "nwpu",
+  "head_type": "dw_subpixel",
+  "samples": 500,
+  "inference": {
+    "device": "cuda",
+    "ema_weights": true,
+    "training_or_parameter_updates": false
+  },
+  "image_metrics": {
+    "n": 500,
+    "mae": 78.91048659109984,
+    "rmse": 588.2132664365473,
+    "bias": -55.36676145789195,
+    "nae": 0.16802870597443456
+  },
+  "density_tiers": {
+    "S0_zero": {
+      "n": 35,
+      "mae": 9.882871888559853,
+      "rmse": 32.956269904872435,
+      "bias": 9.882871888559853,
+      "nae": null
+    },
+    "S1_1-100": {
+      "n": 146,
+      "mae": 7.852140818250506,
+      "rmse": 10.983136761911267,
+      "bias": -3.2700995644682074,
+      "nae": 0.23132909570312762
+    },
+    "S2_101-500": {
+      "n": 229,
+      "mae": 30.72003447583368,
+      "rmse": 50.01088671012511,
+      "bias": -12.200069249880995,
+      "nae": 0.13582251662018105
+    },
+    "S3_501-2000": {
+      "n": 77,
+      "mae": 132.23842508142644,
+      "rmse": 235.6366308350871,
+      "bias": -67.60515283609365,
+      "nae": 0.13720739358180414
+    },
+    "S4_over-2000": {
+      "n": 13,
+      "mae": 1595.8218149038462,
+      "rmse": 3595.869984259011,
+      "bias": -1504.0333909254807,
+      "nae": 0.2069980533565447
+    }
+  },
+  "count_3000_plus": {
+    "3000_plus": {
+      "n": 8,
+      "mae": 2380.8738555908203,
+      "rmse": 4572.435365587724,
+      "bias": -2251.559036254883,
+      "nae": 0.2538155077920945
+    }
+  },
+  "luminance": {
+    "L0": {
+      "n": 63,
+      "mae": 57.649952219510894,
+      "rmse": 192.17991390454534,
+      "bias": -43.87667533621517,
+      "nae": 0.16128170158823524
+    },
+    "L1": {
+      "n": 330,
+      "mae": 88.18752443233183,
+      "rmse": 708.7209266388268,
+      "bias": -61.39912201285526,
+      "nae": 0.17262522499275426
+    },
+    "L2": {
+      "n": 105,
+      "mae": 63.64089040071111,
+      "rmse": 216.36905888616104,
+      "bias": -44.24325161892404,
+      "nae": 0.15866706190719454
+    },
+    "above_L2": {
+      "n": 2,
+      "mae": 19.55987548828125,
+      "rmse": 20.44461532934392,
+      "bias": -5.949249267578125,
+      "nae": 0.09023771682630634
+    }
+  },
+  "scene_type": {
+    "indoor": {
+      "n": 96,
+      "mae": 44.56521253531859,
+      "rmse": 119.3862474111935,
+      "bias": -27.316243171734754,
+      "nae": 0.15558471082326203
+    },
+    "negative": {
+      "n": 41,
+      "mae": 32.262107059938785,
+      "rmse": 54.15115330366121,
+      "bias": -23.695202197754618,
+      "nae": 0.15202119680490078
+    },
+    "outdoor": {
+      "n": 362,
+      "mae": 93.44952314349717,
+      "rmse": 688.3165690968362,
+      "bias": -66.47516289943546,
+      "nae": 0.1731216871514184
+    }
+  },
+  "weather": {},
+  "distractor": {},
+  "jhu_weather_density_forensics": null,
+  "patch_64px": {
+    "patch_size_px": 64,
+    "density_bins": {
+      "0": {
+        "n": 268522,
+        "mae": 0.04314662075783501,
+        "rmse": 0.3447478319398334,
+        "bias": 0.04314662075783501,
+        "nae": null
+      },
+      "1-25": {
+        "n": 50589,
+        "mae": 0.9730389326337978,
+        "rmse": 1.678343172632934,
+        "bias": -0.4163104683127398,
+        "nae": 0.38971131284304056
+      },
+      "26-50": {
+        "n": 729,
+        "mae": 8.27478845697915,
+        "rmse": 11.19634075996083,
+        "bias": -7.144835462421913,
+        "nae": 0.24560266221386484
+      },
+      "51-100": {
+        "n": 137,
+        "mae": 26.668613661845743,
+        "rmse": 38.1613834308352,
+        "bias": -24.89238497291654,
+        "nae": 0.37658247712034115
+      },
+      ">100": {
+        "n": 62,
+        "mae": 154.67136376834765,
+        "rmse": 163.25169015024025,
+        "bias": -154.67136376834765,
+        "nae": 0.9532712724861144
+      }
+    },
+    "all_patches": {
+      "n": 320039,
+      "mae": 0.25023959227655,
+      "rmse": 2.5723432708560283,
+      "bias": -0.08650001946441063,
+      "nae": 0.3883154019921601
+    }
+  },
+  "dsimr_gate_stride4": null,
+  "density_map": {
+    "fraction_pixels_below_0.001": 0.9094656816423342,
+    "fraction_pixels_below_0.001_by_density_tier": {
+      "S0_zero": {
+        "n": 35,
+        "mean": 0.9954608695847648,
+        "median": 0.9999999403953552,
+        "q10": 0.9925071358680725,
+        "q90": 1.0
+      },
+      "S1_1-100": {
+        "n": 146,
+        "mean": 0.9827745850772074,
+        "median": 0.9886199831962585,
+        "q10": 0.9568104445934296,
+        "q90": 0.9981425106525421
+      },
+      "S2_101-500": {
+        "n": 229,
+        "mean": 0.9198182454275773,
+        "median": 0.9308223724365234,
+        "q10": 0.8698174953460693,
+        "q90": 0.9609593868255615
+      },
+      "S3_501-2000": {
+        "n": 77,
+        "mean": 0.7557006300269783,
+        "median": 0.7893984913825989,
+        "q10": 0.5944016695022583,
+        "q90": 0.8698692798614502
+      },
+      "S4_over-2000": {
+        "n": 13,
+        "mean": 0.568327763905892,
+        "median": 0.5241391658782959,
+        "q10": 0.35232187509536744,
+        "q90": 0.8442250728607178
+      }
+    },
+    "pixels": 321185839,
+    "gate_on_reconstruction_mean_abs_error": null
+  },
+  "dsimr_gate_rate_on_gt_3000_images": null,
+  "gate_rate_counterfactual_zero_scenes": {
+    "n": 0,
+    "mean_pred_with_gate": null,
+    "mean_pred_gate_forced_open": null,
+    "mean_mass_suppressed_by_gate": null
+  },
+  "fpn_fusion": {
+    "l4_std": {
+      "mean": 0.5957218390703202,
+      "std": 0.019775339651846538
+    },
+    "p8_up_l4_cosine": {
+      "mean": 0.24492185056209564,
+      "std": 0.02390710522376836
+    },
+    "p8_up_std": {
+      "mean": 1.093712582230568,
+      "std": 0.02104926629177124
+    },
+    "p8_up_to_l4_std_ratio": {
+      "mean": 1.8374080748558044,
+      "std": 0.05356062419785613
+    }
+  },
+  "p4_fixed_feature_separation": {
+    "foreground_cells": 191890,
+    "background_cells": 80152368,
+    "mean_feature_cosine": 0.5730458498001099,
+    "pooled_d_prime": 7.310976028442383
+  },
+  "definitions": {
+    "BGL_at_0.5": "Fraction of stride-4 GT-background cells with sigmoid(z_s) >= 0.5.",
+    "HSR_at_0.5": "Fraction of stride-4 GT-foreground cells with sigmoid(z_s) < 0.5.",
+    "patch_bins": "GT persons per non-overlapping patch: 0, 1-25, 26-50, 51-100, >100.",
+    "P4_separation": "Frozen-feature class-mean cosine and pooled d-prime; no probe fitting.",
+    "gate_counterfactual": "Same rate/allocation with gate forced to one; inference-only attribution, not causal proof."
+  },
+  "predictions_csv": "runs_fixed/benchmarks/dsimr_matrix/diagnostics/inference_nwpu_dw_subpixel_cap2048.predictions.csv"
+}
