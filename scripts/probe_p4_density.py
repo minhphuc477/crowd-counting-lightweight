@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fit a frozen-P4 1x1 linear probe and evaluate held-out 64x64 patch counts."""
+"""Fit a frozen C4/P4 1x1 linear probe and evaluate held-out 64x64 patch counts."""
 from __future__ import annotations
 
 import argparse
@@ -148,19 +148,27 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     m_cfg = resolved_cfg.get("model", {})
     d_cfg = resolved_cfg.get("data", {})
     if not m_cfg.get("subpixel_stride2", False) or model.region_head is not None or model.cfg.enable_solver:
-        raise ValueError("P4 probing expects a direct subpixel checkpoint without regional solver modules.")
+        raise ValueError("Feature probing expects a direct subpixel checkpoint without regional solver modules.")
     norm_mode = CrowdManifestDataset.resolve_norm(
         m_cfg.get("backbone_name", m_cfg.get("backbone")), d_cfg.get("norm_mode", "auto")
     )
     train_loader = _make_loader(args.train_manifest, norm_mode, d_cfg, args)
     eval_loader = _make_loader(args.eval_manifest, norm_mode, d_cfg, args)
     captured: dict[str, Any] = {}
-    handle = model.fusion.register_forward_hook(
-        lambda _module, _inputs, output: captured.__setitem__("pyramid", output)
-    )
+    if args.feature_tap == "p4":
+        handle = model.fusion.register_forward_hook(
+            lambda _module, _inputs, output: captured.__setitem__("feature", output[0])
+        )
+    else:
+        handle = model.encoder.register_forward_hook(
+            lambda _module, _inputs, output: captured.__setitem__("feature", output[0])
+        )
 
-    feature_width = int(model.cfg.feature_width)
-    dimension = feature_width
+    feature_channels = (
+        int(model.cfg.feature_width) if args.feature_tap == "p4"
+        else int(model.encoder.out_channels[0])
+    )
+    dimension = feature_channels
     sums_x = {name: torch.zeros(dimension, dtype=torch.float64, device=device) for name in _PATCH_BINS}
     sums_xx = {
         name: torch.zeros((dimension, dimension), dtype=torch.float64, device=device) for name in _PATCH_BINS
@@ -175,9 +183,9 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         sample = batch[0]
         captured.clear()
         model(sample["image"].unsqueeze(0).to(device), uniform_reliability=uniform_reliability, solver_strength=0.0)
-        p4 = captured["pyramid"][0][0].float()
-        target = _point_count_grid(sample["points"], p4.shape[-2], p4.shape[-1], device)
-        design, labels, patch_counts, _ = _patch_design(p4, target, args.patch_px)
+        feature = captured["feature"][0].float()
+        target = _point_count_grid(sample["points"], feature.shape[-2], feature.shape[-1], device)
+        design, labels, patch_counts, _ = _patch_design(feature, target, args.patch_px)
         design = design.to(torch.float64)
         labels = labels.to(torch.float64)
         bins = torch.tensor(
@@ -215,15 +223,15 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         sample = batch[0]
         captured.clear()
         model(sample["image"].unsqueeze(0).to(device), uniform_reliability=uniform_reliability, solver_strength=0.0)
-        p4 = captured["pyramid"][0][0].float()
-        target = _point_count_grid(sample["points"], p4.shape[-2], p4.shape[-1], device)
-        raw_map = torch.einsum("chw,c->hw", p4, probe_weights) + bias
+        feature = captured["feature"][0].float()
+        target = _point_count_grid(sample["points"], feature.shape[-2], feature.shape[-1], device)
+        raw_map = torch.einsum("chw,c->hw", feature, probe_weights) + bias
         clipped_map = raw_map.clamp_min(0.0)
-        raw_design, _, patch_counts, patch_area = _patch_design(p4, target, args.patch_px)
+        raw_design, _, patch_counts, patch_area = _patch_design(feature, target, args.patch_px)
         raw_patch = (raw_design @ probe_weights + bias) * patch_area
         cells = args.patch_px // 4
-        pad_h = (-p4.shape[-2]) % cells
-        pad_w = (-p4.shape[-1]) % cells
+        pad_h = (-feature.shape[-2]) % cells
+        pad_w = (-feature.shape[-1]) % cells
         clipped_pad = F.pad(clipped_map, (0, pad_w, 0, pad_h))
         clipped_patch = clipped_pad.reshape(
             -1, cells, clipped_pad.shape[-1] // cells, cells
@@ -251,12 +259,13 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "train_manifest": str(args.train_manifest),
         "eval_manifest": str(args.eval_manifest),
         "dataset": args.dataset,
+        "feature_tap": args.feature_tap,
         "device": str(device),
         "head_type": m_cfg.get("head_type"),
         "checkpoint_model_weights_updated": False,
         "probe": {
-            "type": "single 1x1 linear map on P4; ridge fitted to 64x64 patch-average density",
-            "feature_channels": feature_width,
+            "type": f"single 1x1 linear map on frozen {args.feature_tap.upper()}; ridge fitted to 64x64 patch-average density",
+            "feature_channels": feature_channels,
             "ridge_relative_to_mean_covariance_diagonal": args.ridge,
             "ridge_penalty": penalty,
             "training_images": train_images,
@@ -291,8 +300,8 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "predictions": image_rows,
         "definitions": {
             "patch_gt": "Exact point counts binned to stride-4 cells; non-overlapping 64x64-pixel patches.",
-            "probe_fit": "Frozen P4 features only. A linear 1x1 map is fitted on training images using equal aggregate loss weight per non-empty density bin.",
-            "interpretation": "A supervised diagnostic of P4 feature sufficiency, not a replacement model or causal intervention.",
+            "probe_fit": f"Frozen {args.feature_tap.upper()} features only. A linear 1x1 map is fitted on training images using equal aggregate loss weight per non-empty density bin.",
+            "interpretation": f"A supervised diagnostic of {args.feature_tap.upper()} feature sufficiency, not a replacement model or causal intervention.",
         },
     }
     output_path = Path(args.output)
@@ -308,6 +317,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({
         "dataset": args.dataset,
+        "feature_tap": args.feature_tap,
         "head_type": report["head_type"],
         "training_images": train_images,
         "training_patch_counts_by_density_bin": train_patch_counts,
@@ -326,6 +336,7 @@ def main() -> None:
     parser.add_argument("--train-manifest", required=True)
     parser.add_argument("--eval-manifest", required=True)
     parser.add_argument("--dataset", choices=("nwpu", "jhu"), required=True)
+    parser.add_argument("--feature-tap", choices=("c4", "p4"), default="p4")
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--max-size", type=int, default=2048)
