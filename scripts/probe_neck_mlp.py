@@ -277,7 +277,8 @@ def evaluate(
             pred_raw_patch = (pred_raw * patch_area).cpu()
             pred_image = pred_raw_patch.sum().reshape(1)
             pred_nonnegative_patch = pred_raw_patch.clamp_min(0)
-            bins = bin_index(patch_counts)
+            patch_counts_cpu = patch_counts.cpu()
+            bins = bin_index(patch_counts).cpu()
             state = report[tap]
             state["image_raw"].add(gt_image, pred_image)
             state["image_nonnegative"].add(gt_image, pred_nonnegative_patch.sum().reshape(1))
@@ -285,10 +286,10 @@ def evaluate(
                 mask = bins == bin_index_value
                 if mask.any():
                     state["patch_raw"][name].add(
-                        patch_counts[mask].cpu(), pred_raw_patch[mask].cpu()
+                        patch_counts_cpu[mask], pred_raw_patch[mask]
                     )
                     state["patch_nonnegative"][name].add(
-                        patch_counts[mask].cpu(), pred_nonnegative_patch[mask].cpu()
+                        patch_counts_cpu[mask], pred_nonnegative_patch[mask]
                     )
             rows.append({
                 "id": image_id,
