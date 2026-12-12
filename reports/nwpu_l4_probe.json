@@ -1,0 +1,3752 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_nwpu_hdc_dsimr_s42/best_val_mae.pt",
+  "train_manifest": "data/nwpu_train.jsonl",
+  "eval_manifest": "data/nwpu_val.jsonl",
+  "dataset": "nwpu",
+  "feature_tap": "l4",
+  "device": "cuda",
+  "head_type": "dsimr_subpixel",
+  "checkpoint_model_weights_updated": false,
+  "probe": {
+    "type": "single 1x1 linear map on frozen L4; ridge fitted to 64x64 patch-average density",
+    "feature_location": "Neck lat4 1x1 lateral projection, before top-down P8-up addition.",
+    "feature_channels": 48,
+    "ridge_relative_to_mean_covariance_diagonal": 0.001,
+    "ridge_penalty": 0.001,
+    "training_images": 3109,
+    "training_patch_counts_by_density_bin": {
+      "0": 1655833,
+      "1-25": 320538,
+      "26-50": 4825,
+      "51-100": 1277,
+      ">100": 360
+    },
+    "density_bin_weighting": "Each non-empty GT patch-density bin contributes equal total weight.",
+    "feature_standard_deviations": [
+      0.026486430317163467,
+      0.023535694926977158,
+      0.20401133596897125,
+      0.08798648416996002,
+      0.20985917747020721,
+      0.024995848536491394,
+      0.5128345489501953,
+      0.10488910228013992,
+      0.0804622694849968,
+      0.2475651353597641,
+      0.06730742007493973,
+      0.03773171827197075,
+      0.028417302295565605,
+      0.3710643947124481,
+      0.3079788386821747,
+      0.4395869970321655,
+      0.09516097605228424,
+      0.6221633553504944,
+      0.251429945230484,
+      0.21746638417243958,
+      0.01939277909696102,
+      0.14149469137191772,
+      0.017047561705112457,
+      0.031197423115372658,
+      0.06977596879005432,
+      0.2615395188331604,
+      0.14270155131816864,
+      0.018666544929146767,
+      0.09180725365877151,
+      0.08497374504804611,
+      0.4296412169933319,
+      0.1154705286026001,
+      0.015355181880295277,
+      0.1959000676870346,
+      0.17660564184188843,
+      0.059778109192848206,
+      0.4339202344417572,
+      0.016194410622119904,
+      0.07468710839748383,
+      0.10972171276807785,
+      0.022284753620624542,
+      0.1562543660402298,
+      0.1667042225599289,
+      0.06802520155906677,
+      0.1651141494512558,
+      0.06498108059167862,
+      0.18132883310317993,
+      0.42981472611427307
+    ],
+    "weights": [
+      1.602376937866211,
+      -1.8707275390625,
+      0.1285725086927414,
+      -0.2830488979816437,
+      -0.285125195980072,
+      -0.2405221313238144,
+      -0.07329117506742477,
+      -0.09841456264257431,
+      0.34435585141181946,
+      -0.015659283846616745,
+      -0.034835293889045715,
+      -0.20814642310142517,
+      0.15179717540740967,
+      -0.014146663248538971,
+      -0.07779880613088608,
+      0.12047597765922546,
+      -0.028105024248361588,
+      -0.14926834404468536,
+      -0.4437074065208435,
+      0.5197719931602478,
+      -0.4651661813259125,
+      0.2758001685142517,
+      -0.3605637550354004,
+      0.4621846675872803,
+      -1.1175163984298706,
+      0.2672901153564453,
+      -0.1507205069065094,
+      -2.702052593231201,
+      0.9649769067764282,
+      0.8017361760139465,
+      -0.12038560956716537,
+      -0.013144333846867085,
+      -1.62547767162323,
+      0.06654442101716995,
+      -0.17149877548217773,
+      0.4901587963104248,
+      -0.05811244994401932,
+      1.3101869821548462,
+      -0.6677109003067017,
+      -0.2435714602470398,
+      -1.6974695920944214,
+      0.2197847068309784,
+      -0.020620686933398247,
+      0.8498825430870056,
+      1.0596479177474976,
+      -0.012526418082416058,
+      0.13259214162826538,
+      -0.15790502727031708
+    ],
+    "per_cell_bias": -0.9938204681062508
+  },
+  "eval_images": 500,
+  "image_count_metrics": {
+    "raw_linear_output": {
+      "n": 500,
+      "mae": 5932.301180557251,
+      "rmse": 8046.196498571085,
+      "bias": 4191.583952194213,
+      "nae": 81.71956773543721
+    },
+    "nonnegative_cell_output": {
+      "n": 500,
+      "mae": 15249.006995605469,
+      "rmse": 16576.907404306705,
+      "bias": 15249.006995605469,
+      "nae": 228.89715334708936
+    }
+  },
+  "patch_px64": {
+    "density_bins": {
+      "0": {
+        "raw_linear_output": {
+          "n": 268522,
+          "mae": 15.179444659675314,
+          "rmse": 21.521407219148927,
+          "bias": 6.72896225709681,
+          "nae": null
+        },
+        "nonnegative_cell_output": {
+          "n": 268522,
+          "mae": 22.72428727484388,
+          "rmse": 28.685402602251713,
+          "bias": 22.72428727484388,
+          "nae": null
+        }
+      },
+      "1-25": {
+        "raw_linear_output": {
+          "n": 50589,
+          "mae": 12.47712120418552,
+          "rmse": 16.7744657835386,
+          "bias": 5.629648082426781,
+          "nae": 7.647135385021323
+        },
+        "nonnegative_cell_output": {
+          "n": 50589,
+          "mae": 29.54960948736057,
+          "rmse": 32.61277964600014,
+          "bias": 29.54436594897367,
+          "nae": 17.91530313347557
+        }
+      },
+      "26-50": {
+        "raw_linear_output": {
+          "n": 729,
+          "mae": 21.831952716424468,
+          "rmse": 26.796316301389425,
+          "bias": 11.30666201660826,
+          "nae": 0.6647736623226388
+        },
+        "nonnegative_cell_output": {
+          "n": 729,
+          "mae": 36.48257122641565,
+          "rmse": 42.00419006668453,
+          "bias": 36.39842855456108,
+          "nae": 1.1209652792196423
+        }
+      },
+      "51-100": {
+        "raw_linear_output": {
+          "n": 137,
+          "mae": 23.383141622056055,
+          "rmse": 28.60713086563407,
+          "bias": 2.001804212584113,
+          "nae": 0.37904931383444046
+        },
+        "nonnegative_cell_output": {
+          "n": 137,
+          "mae": 28.87241948260008,
+          "rmse": 36.36786762269382,
+          "bias": 27.35012377439624,
+          "nae": 0.48196298451547614
+        }
+      },
+      ">100": {
+        "raw_linear_output": {
+          "n": 62,
+          "mae": 70.92812864242062,
+          "rmse": 82.25800267492467,
+          "bias": -70.92812864242062,
+          "nae": 0.42100510404394315
+        },
+        "nonnegative_cell_output": {
+          "n": 62,
+          "mae": 41.115648823399695,
+          "rmse": 53.69257705566104,
+          "bias": -38.20819879347278,
+          "nae": 0.22770326491752
+        }
+      }
+    },
+    "all_patches": {
+      "raw_linear_output": {
+        "n": 320039,
+        "mae": 14.781749884895905,
+        "rmse": 20.889929552228025,
+        "bias": 6.548551676056478,
+        "nae": 7.520305609121706
+      },
+      "nonnegative_cell_output": {
+        "n": 320039,
+        "mae": 23.840709251347292,
+        "rmse": 29.388164384519296,
+        "bias": 23.823669957900222,
+        "nae": 17.610004473072003
+      }
+    }
+  },
+  "predictions": [
+    {
+      "id": "3110",
+      "gt": 240.0,
+      "pred_raw": 527.6107177734375,
+      "pred_nonnegative": 14153.3310546875,
+      "negative_cell_fraction": 0.519134521484375
+    },
+    {
+      "id": "3111",
+      "gt": 486.0,
+      "pred_raw": 3613.52490234375,
+      "pred_nonnegative": 8908.8818359375,
+      "negative_cell_fraction": 0.5955193638801575
+    },
+    {
+      "id": "3112",
+      "gt": 109.0,
+      "pred_raw": 3623.96435546875,
+      "pred_nonnegative": 12023.9052734375,
+      "negative_cell_fraction": 0.455361545085907
+    },
+    {
+      "id": "3113",
+      "gt": 35.0,
+      "pred_raw": 3305.1689453125,
+      "pred_nonnegative": 16846.40234375,
+      "negative_cell_fraction": 0.475494384765625
+    },
+    {
+      "id": "3114",
+      "gt": 1307.0,
+      "pred_raw": -3818.627685546875,
+      "pred_nonnegative": 11832.080078125,
+      "negative_cell_fraction": 0.6056333780288696
+    },
+    {
+      "id": "3115",
+      "gt": 62.0,
+      "pred_raw": -211.83447265625,
+      "pred_nonnegative": 15247.37890625,
+      "negative_cell_fraction": 0.5641919374465942
+    },
+    {
+      "id": "3116",
+      "gt": 169.0,
+      "pred_raw": 4896.82373046875,
+      "pred_nonnegative": 19320.51953125,
+      "negative_cell_fraction": 0.4762522578239441
+    },
+    {
+      "id": "3117",
+      "gt": 440.0,
+      "pred_raw": -2992.02294921875,
+      "pred_nonnegative": 12504.0009765625,
+      "negative_cell_fraction": 0.5527700185775757
+    },
+    {
+      "id": "3118",
+      "gt": 188.0,
+      "pred_raw": -1970.0533447265625,
+      "pred_nonnegative": 10488.34765625,
+      "negative_cell_fraction": 0.5253849029541016
+    },
+    {
+      "id": "3119",
+      "gt": 545.0,
+      "pred_raw": 999.62255859375,
+      "pred_nonnegative": 19794.900390625,
+      "negative_cell_fraction": 0.5389392375946045
+    },
+    {
+      "id": "3120",
+      "gt": 183.0,
+      "pred_raw": 22866.30078125,
+      "pred_nonnegative": 38337.8125,
+      "negative_cell_fraction": 0.3987579345703125
+    },
+    {
+      "id": "3121",
+      "gt": 130.0,
+      "pred_raw": 3272.860595703125,
+      "pred_nonnegative": 13392.86328125,
+      "negative_cell_fraction": 0.4843214154243469
+    },
+    {
+      "id": "3122",
+      "gt": 278.0,
+      "pred_raw": 12050.90625,
+      "pred_nonnegative": 26551.232421875,
+      "negative_cell_fraction": 0.46417236328125
+    },
+    {
+      "id": "3123",
+      "gt": 750.0,
+      "pred_raw": 11502.8388671875,
+      "pred_nonnegative": 22542.50390625,
+      "negative_cell_fraction": 0.3629859983921051
+    },
+    {
+      "id": "3124",
+      "gt": 140.0,
+      "pred_raw": 7659.908203125,
+      "pred_nonnegative": 13273.79296875,
+      "negative_cell_fraction": 0.3547334671020508
+    },
+    {
+      "id": "3125",
+      "gt": 263.0,
+      "pred_raw": 142.2852325439453,
+      "pred_nonnegative": 13754.794921875,
+      "negative_cell_fraction": 0.5669759511947632
+    },
+    {
+      "id": "3126",
+      "gt": 2167.0,
+      "pred_raw": 855.5048828125,
+      "pred_nonnegative": 15343.7109375,
+      "negative_cell_fraction": 0.5551076531410217
+    },
+    {
+      "id": "3127",
+      "gt": 185.0,
+      "pred_raw": 16376.7998046875,
+      "pred_nonnegative": 23545.869140625,
+      "negative_cell_fraction": 0.25202125310897827
+    },
+    {
+      "id": "3128",
+      "gt": 124.0,
+      "pred_raw": 17990.12890625,
+      "pred_nonnegative": 22291.521484375,
+      "negative_cell_fraction": 0.20406711101531982
+    },
+    {
+      "id": "3129",
+      "gt": 96.0,
+      "pred_raw": -155.04653930664062,
+      "pred_nonnegative": 8752.501953125,
+      "negative_cell_fraction": 0.5557215213775635
+    },
+    {
+      "id": "3130",
+      "gt": 161.0,
+      "pred_raw": 557.1900024414062,
+      "pred_nonnegative": 11513.1015625,
+      "negative_cell_fraction": 0.55615234375
+    },
+    {
+      "id": "3131",
+      "gt": 46.0,
+      "pred_raw": 4220.68701171875,
+      "pred_nonnegative": 11709.5029296875,
+      "negative_cell_fraction": 0.4258947968482971
+    },
+    {
+      "id": "3132",
+      "gt": 1456.0,
+      "pred_raw": 13069.5947265625,
+      "pred_nonnegative": 30658.6796875,
+      "negative_cell_fraction": 0.3820023238658905
+    },
+    {
+      "id": "3133",
+      "gt": 177.0,
+      "pred_raw": 5452.41357421875,
+      "pred_nonnegative": 15907.583984375,
+      "negative_cell_fraction": 0.4417920410633087
+    },
+    {
+      "id": "3134",
+      "gt": 41.0,
+      "pred_raw": 1147.02001953125,
+      "pred_nonnegative": 9486.3154296875,
+      "negative_cell_fraction": 0.5622026324272156
+    },
+    {
+      "id": "3135",
+      "gt": 208.0,
+      "pred_raw": 4716.6943359375,
+      "pred_nonnegative": 14543.931640625,
+      "negative_cell_fraction": 0.5068638324737549
+    },
+    {
+      "id": "3136",
+      "gt": 175.0,
+      "pred_raw": -2023.840576171875,
+      "pred_nonnegative": 10417.783203125,
+      "negative_cell_fraction": 0.5143636465072632
+    },
+    {
+      "id": "3137",
+      "gt": 11.0,
+      "pred_raw": 7690.50537109375,
+      "pred_nonnegative": 17295.857421875,
+      "negative_cell_fraction": 0.38372802734375
+    },
+    {
+      "id": "3138",
+      "gt": 202.0,
+      "pred_raw": 10957.3388671875,
+      "pred_nonnegative": 27278.498046875,
+      "negative_cell_fraction": 0.4214265048503876
+    },
+    {
+      "id": "3139",
+      "gt": 136.0,
+      "pred_raw": 2070.15283203125,
+      "pred_nonnegative": 10337.896484375,
+      "negative_cell_fraction": 0.5148590803146362
+    },
+    {
+      "id": "3140",
+      "gt": 82.0,
+      "pred_raw": -5001.890625,
+      "pred_nonnegative": 10072.88671875,
+      "negative_cell_fraction": 0.6277420520782471
+    },
+    {
+      "id": "3141",
+      "gt": 867.0,
+      "pred_raw": 954.6410522460938,
+      "pred_nonnegative": 16925.8828125,
+      "negative_cell_fraction": 0.5303214192390442
+    },
+    {
+      "id": "3142",
+      "gt": 469.0,
+      "pred_raw": -7325.9189453125,
+      "pred_nonnegative": 4711.9150390625,
+      "negative_cell_fraction": 0.6736036539077759
+    },
+    {
+      "id": "3143",
+      "gt": 0.0,
+      "pred_raw": 10753.583984375,
+      "pred_nonnegative": 15843.025390625,
+      "negative_cell_fraction": 0.21518315374851227
+    },
+    {
+      "id": "3144",
+      "gt": 26.0,
+      "pred_raw": -2891.524169921875,
+      "pred_nonnegative": 10744.666015625,
+      "negative_cell_fraction": 0.579345703125
+    },
+    {
+      "id": "3145",
+      "gt": 357.0,
+      "pred_raw": 1254.4580078125,
+      "pred_nonnegative": 7652.16796875,
+      "negative_cell_fraction": 0.49328023195266724
+    },
+    {
+      "id": "3146",
+      "gt": 5951.0,
+      "pred_raw": 21794.267578125,
+      "pred_nonnegative": 29811.39453125,
+      "negative_cell_fraction": 0.23645302653312683
+    },
+    {
+      "id": "3147",
+      "gt": 97.0,
+      "pred_raw": 5064.41552734375,
+      "pred_nonnegative": 13950.37890625,
+      "negative_cell_fraction": 0.4445618987083435
+    },
+    {
+      "id": "3148",
+      "gt": 56.0,
+      "pred_raw": 4175.04833984375,
+      "pred_nonnegative": 15510.0556640625,
+      "negative_cell_fraction": 0.5546534061431885
+    },
+    {
+      "id": "3149",
+      "gt": 118.0,
+      "pred_raw": 5311.8125,
+      "pred_nonnegative": 20723.830078125,
+      "negative_cell_fraction": 0.4633675515651703
+    },
+    {
+      "id": "3150",
+      "gt": 0.0,
+      "pred_raw": 4954.669921875,
+      "pred_nonnegative": 12335.876953125,
+      "negative_cell_fraction": 0.36117303371429443
+    },
+    {
+      "id": "3151",
+      "gt": 59.0,
+      "pred_raw": 9560.927734375,
+      "pred_nonnegative": 14696.34765625,
+      "negative_cell_fraction": 0.2874557077884674
+    },
+    {
+      "id": "3152",
+      "gt": 1023.0,
+      "pred_raw": 7204.57373046875,
+      "pred_nonnegative": 14932.36328125,
+      "negative_cell_fraction": 0.33634060621261597
+    },
+    {
+      "id": "3153",
+      "gt": 21.0,
+      "pred_raw": 5962.78515625,
+      "pred_nonnegative": 17191.205078125,
+      "negative_cell_fraction": 0.441974014043808
+    },
+    {
+      "id": "3154",
+      "gt": 5.0,
+      "pred_raw": 1862.412353515625,
+      "pred_nonnegative": 12685.9306640625,
+      "negative_cell_fraction": 0.5009206533432007
+    },
+    {
+      "id": "3155",
+      "gt": 0.0,
+      "pred_raw": 27714.484375,
+      "pred_nonnegative": 35069.21875,
+      "negative_cell_fraction": 0.24924588203430176
+    },
+    {
+      "id": "3156",
+      "gt": 2407.0,
+      "pred_raw": 9746.4873046875,
+      "pred_nonnegative": 27717.87890625,
+      "negative_cell_fraction": 0.45419809222221375
+    },
+    {
+      "id": "3157",
+      "gt": 23.0,
+      "pred_raw": 16797.462890625,
+      "pred_nonnegative": 25245.58203125,
+      "negative_cell_fraction": 0.2901255488395691
+    },
+    {
+      "id": "3158",
+      "gt": 126.0,
+      "pred_raw": 6994.67041015625,
+      "pred_nonnegative": 15827.8125,
+      "negative_cell_fraction": 0.43344613909721375
+    },
+    {
+      "id": "3159",
+      "gt": 87.0,
+      "pred_raw": -591.2489624023438,
+      "pred_nonnegative": 12518.955078125,
+      "negative_cell_fraction": 0.5217228531837463
+    },
+    {
+      "id": "3160",
+      "gt": 214.0,
+      "pred_raw": 3276.47705078125,
+      "pred_nonnegative": 17868.59765625,
+      "negative_cell_fraction": 0.51104736328125
+    },
+    {
+      "id": "3161",
+      "gt": 3588.0,
+      "pred_raw": 7999.61669921875,
+      "pred_nonnegative": 27716.87890625,
+      "negative_cell_fraction": 0.4831656515598297
+    },
+    {
+      "id": "3162",
+      "gt": 164.0,
+      "pred_raw": 3398.52294921875,
+      "pred_nonnegative": 14666.791015625,
+      "negative_cell_fraction": 0.49594783782958984
+    },
+    {
+      "id": "3163",
+      "gt": 155.0,
+      "pred_raw": 633.931396484375,
+      "pred_nonnegative": 9588.5849609375,
+      "negative_cell_fraction": 0.5083563327789307
+    },
+    {
+      "id": "3164",
+      "gt": 602.0,
+      "pred_raw": 14551.560546875,
+      "pred_nonnegative": 26014.54296875,
+      "negative_cell_fraction": 0.291961669921875
+    },
+    {
+      "id": "3165",
+      "gt": 187.0,
+      "pred_raw": 11836.78125,
+      "pred_nonnegative": 20133.611328125,
+      "negative_cell_fraction": 0.3798998296260834
+    },
+    {
+      "id": "3166",
+      "gt": 190.0,
+      "pred_raw": 8732.90234375,
+      "pred_nonnegative": 14060.671875,
+      "negative_cell_fraction": 0.3034763038158417
+    },
+    {
+      "id": "3167",
+      "gt": 100.0,
+      "pred_raw": 4678.505859375,
+      "pred_nonnegative": 14137.265625,
+      "negative_cell_fraction": 0.46058547496795654
+    },
+    {
+      "id": "3168",
+      "gt": 58.0,
+      "pred_raw": -2740.16552734375,
+      "pred_nonnegative": 6585.1181640625,
+      "negative_cell_fraction": 0.5657016038894653
+    },
+    {
+      "id": "3098",
+      "gt": 385.0,
+      "pred_raw": -7891.25927734375,
+      "pred_nonnegative": 10682.505859375,
+      "negative_cell_fraction": 0.6125999093055725
+    },
+    {
+      "id": "3170",
+      "gt": 25.0,
+      "pred_raw": 12624.607421875,
+      "pred_nonnegative": 21173.6796875,
+      "negative_cell_fraction": 0.30780526995658875
+    },
+    {
+      "id": "3171",
+      "gt": 187.0,
+      "pred_raw": 8287.333984375,
+      "pred_nonnegative": 22107.349609375,
+      "negative_cell_fraction": 0.42288562655448914
+    },
+    {
+      "id": "3172",
+      "gt": 98.0,
+      "pred_raw": -207.89080810546875,
+      "pred_nonnegative": 10065.98046875,
+      "negative_cell_fraction": 0.5360294580459595
+    },
+    {
+      "id": "3173",
+      "gt": 981.0,
+      "pred_raw": 4975.15478515625,
+      "pred_nonnegative": 8651.24609375,
+      "negative_cell_fraction": 0.3250907063484192
+    },
+    {
+      "id": "3174",
+      "gt": 26.0,
+      "pred_raw": 8306.248046875,
+      "pred_nonnegative": 19673.90625,
+      "negative_cell_fraction": 0.4124954640865326
+    },
+    {
+      "id": "3175",
+      "gt": 189.0,
+      "pred_raw": 3408.50537109375,
+      "pred_nonnegative": 13830.12109375,
+      "negative_cell_fraction": 0.4340413510799408
+    },
+    {
+      "id": "3176",
+      "gt": 1505.0,
+      "pred_raw": 8628.015625,
+      "pred_nonnegative": 22353.71875,
+      "negative_cell_fraction": 0.5160053968429565
+    },
+    {
+      "id": "3177",
+      "gt": 292.0,
+      "pred_raw": 1938.9678955078125,
+      "pred_nonnegative": 14908.09765625,
+      "negative_cell_fraction": 0.4604208171367645
+    },
+    {
+      "id": "3178",
+      "gt": 70.0,
+      "pred_raw": 1330.1265869140625,
+      "pred_nonnegative": 9698.00390625,
+      "negative_cell_fraction": 0.5063347816467285
+    },
+    {
+      "id": "3179",
+      "gt": 292.0,
+      "pred_raw": 3984.793701171875,
+      "pred_nonnegative": 16511.369140625,
+      "negative_cell_fraction": 0.5896450281143188
+    },
+    {
+      "id": "3180",
+      "gt": 1977.0,
+      "pred_raw": -4921.84521484375,
+      "pred_nonnegative": 11470.6953125,
+      "negative_cell_fraction": 0.5687454342842102
+    },
+    {
+      "id": "3181",
+      "gt": 0.0,
+      "pred_raw": 21254.11328125,
+      "pred_nonnegative": 33540.109375,
+      "negative_cell_fraction": 0.3584696650505066
+    },
+    {
+      "id": "3182",
+      "gt": 157.0,
+      "pred_raw": 10621.923828125,
+      "pred_nonnegative": 15850.505859375,
+      "negative_cell_fraction": 0.2513173520565033
+    },
+    {
+      "id": "3183",
+      "gt": 279.0,
+      "pred_raw": 24697.82421875,
+      "pred_nonnegative": 36083.91015625,
+      "negative_cell_fraction": 0.2864292860031128
+    },
+    {
+      "id": "3184",
+      "gt": 490.0,
+      "pred_raw": 10413.400390625,
+      "pred_nonnegative": 20016.59765625,
+      "negative_cell_fraction": 0.34718137979507446
+    },
+    {
+      "id": "3185",
+      "gt": 1003.0,
+      "pred_raw": -2208.114990234375,
+      "pred_nonnegative": 13833.49609375,
+      "negative_cell_fraction": 0.547175943851471
+    },
+    {
+      "id": "3186",
+      "gt": 105.0,
+      "pred_raw": 9540.837890625,
+      "pred_nonnegative": 18705.935546875,
+      "negative_cell_fraction": 0.40170785784721375
+    },
+    {
+      "id": "3187",
+      "gt": 0.0,
+      "pred_raw": 3743.43994140625,
+      "pred_nonnegative": 4592.662109375,
+      "negative_cell_fraction": 0.19843749701976776
+    },
+    {
+      "id": "3188",
+      "gt": 0.0,
+      "pred_raw": 6249.14794921875,
+      "pred_nonnegative": 24614.7265625,
+      "negative_cell_fraction": 0.43375298380851746
+    },
+    {
+      "id": "3189",
+      "gt": 81.0,
+      "pred_raw": -1805.743408203125,
+      "pred_nonnegative": 9780.541015625,
+      "negative_cell_fraction": 0.5444010496139526
+    },
+    {
+      "id": "3190",
+      "gt": 224.0,
+      "pred_raw": 3235.05810546875,
+      "pred_nonnegative": 11766.71484375,
+      "negative_cell_fraction": 0.4481666684150696
+    },
+    {
+      "id": "3191",
+      "gt": 122.0,
+      "pred_raw": -209.38687133789062,
+      "pred_nonnegative": 10824.640625,
+      "negative_cell_fraction": 0.5431116223335266
+    },
+    {
+      "id": "3192",
+      "gt": 140.0,
+      "pred_raw": -2750.45458984375,
+      "pred_nonnegative": 10256.666015625,
+      "negative_cell_fraction": 0.57622891664505
+    },
+    {
+      "id": "3193",
+      "gt": 235.0,
+      "pred_raw": 5161.6826171875,
+      "pred_nonnegative": 26067.7890625,
+      "negative_cell_fraction": 0.517853856086731
+    },
+    {
+      "id": "3194",
+      "gt": 3583.0,
+      "pred_raw": 5789.23486328125,
+      "pred_nonnegative": 24900.853515625,
+      "negative_cell_fraction": 0.5015758275985718
+    },
+    {
+      "id": "3195",
+      "gt": 494.0,
+      "pred_raw": 4518.4228515625,
+      "pred_nonnegative": 13575.615234375,
+      "negative_cell_fraction": 0.47975069284439087
+    },
+    {
+      "id": "3196",
+      "gt": 146.0,
+      "pred_raw": -500.30853271484375,
+      "pred_nonnegative": 9548.4921875,
+      "negative_cell_fraction": 0.5952826738357544
+    },
+    {
+      "id": "3197",
+      "gt": 349.0,
+      "pred_raw": 2803.8837890625,
+      "pred_nonnegative": 16980.0,
+      "negative_cell_fraction": 0.46347543597221375
+    },
+    {
+      "id": "3198",
+      "gt": 64.0,
+      "pred_raw": 1262.39453125,
+      "pred_nonnegative": 4928.6552734375,
+      "negative_cell_fraction": 0.48873186111450195
+    },
+    {
+      "id": "3199",
+      "gt": 165.0,
+      "pred_raw": 938.56005859375,
+      "pred_nonnegative": 12175.703125,
+      "negative_cell_fraction": 0.5347426533699036
+    },
+    {
+      "id": "3200",
+      "gt": 53.0,
+      "pred_raw": -7517.3984375,
+      "pred_nonnegative": 11642.9248046875,
+      "negative_cell_fraction": 0.641516387462616
+    },
+    {
+      "id": "3201",
+      "gt": 56.0,
+      "pred_raw": 2958.3349609375,
+      "pred_nonnegative": 7382.80029296875,
+      "negative_cell_fraction": 0.3761800229549408
+    },
+    {
+      "id": "3202",
+      "gt": 21.0,
+      "pred_raw": -1270.55908203125,
+      "pred_nonnegative": 4770.3330078125,
+      "negative_cell_fraction": 0.638153612613678
+    },
+    {
+      "id": "3203",
+      "gt": 243.0,
+      "pred_raw": 400.5444030761719,
+      "pred_nonnegative": 12543.99609375,
+      "negative_cell_fraction": 0.5489757657051086
+    },
+    {
+      "id": "3204",
+      "gt": 888.0,
+      "pred_raw": 7909.515625,
+      "pred_nonnegative": 17812.095703125,
+      "negative_cell_fraction": 0.5180715322494507
+    },
+    {
+      "id": "3205",
+      "gt": 3470.0,
+      "pred_raw": 7943.171875,
+      "pred_nonnegative": 19597.48828125,
+      "negative_cell_fraction": 0.47840774059295654
+    },
+    {
+      "id": "3206",
+      "gt": 147.0,
+      "pred_raw": 7929.404296875,
+      "pred_nonnegative": 21025.9765625,
+      "negative_cell_fraction": 0.44379088282585144
+    },
+    {
+      "id": "3207",
+      "gt": 84.0,
+      "pred_raw": 3626.72119140625,
+      "pred_nonnegative": 11771.984375,
+      "negative_cell_fraction": 0.42833182215690613
+    },
+    {
+      "id": "3208",
+      "gt": 38.0,
+      "pred_raw": 5271.736328125,
+      "pred_nonnegative": 16978.59375,
+      "negative_cell_fraction": 0.5176798701286316
+    },
+    {
+      "id": "3209",
+      "gt": 157.0,
+      "pred_raw": 2500.744140625,
+      "pred_nonnegative": 16374.58984375,
+      "negative_cell_fraction": 0.52154541015625
+    },
+    {
+      "id": "3210",
+      "gt": 258.0,
+      "pred_raw": -559.8292236328125,
+      "pred_nonnegative": 15698.365234375,
+      "negative_cell_fraction": 0.539142906665802
+    },
+    {
+      "id": "3211",
+      "gt": 1101.0,
+      "pred_raw": 1579.3360595703125,
+      "pred_nonnegative": 18228.828125,
+      "negative_cell_fraction": 0.5614420771598816
+    },
+    {
+      "id": "3212",
+      "gt": 112.0,
+      "pred_raw": 8973.412109375,
+      "pred_nonnegative": 16659.12109375,
+      "negative_cell_fraction": 0.36386337876319885
+    },
+    {
+      "id": "3213",
+      "gt": 57.0,
+      "pred_raw": 5267.7314453125,
+      "pred_nonnegative": 11993.72265625,
+      "negative_cell_fraction": 0.3970276713371277
+    },
+    {
+      "id": "3214",
+      "gt": 1202.0,
+      "pred_raw": 2072.1044921875,
+      "pred_nonnegative": 18043.9375,
+      "negative_cell_fraction": 0.5680486559867859
+    },
+    {
+      "id": "3215",
+      "gt": 27.0,
+      "pred_raw": 3228.93505859375,
+      "pred_nonnegative": 15864.513671875,
+      "negative_cell_fraction": 0.52215576171875
+    },
+    {
+      "id": "3216",
+      "gt": 54.0,
+      "pred_raw": 12906.318359375,
+      "pred_nonnegative": 17678.484375,
+      "negative_cell_fraction": 0.21486103534698486
+    },
+    {
+      "id": "3217",
+      "gt": 805.0,
+      "pred_raw": 3274.46923828125,
+      "pred_nonnegative": 18580.89453125,
+      "negative_cell_fraction": 0.5086963772773743
+    },
+    {
+      "id": "3218",
+      "gt": 95.0,
+      "pred_raw": -1500.1661376953125,
+      "pred_nonnegative": 13672.294921875,
+      "negative_cell_fraction": 0.5330895781517029
+    },
+    {
+      "id": "3219",
+      "gt": 86.0,
+      "pred_raw": 13720.6328125,
+      "pred_nonnegative": 20971.30859375,
+      "negative_cell_fraction": 0.26955026388168335
+    },
+    {
+      "id": "3220",
+      "gt": 956.0,
+      "pred_raw": 1592.7750244140625,
+      "pred_nonnegative": 19364.572265625,
+      "negative_cell_fraction": 0.564367949962616
+    },
+    {
+      "id": "3221",
+      "gt": 15.0,
+      "pred_raw": 3450.9619140625,
+      "pred_nonnegative": 7156.95361328125,
+      "negative_cell_fraction": 0.4115869104862213
+    },
+    {
+      "id": "3222",
+      "gt": 20.0,
+      "pred_raw": -2830.023681640625,
+      "pred_nonnegative": 6857.6396484375,
+      "negative_cell_fraction": 0.6741744875907898
+    },
+    {
+      "id": "3223",
+      "gt": 280.0,
+      "pred_raw": 632.8302001953125,
+      "pred_nonnegative": 9540.2578125,
+      "negative_cell_fraction": 0.48717832565307617
+    },
+    {
+      "id": "3224",
+      "gt": 216.0,
+      "pred_raw": 10648.0546875,
+      "pred_nonnegative": 17506.98828125,
+      "negative_cell_fraction": 0.3278779983520508
+    },
+    {
+      "id": "3225",
+      "gt": 33.0,
+      "pred_raw": 2821.90771484375,
+      "pred_nonnegative": 9935.5986328125,
+      "negative_cell_fraction": 0.4821370542049408
+    },
+    {
+      "id": "3226",
+      "gt": 423.0,
+      "pred_raw": 1612.5638427734375,
+      "pred_nonnegative": 15506.4697265625,
+      "negative_cell_fraction": 0.4747568964958191
+    },
+    {
+      "id": "3227",
+      "gt": 359.0,
+      "pred_raw": 18312.232421875,
+      "pred_nonnegative": 27244.728515625,
+      "negative_cell_fraction": 0.23335623741149902
+    },
+    {
+      "id": "3228",
+      "gt": 33.0,
+      "pred_raw": 364.05010986328125,
+      "pred_nonnegative": 11060.935546875,
+      "negative_cell_fraction": 0.5803481340408325
+    },
+    {
+      "id": "3229",
+      "gt": 894.0,
+      "pred_raw": -204.6990966796875,
+      "pred_nonnegative": 14168.1689453125,
+      "negative_cell_fraction": 0.5544535517692566
+    },
+    {
+      "id": "3230",
+      "gt": 232.0,
+      "pred_raw": 4369.95361328125,
+      "pred_nonnegative": 13885.0048828125,
+      "negative_cell_fraction": 0.4347890317440033
+    },
+    {
+      "id": "3231",
+      "gt": 309.0,
+      "pred_raw": 405.2332763671875,
+      "pred_nonnegative": 5899.39111328125,
+      "negative_cell_fraction": 0.515332043170929
+    },
+    {
+      "id": "3232",
+      "gt": 278.0,
+      "pred_raw": 10012.0078125,
+      "pred_nonnegative": 18342.54296875,
+      "negative_cell_fraction": 0.377765029668808
+    },
+    {
+      "id": "3233",
+      "gt": 1449.0,
+      "pred_raw": 10827.4833984375,
+      "pred_nonnegative": 20113.921875,
+      "negative_cell_fraction": 0.3995327949523926
+    },
+    {
+      "id": "3234",
+      "gt": 12924.0,
+      "pred_raw": 31155.3359375,
+      "pred_nonnegative": 46749.22265625,
+      "negative_cell_fraction": 0.25610116124153137
+    },
+    {
+      "id": "3235",
+      "gt": 103.0,
+      "pred_raw": -5257.5458984375,
+      "pred_nonnegative": 6719.97265625,
+      "negative_cell_fraction": 0.6122702360153198
+    },
+    {
+      "id": "3236",
+      "gt": 172.0,
+      "pred_raw": -3420.96484375,
+      "pred_nonnegative": 12158.97265625,
+      "negative_cell_fraction": 0.59490966796875
+    },
+    {
+      "id": "3237",
+      "gt": 88.0,
+      "pred_raw": 8641.083984375,
+      "pred_nonnegative": 16498.00390625,
+      "negative_cell_fraction": 0.37647828459739685
+    },
+    {
+      "id": "3238",
+      "gt": 1081.0,
+      "pred_raw": -2192.5693359375,
+      "pred_nonnegative": 9148.8271484375,
+      "negative_cell_fraction": 0.5890715718269348
+    },
+    {
+      "id": "3239",
+      "gt": 48.0,
+      "pred_raw": 24774.06640625,
+      "pred_nonnegative": 37755.9609375,
+      "negative_cell_fraction": 0.3307952880859375
+    },
+    {
+      "id": "3240",
+      "gt": 815.0,
+      "pred_raw": 10135.0380859375,
+      "pred_nonnegative": 16784.849609375,
+      "negative_cell_fraction": 0.3764476180076599
+    },
+    {
+      "id": "3241",
+      "gt": 16.0,
+      "pred_raw": -488.20037841796875,
+      "pred_nonnegative": 10981.8095703125,
+      "negative_cell_fraction": 0.5287933349609375
+    },
+    {
+      "id": "3242",
+      "gt": 275.0,
+      "pred_raw": 527.1881103515625,
+      "pred_nonnegative": 13946.3974609375,
+      "negative_cell_fraction": 0.599700927734375
+    },
+    {
+      "id": "3243",
+      "gt": 398.0,
+      "pred_raw": 8503.673828125,
+      "pred_nonnegative": 17112.32421875,
+      "negative_cell_fraction": 0.39285632967948914
+    },
+    {
+      "id": "3244",
+      "gt": 524.0,
+      "pred_raw": 7779.21337890625,
+      "pred_nonnegative": 18756.26953125,
+      "negative_cell_fraction": 0.41213810443878174
+    },
+    {
+      "id": "3245",
+      "gt": 1748.0,
+      "pred_raw": 16400.94140625,
+      "pred_nonnegative": 23206.19140625,
+      "negative_cell_fraction": 0.2895910143852234
+    },
+    {
+      "id": "3246",
+      "gt": 0.0,
+      "pred_raw": -2227.84423828125,
+      "pred_nonnegative": 3363.083984375,
+      "negative_cell_fraction": 0.6671249866485596
+    },
+    {
+      "id": "3247",
+      "gt": 255.0,
+      "pred_raw": 162.15933227539062,
+      "pred_nonnegative": 13566.546875,
+      "negative_cell_fraction": 0.5439100861549377
+    },
+    {
+      "id": "3248",
+      "gt": 1531.0,
+      "pred_raw": 16674.83203125,
+      "pred_nonnegative": 25626.87109375,
+      "negative_cell_fraction": 0.3214423656463623
+    },
+    {
+      "id": "3249",
+      "gt": 993.0,
+      "pred_raw": 3971.434326171875,
+      "pred_nonnegative": 25787.123046875,
+      "negative_cell_fraction": 0.5490666031837463
+    },
+    {
+      "id": "3250",
+      "gt": 1270.0,
+      "pred_raw": 3146.88330078125,
+      "pred_nonnegative": 15989.3740234375,
+      "negative_cell_fraction": 0.46338456869125366
+    },
+    {
+      "id": "3251",
+      "gt": 280.0,
+      "pred_raw": -5766.44775390625,
+      "pred_nonnegative": 8414.9501953125,
+      "negative_cell_fraction": 0.6488611698150635
+    },
+    {
+      "id": "3252",
+      "gt": 407.0,
+      "pred_raw": 7381.45263671875,
+      "pred_nonnegative": 14648.6484375,
+      "negative_cell_fraction": 0.41362500190734863
+    },
+    {
+      "id": "3253",
+      "gt": 56.0,
+      "pred_raw": -1330.5421142578125,
+      "pred_nonnegative": 13058.103515625,
+      "negative_cell_fraction": 0.5759379267692566
+    },
+    {
+      "id": "3254",
+      "gt": 15.0,
+      "pred_raw": 6820.515625,
+      "pred_nonnegative": 17869.787109375,
+      "negative_cell_fraction": 0.45028626918792725
+    },
+    {
+      "id": "3255",
+      "gt": 294.0,
+      "pred_raw": 2071.734375,
+      "pred_nonnegative": 14315.7939453125,
+      "negative_cell_fraction": 0.5324934124946594
+    },
+    {
+      "id": "3256",
+      "gt": 233.0,
+      "pred_raw": -3738.826171875,
+      "pred_nonnegative": 7176.46142578125,
+      "negative_cell_fraction": 0.57285475730896
+    },
+    {
+      "id": "3257",
+      "gt": 145.0,
+      "pred_raw": 5065.6083984375,
+      "pred_nonnegative": 19916.4375,
+      "negative_cell_fraction": 0.4727424383163452
+    },
+    {
+      "id": "3258",
+      "gt": 381.0,
+      "pred_raw": 6849.11669921875,
+      "pred_nonnegative": 11746.146484375,
+      "negative_cell_fraction": 0.365443617105484
+    },
+    {
+      "id": "3259",
+      "gt": 0.0,
+      "pred_raw": 18590.908203125,
+      "pred_nonnegative": 39266.8515625,
+      "negative_cell_fraction": 0.4153951108455658
+    },
+    {
+      "id": "3260",
+      "gt": 11.0,
+      "pred_raw": -758.9852905273438,
+      "pred_nonnegative": 12742.50390625,
+      "negative_cell_fraction": 0.5353947281837463
+    },
+    {
+      "id": "3261",
+      "gt": 373.0,
+      "pred_raw": 329.7630310058594,
+      "pred_nonnegative": 10805.1953125,
+      "negative_cell_fraction": 0.5468840003013611
+    },
+    {
+      "id": "3262",
+      "gt": 214.0,
+      "pred_raw": -6237.33349609375,
+      "pred_nonnegative": 5064.98193359375,
+      "negative_cell_fraction": 0.765533447265625
+    },
+    {
+      "id": "3263",
+      "gt": 44.0,
+      "pred_raw": 2649.56103515625,
+      "pred_nonnegative": 16231.32421875,
+      "negative_cell_fraction": 0.45411306619644165
+    },
+    {
+      "id": "3264",
+      "gt": 576.0,
+      "pred_raw": 13798.052734375,
+      "pred_nonnegative": 21231.64453125,
+      "negative_cell_fraction": 0.22932752966880798
+    },
+    {
+      "id": "3265",
+      "gt": 269.0,
+      "pred_raw": 8125.74951171875,
+      "pred_nonnegative": 15816.82421875,
+      "negative_cell_fraction": 0.3458591103553772
+    },
+    {
+      "id": "3266",
+      "gt": 493.0,
+      "pred_raw": 12362.8203125,
+      "pred_nonnegative": 20017.6796875,
+      "negative_cell_fraction": 0.35546875
+    },
+    {
+      "id": "3267",
+      "gt": 83.0,
+      "pred_raw": 7670.60009765625,
+      "pred_nonnegative": 18258.546875,
+      "negative_cell_fraction": 0.43957754969596863
+    },
+    {
+      "id": "3268",
+      "gt": 873.0,
+      "pred_raw": 1236.6766357421875,
+      "pred_nonnegative": 12469.953125,
+      "negative_cell_fraction": 0.523586094379425
+    },
+    {
+      "id": "3269",
+      "gt": 35.0,
+      "pred_raw": 7168.396484375,
+      "pred_nonnegative": 15242.5576171875,
+      "negative_cell_fraction": 0.39750000834465027
+    },
+    {
+      "id": "3270",
+      "gt": 566.0,
+      "pred_raw": 4927.01123046875,
+      "pred_nonnegative": 13707.8603515625,
+      "negative_cell_fraction": 0.45636898279190063
+    },
+    {
+      "id": "3271",
+      "gt": 424.0,
+      "pred_raw": 16195.6396484375,
+      "pred_nonnegative": 22722.1796875,
+      "negative_cell_fraction": 0.2216988503932953
+    },
+    {
+      "id": "3272",
+      "gt": 0.0,
+      "pred_raw": 3018.95703125,
+      "pred_nonnegative": 3988.24267578125,
+      "negative_cell_fraction": 0.22903753817081451
+    },
+    {
+      "id": "3273",
+      "gt": 2535.0,
+      "pred_raw": -3420.519775390625,
+      "pred_nonnegative": 16554.447265625,
+      "negative_cell_fraction": 0.6360592246055603
+    },
+    {
+      "id": "3274",
+      "gt": 4.0,
+      "pred_raw": 5839.3154296875,
+      "pred_nonnegative": 17754.1328125,
+      "negative_cell_fraction": 0.45844143629074097
+    },
+    {
+      "id": "3275",
+      "gt": 105.0,
+      "pred_raw": 4345.1728515625,
+      "pred_nonnegative": 12030.517578125,
+      "negative_cell_fraction": 0.4356158375740051
+    },
+    {
+      "id": "3276",
+      "gt": 25.0,
+      "pred_raw": 1943.6583251953125,
+      "pred_nonnegative": 12878.82421875,
+      "negative_cell_fraction": 0.4783100485801697
+    },
+    {
+      "id": "3277",
+      "gt": 97.0,
+      "pred_raw": -1508.8272705078125,
+      "pred_nonnegative": 8744.154296875,
+      "negative_cell_fraction": 0.4981158375740051
+    },
+    {
+      "id": "3278",
+      "gt": 33.0,
+      "pred_raw": 16888.548828125,
+      "pred_nonnegative": 24074.60546875,
+      "negative_cell_fraction": 0.1899617612361908
+    },
+    {
+      "id": "3279",
+      "gt": 118.0,
+      "pred_raw": 3675.40234375,
+      "pred_nonnegative": 15117.419921875,
+      "negative_cell_fraction": 0.5198037624359131
+    },
+    {
+      "id": "3280",
+      "gt": 0.0,
+      "pred_raw": 3987.52978515625,
+      "pred_nonnegative": 9392.67578125,
+      "negative_cell_fraction": 0.41050633788108826
+    },
+    {
+      "id": "3281",
+      "gt": 428.0,
+      "pred_raw": 10615.046875,
+      "pred_nonnegative": 20381.8671875,
+      "negative_cell_fraction": 0.40371206402778625
+    },
+    {
+      "id": "3282",
+      "gt": 9.0,
+      "pred_raw": 3264.30908203125,
+      "pred_nonnegative": 9356.224609375,
+      "negative_cell_fraction": 0.36922287940979004
+    },
+    {
+      "id": "3283",
+      "gt": 115.0,
+      "pred_raw": 6405.515625,
+      "pred_nonnegative": 22548.77734375,
+      "negative_cell_fraction": 0.5089315176010132
+    },
+    {
+      "id": "3284",
+      "gt": 89.0,
+      "pred_raw": 7927.068359375,
+      "pred_nonnegative": 13453.998046875,
+      "negative_cell_fraction": 0.35210633277893066
+    },
+    {
+      "id": "3285",
+      "gt": 254.0,
+      "pred_raw": -8341.33984375,
+      "pred_nonnegative": 11063.736328125,
+      "negative_cell_fraction": 0.6728113889694214
+    },
+    {
+      "id": "3286",
+      "gt": 248.0,
+      "pred_raw": 6674.2509765625,
+      "pred_nonnegative": 20661.5625,
+      "negative_cell_fraction": 0.47261083126068115
+    },
+    {
+      "id": "3287",
+      "gt": 261.0,
+      "pred_raw": 10982.529296875,
+      "pred_nonnegative": 20622.732421875,
+      "negative_cell_fraction": 0.41634494066238403
+    },
+    {
+      "id": "3288",
+      "gt": 109.0,
+      "pred_raw": 1301.267333984375,
+      "pred_nonnegative": 9653.845703125,
+      "negative_cell_fraction": 0.5120421051979065
+    },
+    {
+      "id": "3289",
+      "gt": 222.0,
+      "pred_raw": -1270.164306640625,
+      "pred_nonnegative": 9056.66015625,
+      "negative_cell_fraction": 0.5727360248565674
+    },
+    {
+      "id": "3290",
+      "gt": 580.0,
+      "pred_raw": 2645.438720703125,
+      "pred_nonnegative": 13608.626953125,
+      "negative_cell_fraction": 0.5046470761299133
+    },
+    {
+      "id": "3291",
+      "gt": 89.0,
+      "pred_raw": 3779.8203125,
+      "pred_nonnegative": 11841.779296875,
+      "negative_cell_fraction": 0.42686888575553894
+    },
+    {
+      "id": "3292",
+      "gt": 294.0,
+      "pred_raw": 14237.0654296875,
+      "pred_nonnegative": 19142.921875,
+      "negative_cell_fraction": 0.28642189502716064
+    },
+    {
+      "id": "3293",
+      "gt": 243.0,
+      "pred_raw": 6178.466796875,
+      "pred_nonnegative": 19562.0390625,
+      "negative_cell_fraction": 0.5552012324333191
+    },
+    {
+      "id": "3294",
+      "gt": 371.0,
+      "pred_raw": 7823.9306640625,
+      "pred_nonnegative": 15108.02734375,
+      "negative_cell_fraction": 0.3917335569858551
+    },
+    {
+      "id": "3295",
+      "gt": 208.0,
+      "pred_raw": -1555.84814453125,
+      "pred_nonnegative": 12240.66015625,
+      "negative_cell_fraction": 0.5456088781356812
+    },
+    {
+      "id": "3296",
+      "gt": 195.0,
+      "pred_raw": 2559.620361328125,
+      "pred_nonnegative": 8240.4755859375,
+      "negative_cell_fraction": 0.5189462304115295
+    },
+    {
+      "id": "3297",
+      "gt": 29.0,
+      "pred_raw": -1050.380615234375,
+      "pred_nonnegative": 10770.58984375,
+      "negative_cell_fraction": 0.4947713315486908
+    },
+    {
+      "id": "3298",
+      "gt": 60.0,
+      "pred_raw": 3280.791259765625,
+      "pred_nonnegative": 11889.791015625,
+      "negative_cell_fraction": 0.4984976053237915
+    },
+    {
+      "id": "3299",
+      "gt": 439.0,
+      "pred_raw": 9566.4306640625,
+      "pred_nonnegative": 17761.337890625,
+      "negative_cell_fraction": 0.3480922281742096
+    },
+    {
+      "id": "3300",
+      "gt": 17.0,
+      "pred_raw": 2193.68994140625,
+      "pred_nonnegative": 12675.830078125,
+      "negative_cell_fraction": 0.5867124199867249
+    },
+    {
+      "id": "3301",
+      "gt": 117.0,
+      "pred_raw": 1155.5228271484375,
+      "pred_nonnegative": 17593.861328125,
+      "negative_cell_fraction": 0.5349177718162537
+    },
+    {
+      "id": "3302",
+      "gt": 147.0,
+      "pred_raw": -2286.9921875,
+      "pred_nonnegative": 9805.36328125,
+      "negative_cell_fraction": 0.5533624887466431
+    },
+    {
+      "id": "3303",
+      "gt": 1357.0,
+      "pred_raw": -12099.572265625,
+      "pred_nonnegative": 9473.1220703125,
+      "negative_cell_fraction": 0.6675771474838257
+    },
+    {
+      "id": "3304",
+      "gt": 622.0,
+      "pred_raw": 1691.63720703125,
+      "pred_nonnegative": 16107.4892578125,
+      "negative_cell_fraction": 0.539982259273529
+    },
+    {
+      "id": "3305",
+      "gt": 153.0,
+      "pred_raw": 3223.12890625,
+      "pred_nonnegative": 13811.2265625,
+      "negative_cell_fraction": 0.4984298646450043
+    },
+    {
+      "id": "3306",
+      "gt": 28.0,
+      "pred_raw": 3548.0927734375,
+      "pred_nonnegative": 11069.353515625,
+      "negative_cell_fraction": 0.40468862652778625
+    },
+    {
+      "id": "3307",
+      "gt": 235.0,
+      "pred_raw": 6534.4404296875,
+      "pred_nonnegative": 27760.640625,
+      "negative_cell_fraction": 0.4957631528377533
+    },
+    {
+      "id": "3308",
+      "gt": 904.0,
+      "pred_raw": 1354.37548828125,
+      "pred_nonnegative": 20527.923828125,
+      "negative_cell_fraction": 0.5220748782157898
+    },
+    {
+      "id": "3309",
+      "gt": 0.0,
+      "pred_raw": 10274.861328125,
+      "pred_nonnegative": 23647.078125,
+      "negative_cell_fraction": 0.41387832164764404
+    },
+    {
+      "id": "3310",
+      "gt": 180.0,
+      "pred_raw": 6069.3203125,
+      "pred_nonnegative": 14361.662109375,
+      "negative_cell_fraction": 0.3442893922328949
+    },
+    {
+      "id": "3311",
+      "gt": 221.0,
+      "pred_raw": 8857.75,
+      "pred_nonnegative": 15828.771484375,
+      "negative_cell_fraction": 0.42631906270980835
+    },
+    {
+      "id": "3312",
+      "gt": 94.0,
+      "pred_raw": 1082.3480224609375,
+      "pred_nonnegative": 10528.4697265625,
+      "negative_cell_fraction": 0.48197701573371887
+    },
+    {
+      "id": "3313",
+      "gt": 343.0,
+      "pred_raw": 5078.888671875,
+      "pred_nonnegative": 9784.8095703125,
+      "negative_cell_fraction": 0.4449840188026428
+    },
+    {
+      "id": "3314",
+      "gt": 157.0,
+      "pred_raw": 787.65771484375,
+      "pred_nonnegative": 10005.9326171875,
+      "negative_cell_fraction": 0.5407245755195618
+    },
+    {
+      "id": "3315",
+      "gt": 832.0,
+      "pred_raw": -1732.728271484375,
+      "pred_nonnegative": 9607.9267578125,
+      "negative_cell_fraction": 0.6762966513633728
+    },
+    {
+      "id": "3316",
+      "gt": 405.0,
+      "pred_raw": 2064.2666015625,
+      "pred_nonnegative": 18643.125,
+      "negative_cell_fraction": 0.6307220458984375
+    },
+    {
+      "id": "3317",
+      "gt": 39.0,
+      "pred_raw": 17993.54296875,
+      "pred_nonnegative": 22316.853515625,
+      "negative_cell_fraction": 0.19307777285575867
+    },
+    {
+      "id": "3318",
+      "gt": 504.0,
+      "pred_raw": 4567.2041015625,
+      "pred_nonnegative": 18631.8203125,
+      "negative_cell_fraction": 0.521240234375
+    },
+    {
+      "id": "3319",
+      "gt": 0.0,
+      "pred_raw": 8559.51953125,
+      "pred_nonnegative": 14933.322265625,
+      "negative_cell_fraction": 0.3513021171092987
+    },
+    {
+      "id": "3320",
+      "gt": 491.0,
+      "pred_raw": -1980.9261474609375,
+      "pred_nonnegative": 11679.259765625,
+      "negative_cell_fraction": 0.6094714999198914
+    },
+    {
+      "id": "3321",
+      "gt": 1088.0,
+      "pred_raw": 14385.2392578125,
+      "pred_nonnegative": 23680.931640625,
+      "negative_cell_fraction": 0.33777689933776855
+    },
+    {
+      "id": "3322",
+      "gt": 331.0,
+      "pred_raw": 7027.703125,
+      "pred_nonnegative": 14509.73046875,
+      "negative_cell_fraction": 0.4627278745174408
+    },
+    {
+      "id": "3323",
+      "gt": 1186.0,
+      "pred_raw": 7362.36279296875,
+      "pred_nonnegative": 17210.625,
+      "negative_cell_fraction": 0.4343290627002716
+    },
+    {
+      "id": "3324",
+      "gt": 111.0,
+      "pred_raw": 2058.984619140625,
+      "pred_nonnegative": 15587.38671875,
+      "negative_cell_fraction": 0.5283559560775757
+    },
+    {
+      "id": "3325",
+      "gt": 75.0,
+      "pred_raw": 5276.318359375,
+      "pred_nonnegative": 16004.818359375,
+      "negative_cell_fraction": 0.5405433177947998
+    },
+    {
+      "id": "3326",
+      "gt": 164.0,
+      "pred_raw": 30728.9921875,
+      "pred_nonnegative": 36241.79296875,
+      "negative_cell_fraction": 0.14501953125
+    },
+    {
+      "id": "3327",
+      "gt": 296.0,
+      "pred_raw": -3253.07666015625,
+      "pred_nonnegative": 11937.826171875,
+      "negative_cell_fraction": 0.5940481424331665
+    },
+    {
+      "id": "3328",
+      "gt": 451.0,
+      "pred_raw": 5991.9296875,
+      "pred_nonnegative": 21071.31640625,
+      "negative_cell_fraction": 0.43609127402305603
+    },
+    {
+      "id": "3329",
+      "gt": 60.0,
+      "pred_raw": 17516.6015625,
+      "pred_nonnegative": 24041.69140625,
+      "negative_cell_fraction": 0.29041945934295654
+    },
+    {
+      "id": "3330",
+      "gt": 107.0,
+      "pred_raw": -5004.154296875,
+      "pred_nonnegative": 12276.244140625,
+      "negative_cell_fraction": 0.6384735107421875
+    },
+    {
+      "id": "3331",
+      "gt": 127.0,
+      "pred_raw": 9992.748046875,
+      "pred_nonnegative": 15110.689453125,
+      "negative_cell_fraction": 0.3174862265586853
+    },
+    {
+      "id": "3332",
+      "gt": 129.0,
+      "pred_raw": 111.4894790649414,
+      "pred_nonnegative": 14294.7421875,
+      "negative_cell_fraction": 0.5699037313461304
+    },
+    {
+      "id": "3333",
+      "gt": 384.0,
+      "pred_raw": 18662.861328125,
+      "pred_nonnegative": 21619.53515625,
+      "negative_cell_fraction": 0.09160807728767395
+    },
+    {
+      "id": "3334",
+      "gt": 51.0,
+      "pred_raw": 1462.835205078125,
+      "pred_nonnegative": 15067.5703125,
+      "negative_cell_fraction": 0.49913132190704346
+    },
+    {
+      "id": "3335",
+      "gt": 0.0,
+      "pred_raw": 4899.197265625,
+      "pred_nonnegative": 11707.3916015625,
+      "negative_cell_fraction": 0.36202046275138855
+    },
+    {
+      "id": "3336",
+      "gt": 125.0,
+      "pred_raw": 1018.23583984375,
+      "pred_nonnegative": 10518.91015625,
+      "negative_cell_fraction": 0.5607223510742188
+    },
+    {
+      "id": "3337",
+      "gt": 1710.0,
+      "pred_raw": 9589.40625,
+      "pred_nonnegative": 17112.251953125,
+      "negative_cell_fraction": 0.29317158460617065
+    },
+    {
+      "id": "3338",
+      "gt": 555.0,
+      "pred_raw": 4368.31005859375,
+      "pred_nonnegative": 17694.85546875,
+      "negative_cell_fraction": 0.4729515016078949
+    },
+    {
+      "id": "3339",
+      "gt": 30.0,
+      "pred_raw": -385.4429626464844,
+      "pred_nonnegative": 5571.0107421875,
+      "negative_cell_fraction": 0.5775212645530701
+    },
+    {
+      "id": "3340",
+      "gt": 108.0,
+      "pred_raw": -4520.32275390625,
+      "pred_nonnegative": 11572.3466796875,
+      "negative_cell_fraction": 0.6254201531410217
+    },
+    {
+      "id": "3341",
+      "gt": 242.0,
+      "pred_raw": 6076.75537109375,
+      "pred_nonnegative": 15972.09375,
+      "negative_cell_fraction": 0.4254632890224457
+    },
+    {
+      "id": "3342",
+      "gt": 17.0,
+      "pred_raw": 8508.09765625,
+      "pred_nonnegative": 29913.48046875,
+      "negative_cell_fraction": 0.4844887852668762
+    },
+    {
+      "id": "3343",
+      "gt": 167.0,
+      "pred_raw": -4087.93115234375,
+      "pred_nonnegative": 10485.2421875,
+      "negative_cell_fraction": 0.6176236867904663
+    },
+    {
+      "id": "3344",
+      "gt": 13.0,
+      "pred_raw": 8255.5322265625,
+      "pred_nonnegative": 18632.40625,
+      "negative_cell_fraction": 0.40869706869125366
+    },
+    {
+      "id": "3345",
+      "gt": 151.0,
+      "pred_raw": 9083.947265625,
+      "pred_nonnegative": 18874.25,
+      "negative_cell_fraction": 0.4262581765651703
+    },
+    {
+      "id": "3346",
+      "gt": 0.0,
+      "pred_raw": 11315.896484375,
+      "pred_nonnegative": 16940.6875,
+      "negative_cell_fraction": 0.3163210153579712
+    },
+    {
+      "id": "3347",
+      "gt": 573.0,
+      "pred_raw": 1560.295166015625,
+      "pred_nonnegative": 16100.400390625,
+      "negative_cell_fraction": 0.5491079092025757
+    },
+    {
+      "id": "3348",
+      "gt": 0.0,
+      "pred_raw": 22444.65625,
+      "pred_nonnegative": 39077.6171875,
+      "negative_cell_fraction": 0.34363821148872375
+    },
+    {
+      "id": "3349",
+      "gt": 786.0,
+      "pred_raw": 4758.11572265625,
+      "pred_nonnegative": 19281.62109375,
+      "negative_cell_fraction": 0.5052435994148254
+    },
+    {
+      "id": "3350",
+      "gt": 44.0,
+      "pred_raw": 21358.310546875,
+      "pred_nonnegative": 26999.009765625,
+      "negative_cell_fraction": 0.24194049835205078
+    },
+    {
+      "id": "3351",
+      "gt": 125.0,
+      "pred_raw": 4277.63525390625,
+      "pred_nonnegative": 15889.8427734375,
+      "negative_cell_fraction": 0.4745076596736908
+    },
+    {
+      "id": "3352",
+      "gt": 26.0,
+      "pred_raw": -321.75457763671875,
+      "pred_nonnegative": 8002.107421875,
+      "negative_cell_fraction": 0.5558403730392456
+    },
+    {
+      "id": "3353",
+      "gt": 7122.0,
+      "pred_raw": 8437.708984375,
+      "pred_nonnegative": 22452.615234375,
+      "negative_cell_fraction": 0.4819774329662323
+    },
+    {
+      "id": "3354",
+      "gt": 43.0,
+      "pred_raw": 725.4174194335938,
+      "pred_nonnegative": 13852.6435546875,
+      "negative_cell_fraction": 0.5503126978874207
+    },
+    {
+      "id": "3355",
+      "gt": 97.0,
+      "pred_raw": -4389.4775390625,
+      "pred_nonnegative": 7227.2705078125,
+      "negative_cell_fraction": 0.5998008847236633
+    },
+    {
+      "id": "3356",
+      "gt": 11.0,
+      "pred_raw": -2072.5361328125,
+      "pred_nonnegative": 9567.724609375,
+      "negative_cell_fraction": 0.5320952534675598
+    },
+    {
+      "id": "3357",
+      "gt": 192.0,
+      "pred_raw": -3275.97705078125,
+      "pred_nonnegative": 6762.04931640625,
+      "negative_cell_fraction": 0.590296745300293
+    },
+    {
+      "id": "3358",
+      "gt": 281.0,
+      "pred_raw": 664.9340209960938,
+      "pred_nonnegative": 11077.537109375,
+      "negative_cell_fraction": 0.5147279500961304
+    },
+    {
+      "id": "3359",
+      "gt": 107.0,
+      "pred_raw": 2030.33642578125,
+      "pred_nonnegative": 7794.01611328125,
+      "negative_cell_fraction": 0.47173261642456055
+    },
+    {
+      "id": "3360",
+      "gt": 639.0,
+      "pred_raw": 14968.0634765625,
+      "pred_nonnegative": 25454.8359375,
+      "negative_cell_fraction": 0.31530478596687317
+    },
+    {
+      "id": "3361",
+      "gt": 702.0,
+      "pred_raw": -7395.341796875,
+      "pred_nonnegative": 19325.814453125,
+      "negative_cell_fraction": 0.614471435546875
+    },
+    {
+      "id": "3362",
+      "gt": 84.0,
+      "pred_raw": 9287.947265625,
+      "pred_nonnegative": 15533.640625,
+      "negative_cell_fraction": 0.3341749906539917
+    },
+    {
+      "id": "3363",
+      "gt": 93.0,
+      "pred_raw": 29700.55078125,
+      "pred_nonnegative": 35957.55078125,
+      "negative_cell_fraction": 0.16579419374465942
+    },
+    {
+      "id": "3364",
+      "gt": 134.0,
+      "pred_raw": 1350.55029296875,
+      "pred_nonnegative": 17425.1328125,
+      "negative_cell_fraction": 0.5124852657318115
+    },
+    {
+      "id": "3365",
+      "gt": 16.0,
+      "pred_raw": -1557.149658203125,
+      "pred_nonnegative": 9780.3173828125,
+      "negative_cell_fraction": 0.45103561878204346
+    },
+    {
+      "id": "3366",
+      "gt": 1713.0,
+      "pred_raw": 15327.10546875,
+      "pred_nonnegative": 29543.60546875,
+      "negative_cell_fraction": 0.4000752866268158
+    },
+    {
+      "id": "3367",
+      "gt": 185.0,
+      "pred_raw": 17778.15625,
+      "pred_nonnegative": 22117.38671875,
+      "negative_cell_fraction": 0.21747857332229614
+    },
+    {
+      "id": "3368",
+      "gt": 22.0,
+      "pred_raw": 8102.08740234375,
+      "pred_nonnegative": 13877.943359375,
+      "negative_cell_fraction": 0.3417571187019348
+    },
+    {
+      "id": "3369",
+      "gt": 105.0,
+      "pred_raw": -3353.21044921875,
+      "pred_nonnegative": 5312.029296875,
+      "negative_cell_fraction": 0.5939991474151611
+    },
+    {
+      "id": "3370",
+      "gt": 372.0,
+      "pred_raw": 6818.7734375,
+      "pred_nonnegative": 19234.19921875,
+      "negative_cell_fraction": 0.4450172483921051
+    },
+    {
+      "id": "3371",
+      "gt": 240.0,
+      "pred_raw": 9901.857421875,
+      "pred_nonnegative": 23373.591796875,
+      "negative_cell_fraction": 0.4330342710018158
+    },
+    {
+      "id": "3372",
+      "gt": 508.0,
+      "pred_raw": 5671.88818359375,
+      "pred_nonnegative": 13972.1748046875,
+      "negative_cell_fraction": 0.37344658374786377
+    },
+    {
+      "id": "3373",
+      "gt": 186.0,
+      "pred_raw": 9658.9560546875,
+      "pred_nonnegative": 21846.798828125,
+      "negative_cell_fraction": 0.39289408922195435
+    },
+    {
+      "id": "3374",
+      "gt": 284.0,
+      "pred_raw": 5790.01025390625,
+      "pred_nonnegative": 20248.39453125,
+      "negative_cell_fraction": 0.4399057626724243
+    },
+    {
+      "id": "3375",
+      "gt": 2947.0,
+      "pred_raw": 25766.314453125,
+      "pred_nonnegative": 31731.9921875,
+      "negative_cell_fraction": 0.19664107263088226
+    },
+    {
+      "id": "3376",
+      "gt": 107.0,
+      "pred_raw": 6418.6953125,
+      "pred_nonnegative": 13355.080078125,
+      "negative_cell_fraction": 0.41842833161354065
+    },
+    {
+      "id": "3377",
+      "gt": 178.0,
+      "pred_raw": 9519.525390625,
+      "pred_nonnegative": 22565.896484375,
+      "negative_cell_fraction": 0.39761075377464294
+    },
+    {
+      "id": "3378",
+      "gt": 49.0,
+      "pred_raw": -1142.7310791015625,
+      "pred_nonnegative": 9547.1484375,
+      "negative_cell_fraction": 0.5703582763671875
+    },
+    {
+      "id": "3379",
+      "gt": 146.0,
+      "pred_raw": 4500.4384765625,
+      "pred_nonnegative": 17312.265625,
+      "negative_cell_fraction": 0.49086761474609375
+    },
+    {
+      "id": "3380",
+      "gt": 0.0,
+      "pred_raw": 11667.7265625,
+      "pred_nonnegative": 20918.68359375,
+      "negative_cell_fraction": 0.3887278437614441
+    },
+    {
+      "id": "3381",
+      "gt": 146.0,
+      "pred_raw": 18343.1171875,
+      "pred_nonnegative": 27444.25390625,
+      "negative_cell_fraction": 0.32075196504592896
+    },
+    {
+      "id": "3382",
+      "gt": 242.0,
+      "pred_raw": -6727.166015625,
+      "pred_nonnegative": 6532.171875,
+      "negative_cell_fraction": 0.6659749150276184
+    },
+    {
+      "id": "3383",
+      "gt": 11.0,
+      "pred_raw": 5440.63134765625,
+      "pred_nonnegative": 15320.455078125,
+      "negative_cell_fraction": 0.44063976407051086
+    },
+    {
+      "id": "3384",
+      "gt": 216.0,
+      "pred_raw": 4960.6142578125,
+      "pred_nonnegative": 17154.779296875,
+      "negative_cell_fraction": 0.48709455132484436
+    },
+    {
+      "id": "3385",
+      "gt": 66.0,
+      "pred_raw": -1162.1068115234375,
+      "pred_nonnegative": 7394.53076171875,
+      "negative_cell_fraction": 0.5304228067398071
+    },
+    {
+      "id": "3386",
+      "gt": 337.0,
+      "pred_raw": 17551.17578125,
+      "pred_nonnegative": 25408.109375,
+      "negative_cell_fraction": 0.2955438494682312
+    },
+    {
+      "id": "3387",
+      "gt": 0.0,
+      "pred_raw": 16293.28125,
+      "pred_nonnegative": 25595.31640625,
+      "negative_cell_fraction": 0.35104167461395264
+    },
+    {
+      "id": "3388",
+      "gt": 43.0,
+      "pred_raw": 1171.2044677734375,
+      "pred_nonnegative": 12408.4677734375,
+      "negative_cell_fraction": 0.5645955801010132
+    },
+    {
+      "id": "3389",
+      "gt": 0.0,
+      "pred_raw": 18241.54296875,
+      "pred_nonnegative": 23377.86328125,
+      "negative_cell_fraction": 0.18708552420139313
+    },
+    {
+      "id": "3390",
+      "gt": 0.0,
+      "pred_raw": -585.06201171875,
+      "pred_nonnegative": 2487.3330078125,
+      "negative_cell_fraction": 0.600755512714386
+    },
+    {
+      "id": "3391",
+      "gt": 125.0,
+      "pred_raw": 1406.07177734375,
+      "pred_nonnegative": 10818.7890625,
+      "negative_cell_fraction": 0.5107478499412537
+    },
+    {
+      "id": "3392",
+      "gt": 131.0,
+      "pred_raw": 510.8836364746094,
+      "pred_nonnegative": 7951.9208984375,
+      "negative_cell_fraction": 0.5841835737228394
+    },
+    {
+      "id": "3393",
+      "gt": 120.0,
+      "pred_raw": 3539.87841796875,
+      "pred_nonnegative": 11525.158203125,
+      "negative_cell_fraction": 0.526562511920929
+    },
+    {
+      "id": "3394",
+      "gt": 417.0,
+      "pred_raw": -11187.66015625,
+      "pred_nonnegative": 7905.60498046875,
+      "negative_cell_fraction": 0.667809784412384
+    },
+    {
+      "id": "3395",
+      "gt": 172.0,
+      "pred_raw": 5225.306640625,
+      "pred_nonnegative": 15246.751953125,
+      "negative_cell_fraction": 0.4964870810508728
+    },
+    {
+      "id": "3396",
+      "gt": 52.0,
+      "pred_raw": 9479.1044921875,
+      "pred_nonnegative": 17498.375,
+      "negative_cell_fraction": 0.350750595331192
+    },
+    {
+      "id": "3397",
+      "gt": 90.0,
+      "pred_raw": 12686.85546875,
+      "pred_nonnegative": 20225.9765625,
+      "negative_cell_fraction": 0.3067825734615326
+    },
+    {
+      "id": "3398",
+      "gt": 958.0,
+      "pred_raw": -3172.77490234375,
+      "pred_nonnegative": 13301.0283203125,
+      "negative_cell_fraction": 0.5899062156677246
+    },
+    {
+      "id": "3399",
+      "gt": 108.0,
+      "pred_raw": 17224.4375,
+      "pred_nonnegative": 35186.18359375,
+      "negative_cell_fraction": 0.4200439453125
+    },
+    {
+      "id": "3400",
+      "gt": 180.0,
+      "pred_raw": -3369.27587890625,
+      "pred_nonnegative": 12309.5732421875,
+      "negative_cell_fraction": 0.58892822265625
+    },
+    {
+      "id": "3401",
+      "gt": 84.0,
+      "pred_raw": 592.216796875,
+      "pred_nonnegative": 9254.44921875,
+      "negative_cell_fraction": 0.6409403681755066
+    },
+    {
+      "id": "3402",
+      "gt": 1448.0,
+      "pred_raw": 4196.10302734375,
+      "pred_nonnegative": 20227.35546875,
+      "negative_cell_fraction": 0.5621650218963623
+    },
+    {
+      "id": "3403",
+      "gt": 300.0,
+      "pred_raw": 490.5741271972656,
+      "pred_nonnegative": 10926.255859375,
+      "negative_cell_fraction": 0.5299895405769348
+    },
+    {
+      "id": "3404",
+      "gt": 43.0,
+      "pred_raw": 7191.7158203125,
+      "pred_nonnegative": 20546.6015625,
+      "negative_cell_fraction": 0.4601338803768158
+    },
+    {
+      "id": "3405",
+      "gt": 259.0,
+      "pred_raw": -4294.771484375,
+      "pred_nonnegative": 8500.9033203125,
+      "negative_cell_fraction": 0.6602029204368591
+    },
+    {
+      "id": "3406",
+      "gt": 86.0,
+      "pred_raw": 11554.21875,
+      "pred_nonnegative": 17572.009765625,
+      "negative_cell_fraction": 0.26037073135375977
+    },
+    {
+      "id": "3407",
+      "gt": 135.0,
+      "pred_raw": 700.9901123046875,
+      "pred_nonnegative": 8127.958984375,
+      "negative_cell_fraction": 0.5662837624549866
+    },
+    {
+      "id": "3408",
+      "gt": 9728.0,
+      "pred_raw": -1906.896728515625,
+      "pred_nonnegative": 20184.83984375,
+      "negative_cell_fraction": 0.583984375
+    },
+    {
+      "id": "3409",
+      "gt": 32.0,
+      "pred_raw": 1957.268798828125,
+      "pred_nonnegative": 12912.83984375,
+      "negative_cell_fraction": 0.469317764043808
+    },
+    {
+      "id": "3410",
+      "gt": 56.0,
+      "pred_raw": -1741.64111328125,
+      "pred_nonnegative": 11116.6923828125,
+      "negative_cell_fraction": 0.4954676032066345
+    },
+    {
+      "id": "3411",
+      "gt": 109.0,
+      "pred_raw": 12865.2041015625,
+      "pred_nonnegative": 18384.40234375,
+      "negative_cell_fraction": 0.247711181640625
+    },
+    {
+      "id": "3412",
+      "gt": 43.0,
+      "pred_raw": -6193.2109375,
+      "pred_nonnegative": 7948.787109375,
+      "negative_cell_fraction": 0.5779092311859131
+    },
+    {
+      "id": "3413",
+      "gt": 81.0,
+      "pred_raw": 5079.41015625,
+      "pred_nonnegative": 11611.49609375,
+      "negative_cell_fraction": 0.4055759906768799
+    },
+    {
+      "id": "3414",
+      "gt": 0.0,
+      "pred_raw": 7775.1640625,
+      "pred_nonnegative": 22810.861328125,
+      "negative_cell_fraction": 0.4587010145187378
+    },
+    {
+      "id": "3415",
+      "gt": 17.0,
+      "pred_raw": 224.6883544921875,
+      "pred_nonnegative": 8182.291015625,
+      "negative_cell_fraction": 0.4247182309627533
+    },
+    {
+      "id": "3416",
+      "gt": 61.0,
+      "pred_raw": 3255.576416015625,
+      "pred_nonnegative": 16891.6015625,
+      "negative_cell_fraction": 0.5076762437820435
+    },
+    {
+      "id": "3417",
+      "gt": 56.0,
+      "pred_raw": 26032.86328125,
+      "pred_nonnegative": 35595.40234375,
+      "negative_cell_fraction": 0.3095192015171051
+    },
+    {
+      "id": "3418",
+      "gt": 351.0,
+      "pred_raw": 886.122802734375,
+      "pred_nonnegative": 11067.1953125,
+      "negative_cell_fraction": 0.4907124936580658
+    },
+    {
+      "id": "3419",
+      "gt": 37.0,
+      "pred_raw": 14857.0341796875,
+      "pred_nonnegative": 29387.794921875,
+      "negative_cell_fraction": 0.4190317988395691
+    },
+    {
+      "id": "3420",
+      "gt": 83.0,
+      "pred_raw": -4744.798828125,
+      "pred_nonnegative": 12362.814453125,
+      "negative_cell_fraction": 0.6377207636833191
+    },
+    {
+      "id": "3421",
+      "gt": 165.0,
+      "pred_raw": 7223.2255859375,
+      "pred_nonnegative": 19965.6640625,
+      "negative_cell_fraction": 0.4722304344177246
+    },
+    {
+      "id": "3422",
+      "gt": 0.0,
+      "pred_raw": 2307.04931640625,
+      "pred_nonnegative": 11413.251953125,
+      "negative_cell_fraction": 0.45457765460014343
+    },
+    {
+      "id": "3423",
+      "gt": 0.0,
+      "pred_raw": 21723.48828125,
+      "pred_nonnegative": 28379.3828125,
+      "negative_cell_fraction": 0.254150390625
+    },
+    {
+      "id": "3424",
+      "gt": 37.0,
+      "pred_raw": 22428.826171875,
+      "pred_nonnegative": 37066.15234375,
+      "negative_cell_fraction": 0.3951670527458191
+    },
+    {
+      "id": "3425",
+      "gt": 62.0,
+      "pred_raw": -5144.40087890625,
+      "pred_nonnegative": 10739.498046875,
+      "negative_cell_fraction": 0.6552734375
+    },
+    {
+      "id": "3426",
+      "gt": 50.0,
+      "pred_raw": -826.6578369140625,
+      "pred_nonnegative": 14022.9072265625,
+      "negative_cell_fraction": 0.5170186758041382
+    },
+    {
+      "id": "3427",
+      "gt": 8.0,
+      "pred_raw": -380.80126953125,
+      "pred_nonnegative": 8824.291015625,
+      "negative_cell_fraction": 0.5612736344337463
+    },
+    {
+      "id": "3428",
+      "gt": 177.0,
+      "pred_raw": -945.9907836914062,
+      "pred_nonnegative": 12502.1865234375,
+      "negative_cell_fraction": 0.5451376438140869
+    },
+    {
+      "id": "3429",
+      "gt": 681.0,
+      "pred_raw": 999.267578125,
+      "pred_nonnegative": 15422.3046875,
+      "negative_cell_fraction": 0.5571175217628479
+    },
+    {
+      "id": "3430",
+      "gt": 180.0,
+      "pred_raw": 4288.1494140625,
+      "pred_nonnegative": 12338.244140625,
+      "negative_cell_fraction": 0.49824485182762146
+    },
+    {
+      "id": "3431",
+      "gt": 44.0,
+      "pred_raw": 6880.8662109375,
+      "pred_nonnegative": 19726.32421875,
+      "negative_cell_fraction": 0.40790221095085144
+    },
+    {
+      "id": "3432",
+      "gt": 0.0,
+      "pred_raw": 4629.2177734375,
+      "pred_nonnegative": 5415.54833984375,
+      "negative_cell_fraction": 0.22719906270503998
+    },
+    {
+      "id": "3433",
+      "gt": 44.0,
+      "pred_raw": -1263.8980712890625,
+      "pred_nonnegative": 9267.60546875,
+      "negative_cell_fraction": 0.5359011292457581
+    },
+    {
+      "id": "3434",
+      "gt": 1619.0,
+      "pred_raw": -5436.30859375,
+      "pred_nonnegative": 12123.603515625,
+      "negative_cell_fraction": 0.6074015498161316
+    },
+    {
+      "id": "3435",
+      "gt": 22.0,
+      "pred_raw": 9911.8857421875,
+      "pred_nonnegative": 20519.94921875,
+      "negative_cell_fraction": 0.396160751581192
+    },
+    {
+      "id": "3436",
+      "gt": 221.0,
+      "pred_raw": 896.514892578125,
+      "pred_nonnegative": 9645.51171875,
+      "negative_cell_fraction": 0.4651276469230652
+    },
+    {
+      "id": "3437",
+      "gt": 282.0,
+      "pred_raw": -4122.626953125,
+      "pred_nonnegative": 17317.33203125,
+      "negative_cell_fraction": 0.5933736562728882
+    },
+    {
+      "id": "3438",
+      "gt": 126.0,
+      "pred_raw": 215.6948699951172,
+      "pred_nonnegative": 7964.15625,
+      "negative_cell_fraction": 0.5894684791564941
+    },
+    {
+      "id": "3439",
+      "gt": 272.0,
+      "pred_raw": 3571.97265625,
+      "pred_nonnegative": 11819.572265625,
+      "negative_cell_fraction": 0.42984071373939514
+    },
+    {
+      "id": "3440",
+      "gt": 311.0,
+      "pred_raw": 1817.746826171875,
+      "pred_nonnegative": 9098.0966796875,
+      "negative_cell_fraction": 0.4848320782184601
+    },
+    {
+      "id": "3441",
+      "gt": 182.0,
+      "pred_raw": 2998.723388671875,
+      "pred_nonnegative": 17167.44921875,
+      "negative_cell_fraction": 0.4506683349609375
+    },
+    {
+      "id": "3442",
+      "gt": 37.0,
+      "pred_raw": 9650.544921875,
+      "pred_nonnegative": 21417.484375,
+      "negative_cell_fraction": 0.43072083592414856
+    },
+    {
+      "id": "3443",
+      "gt": 556.0,
+      "pred_raw": 852.8041381835938,
+      "pred_nonnegative": 12582.080078125,
+      "negative_cell_fraction": 0.5554937124252319
+    },
+    {
+      "id": "3444",
+      "gt": 438.0,
+      "pred_raw": 3261.35498046875,
+      "pred_nonnegative": 15229.5068359375,
+      "negative_cell_fraction": 0.47703373432159424
+    },
+    {
+      "id": "3445",
+      "gt": 514.0,
+      "pred_raw": 7307.375,
+      "pred_nonnegative": 17883.05078125,
+      "negative_cell_fraction": 0.41296103596687317
+    },
+    {
+      "id": "3446",
+      "gt": 0.0,
+      "pred_raw": -3454.768310546875,
+      "pred_nonnegative": 9316.279296875,
+      "negative_cell_fraction": 0.6215380430221558
+    },
+    {
+      "id": "3447",
+      "gt": 0.0,
+      "pred_raw": -486.9764099121094,
+      "pred_nonnegative": 14304.72265625,
+      "negative_cell_fraction": 0.5282618999481201
+    },
+    {
+      "id": "3448",
+      "gt": 79.0,
+      "pred_raw": -4957.86962890625,
+      "pred_nonnegative": 10664.751953125,
+      "negative_cell_fraction": 0.6258119344711304
+    },
+    {
+      "id": "3449",
+      "gt": 138.0,
+      "pred_raw": 8206.0732421875,
+      "pred_nonnegative": 15856.505859375,
+      "negative_cell_fraction": 0.33980318903923035
+    },
+    {
+      "id": "3450",
+      "gt": 15.0,
+      "pred_raw": 5983.072265625,
+      "pred_nonnegative": 12693.0654296875,
+      "negative_cell_fraction": 0.3432981073856354
+    },
+    {
+      "id": "3451",
+      "gt": 338.0,
+      "pred_raw": 16772.35546875,
+      "pred_nonnegative": 26893.69140625,
+      "negative_cell_fraction": 0.33515965938568115
+    },
+    {
+      "id": "3452",
+      "gt": 168.0,
+      "pred_raw": 3794.0185546875,
+      "pred_nonnegative": 10924.1572265625,
+      "negative_cell_fraction": 0.4460631310939789
+    },
+    {
+      "id": "3453",
+      "gt": 250.0,
+      "pred_raw": 5059.765625,
+      "pred_nonnegative": 14042.5078125,
+      "negative_cell_fraction": 0.43596917390823364
+    },
+    {
+      "id": "3454",
+      "gt": 131.0,
+      "pred_raw": 809.682861328125,
+      "pred_nonnegative": 10824.439453125,
+      "negative_cell_fraction": 0.5313862562179565
+    },
+    {
+      "id": "3455",
+      "gt": 377.0,
+      "pred_raw": 2635.553955078125,
+      "pred_nonnegative": 13781.07421875,
+      "negative_cell_fraction": 0.4978765547275543
+    },
+    {
+      "id": "3456",
+      "gt": 160.0,
+      "pred_raw": 18306.40625,
+      "pred_nonnegative": 22623.19921875,
+      "negative_cell_fraction": 0.2013557106256485
+    },
+    {
+      "id": "3457",
+      "gt": 416.0,
+      "pred_raw": -4100.1337890625,
+      "pred_nonnegative": 12726.8857421875,
+      "negative_cell_fraction": 0.6543375849723816
+    },
+    {
+      "id": "3458",
+      "gt": 576.0,
+      "pred_raw": 4378.73486328125,
+      "pred_nonnegative": 19454.0234375,
+      "negative_cell_fraction": 0.4746740758419037
+    },
+    {
+      "id": "3459",
+      "gt": 173.0,
+      "pred_raw": -6978.181640625,
+      "pred_nonnegative": 9580.3212890625,
+      "negative_cell_fraction": 0.6529853343963623
+    },
+    {
+      "id": "3460",
+      "gt": 722.0,
+      "pred_raw": 15247.626953125,
+      "pred_nonnegative": 29977.22265625,
+      "negative_cell_fraction": 0.4044075608253479
+    },
+    {
+      "id": "3461",
+      "gt": 527.0,
+      "pred_raw": 2443.16650390625,
+      "pred_nonnegative": 20294.90234375,
+      "negative_cell_fraction": 0.49578857421875
+    },
+    {
+      "id": "3462",
+      "gt": 241.0,
+      "pred_raw": 1675.4564208984375,
+      "pred_nonnegative": 7575.453125,
+      "negative_cell_fraction": 0.4340536296367645
+    },
+    {
+      "id": "3463",
+      "gt": 19.0,
+      "pred_raw": -6243.8564453125,
+      "pred_nonnegative": 7752.62353515625,
+      "negative_cell_fraction": 0.6609548330307007
+    },
+    {
+      "id": "3464",
+      "gt": 102.0,
+      "pred_raw": 3685.434326171875,
+      "pred_nonnegative": 17541.44921875,
+      "negative_cell_fraction": 0.49996593594551086
+    },
+    {
+      "id": "3465",
+      "gt": 35.0,
+      "pred_raw": 4285.9638671875,
+      "pred_nonnegative": 15098.744140625,
+      "negative_cell_fraction": 0.47208404541015625
+    },
+    {
+      "id": "3466",
+      "gt": 175.0,
+      "pred_raw": 526.0205688476562,
+      "pred_nonnegative": 13896.7109375,
+      "negative_cell_fraction": 0.5096691250801086
+    },
+    {
+      "id": "3467",
+      "gt": 224.0,
+      "pred_raw": 12215.384765625,
+      "pred_nonnegative": 22822.93359375,
+      "negative_cell_fraction": 0.3809255063533783
+    },
+    {
+      "id": "3468",
+      "gt": 506.0,
+      "pred_raw": 803.11865234375,
+      "pred_nonnegative": 18509.857421875,
+      "negative_cell_fraction": 0.5359504222869873
+    },
+    {
+      "id": "3469",
+      "gt": 72.0,
+      "pred_raw": -1016.089111328125,
+      "pred_nonnegative": 6796.88134765625,
+      "negative_cell_fraction": 0.5756184458732605
+    },
+    {
+      "id": "3470",
+      "gt": 114.0,
+      "pred_raw": 2602.364013671875,
+      "pred_nonnegative": 12925.296875,
+      "negative_cell_fraction": 0.5114385485649109
+    },
+    {
+      "id": "3471",
+      "gt": 814.0,
+      "pred_raw": 3091.876953125,
+      "pred_nonnegative": 19307.34375,
+      "negative_cell_fraction": 0.5192522406578064
+    },
+    {
+      "id": "3472",
+      "gt": 195.0,
+      "pred_raw": 2581.029052734375,
+      "pred_nonnegative": 10987.7529296875,
+      "negative_cell_fraction": 0.4423162341117859
+    },
+    {
+      "id": "3473",
+      "gt": 127.0,
+      "pred_raw": -739.8840942382812,
+      "pred_nonnegative": 13384.13671875,
+      "negative_cell_fraction": 0.5775572061538696
+    },
+    {
+      "id": "3474",
+      "gt": 302.0,
+      "pred_raw": -807.6002807617188,
+      "pred_nonnegative": 11144.234375,
+      "negative_cell_fraction": 0.6201578974723816
+    },
+    {
+      "id": "3475",
+      "gt": 175.0,
+      "pred_raw": 3431.6396484375,
+      "pred_nonnegative": 9594.8984375,
+      "negative_cell_fraction": 0.42630210518836975
+    },
+    {
+      "id": "3476",
+      "gt": 5.0,
+      "pred_raw": 6553.7177734375,
+      "pred_nonnegative": 12151.9130859375,
+      "negative_cell_fraction": 0.48030203580856323
+    },
+    {
+      "id": "3477",
+      "gt": 103.0,
+      "pred_raw": -3316.144287109375,
+      "pred_nonnegative": 8691.037109375,
+      "negative_cell_fraction": 0.5755055546760559
+    },
+    {
+      "id": "3478",
+      "gt": 146.0,
+      "pred_raw": 438.45330810546875,
+      "pred_nonnegative": 10363.525390625,
+      "negative_cell_fraction": 0.5593545436859131
+    },
+    {
+      "id": "3479",
+      "gt": 22.0,
+      "pred_raw": 1205.233154296875,
+      "pred_nonnegative": 12398.71875,
+      "negative_cell_fraction": 0.5254814624786377
+    },
+    {
+      "id": "3480",
+      "gt": 182.0,
+      "pred_raw": -4525.62353515625,
+      "pred_nonnegative": 8954.2333984375,
+      "negative_cell_fraction": 0.6307129263877869
+    },
+    {
+      "id": "3481",
+      "gt": 358.0,
+      "pred_raw": 13272.416015625,
+      "pred_nonnegative": 21206.619140625,
+      "negative_cell_fraction": 0.3253175616264343
+    },
+    {
+      "id": "3482",
+      "gt": 0.0,
+      "pred_raw": 12812.548828125,
+      "pred_nonnegative": 22757.85546875,
+      "negative_cell_fraction": 0.3750852644443512
+    },
+    {
+      "id": "3483",
+      "gt": 578.0,
+      "pred_raw": 9127.0703125,
+      "pred_nonnegative": 19977.9375,
+      "negative_cell_fraction": 0.4078965187072754
+    },
+    {
+      "id": "3484",
+      "gt": 126.0,
+      "pred_raw": 4210.421875,
+      "pred_nonnegative": 15904.373046875,
+      "negative_cell_fraction": 0.4554175138473511
+    },
+    {
+      "id": "3485",
+      "gt": 230.0,
+      "pred_raw": 13397.5927734375,
+      "pred_nonnegative": 19598.869140625,
+      "negative_cell_fraction": 0.4736839234828949
+    },
+    {
+      "id": "3486",
+      "gt": 27.0,
+      "pred_raw": -6348.6279296875,
+      "pred_nonnegative": 7893.93359375,
+      "negative_cell_fraction": 0.6344306468963623
+    },
+    {
+      "id": "3487",
+      "gt": 0.0,
+      "pred_raw": 1589.2440185546875,
+      "pred_nonnegative": 11892.1796875,
+      "negative_cell_fraction": 0.5232035517692566
+    },
+    {
+      "id": "3488",
+      "gt": 179.0,
+      "pred_raw": 7403.8642578125,
+      "pred_nonnegative": 12574.23828125,
+      "negative_cell_fraction": 0.3031715452671051
+    },
+    {
+      "id": "3489",
+      "gt": 65.0,
+      "pred_raw": 5387.5869140625,
+      "pred_nonnegative": 16104.5087890625,
+      "negative_cell_fraction": 0.4421670734882355
+    },
+    {
+      "id": "3490",
+      "gt": 234.0,
+      "pred_raw": -4222.43359375,
+      "pred_nonnegative": 11282.009765625,
+      "negative_cell_fraction": 0.635528564453125
+    },
+    {
+      "id": "3491",
+      "gt": 64.0,
+      "pred_raw": 4271.9990234375,
+      "pred_nonnegative": 13162.5302734375,
+      "negative_cell_fraction": 0.43906691670417786
+    },
+    {
+      "id": "3492",
+      "gt": 16.0,
+      "pred_raw": 2168.380615234375,
+      "pred_nonnegative": 13510.517578125,
+      "negative_cell_fraction": 0.536651611328125
+    },
+    {
+      "id": "3493",
+      "gt": 171.0,
+      "pred_raw": -1188.854248046875,
+      "pred_nonnegative": 9974.59375,
+      "negative_cell_fraction": 0.5690416097640991
+    },
+    {
+      "id": "3494",
+      "gt": 11.0,
+      "pred_raw": 7144.54638671875,
+      "pred_nonnegative": 16341.9853515625,
+      "negative_cell_fraction": 0.3790954649448395
+    },
+    {
+      "id": "3495",
+      "gt": 360.0,
+      "pred_raw": -5475.3427734375,
+      "pred_nonnegative": 14049.67578125,
+      "negative_cell_fraction": 0.5873908400535583
+    },
+    {
+      "id": "3496",
+      "gt": 313.0,
+      "pred_raw": 13266.7001953125,
+      "pred_nonnegative": 20977.69140625,
+      "negative_cell_fraction": 0.339520126581192
+    },
+    {
+      "id": "3497",
+      "gt": 109.0,
+      "pred_raw": -4309.53955078125,
+      "pred_nonnegative": 8519.390625,
+      "negative_cell_fraction": 0.6143305897712708
+    },
+    {
+      "id": "3498",
+      "gt": 87.0,
+      "pred_raw": -2511.388671875,
+      "pred_nonnegative": 10588.27734375,
+      "negative_cell_fraction": 0.5441837906837463
+    },
+    {
+      "id": "3499",
+      "gt": 11.0,
+      "pred_raw": -9321.541015625,
+      "pred_nonnegative": 7577.59130859375,
+      "negative_cell_fraction": 0.6746877431869507
+    },
+    {
+      "id": "3500",
+      "gt": 339.0,
+      "pred_raw": 3892.123291015625,
+      "pred_nonnegative": 9613.2177734375,
+      "negative_cell_fraction": 0.39162659645080566
+    },
+    {
+      "id": "3501",
+      "gt": 141.0,
+      "pred_raw": 13887.8828125,
+      "pred_nonnegative": 23780.564453125,
+      "negative_cell_fraction": 0.3091941475868225
+    },
+    {
+      "id": "3502",
+      "gt": 137.0,
+      "pred_raw": -3233.9853515625,
+      "pred_nonnegative": 11477.798828125,
+      "negative_cell_fraction": 0.5742901563644409
+    },
+    {
+      "id": "3503",
+      "gt": 0.0,
+      "pred_raw": 330.5303039550781,
+      "pred_nonnegative": 2382.062255859375,
+      "negative_cell_fraction": 0.49173179268836975
+    },
+    {
+      "id": "3504",
+      "gt": 773.0,
+      "pred_raw": 10054.361328125,
+      "pred_nonnegative": 22587.384765625,
+      "negative_cell_fraction": 0.4225476086139679
+    },
+    {
+      "id": "3505",
+      "gt": 46.0,
+      "pred_raw": 6187.89501953125,
+      "pred_nonnegative": 12620.009765625,
+      "negative_cell_fraction": 0.34746888279914856
+    },
+    {
+      "id": "3506",
+      "gt": 50.0,
+      "pred_raw": 3087.508544921875,
+      "pred_nonnegative": 9395.9375,
+      "negative_cell_fraction": 0.4653916358947754
+    },
+    {
+      "id": "3507",
+      "gt": 107.0,
+      "pred_raw": 3300.791015625,
+      "pred_nonnegative": 10505.796875,
+      "negative_cell_fraction": 0.40644916892051697
+    },
+    {
+      "id": "3508",
+      "gt": 1138.0,
+      "pred_raw": 10424.517578125,
+      "pred_nonnegative": 16400.451171875,
+      "negative_cell_fraction": 0.3754781186580658
+    },
+    {
+      "id": "3509",
+      "gt": 0.0,
+      "pred_raw": 5808.5390625,
+      "pred_nonnegative": 29414.021484375,
+      "negative_cell_fraction": 0.4556685984134674
+    },
+    {
+      "id": "3510",
+      "gt": 131.0,
+      "pred_raw": -416.94732666015625,
+      "pred_nonnegative": 5255.5126953125,
+      "negative_cell_fraction": 0.6009207963943481
+    },
+    {
+      "id": "3511",
+      "gt": 126.0,
+      "pred_raw": 806.65283203125,
+      "pred_nonnegative": 20548.390625,
+      "negative_cell_fraction": 0.52880859375
+    },
+    {
+      "id": "3512",
+      "gt": 87.0,
+      "pred_raw": 1542.82373046875,
+      "pred_nonnegative": 9966.9873046875,
+      "negative_cell_fraction": 0.5207950472831726
+    },
+    {
+      "id": "3513",
+      "gt": 142.0,
+      "pred_raw": 8820.2802734375,
+      "pred_nonnegative": 25033.94140625,
+      "negative_cell_fraction": 0.5107932686805725
+    },
+    {
+      "id": "3514",
+      "gt": 75.0,
+      "pred_raw": 22199.66796875,
+      "pred_nonnegative": 27499.150390625,
+      "negative_cell_fraction": 0.2142769694328308
+    },
+    {
+      "id": "3515",
+      "gt": 537.0,
+      "pred_raw": 4413.9375,
+      "pred_nonnegative": 7429.25537109375,
+      "negative_cell_fraction": 0.4007839560508728
+    },
+    {
+      "id": "3516",
+      "gt": 126.0,
+      "pred_raw": -1779.35400390625,
+      "pred_nonnegative": 9629.2763671875,
+      "negative_cell_fraction": 0.64813232421875
+    },
+    {
+      "id": "3517",
+      "gt": 115.0,
+      "pred_raw": 12900.2001953125,
+      "pred_nonnegative": 19593.310546875,
+      "negative_cell_fraction": 0.2622354328632355
+    },
+    {
+      "id": "3518",
+      "gt": 121.0,
+      "pred_raw": 14856.400390625,
+      "pred_nonnegative": 19647.78125,
+      "negative_cell_fraction": 0.2051544189453125
+    },
+    {
+      "id": "3519",
+      "gt": 195.0,
+      "pred_raw": 1851.40625,
+      "pred_nonnegative": 9218.4033203125,
+      "negative_cell_fraction": 0.4224418103694916
+    },
+    {
+      "id": "3520",
+      "gt": 11.0,
+      "pred_raw": 6829.94482421875,
+      "pred_nonnegative": 11516.939453125,
+      "negative_cell_fraction": 0.31495144963264465
+    },
+    {
+      "id": "3521",
+      "gt": 619.0,
+      "pred_raw": 10247.5634765625,
+      "pred_nonnegative": 18291.490234375,
+      "negative_cell_fraction": 0.3966335654258728
+    },
+    {
+      "id": "3522",
+      "gt": 541.0,
+      "pred_raw": 508.3553161621094,
+      "pred_nonnegative": 9919.314453125,
+      "negative_cell_fraction": 0.5101953148841858
+    },
+    {
+      "id": "3523",
+      "gt": 1188.0,
+      "pred_raw": 2492.609375,
+      "pred_nonnegative": 15709.923828125,
+      "negative_cell_fraction": 0.5148811936378479
+    },
+    {
+      "id": "3524",
+      "gt": 592.0,
+      "pred_raw": 9368.5390625,
+      "pred_nonnegative": 17430.5390625,
+      "negative_cell_fraction": 0.3236793577671051
+    },
+    {
+      "id": "3525",
+      "gt": 2670.0,
+      "pred_raw": 5980.18408203125,
+      "pred_nonnegative": 23301.341796875,
+      "negative_cell_fraction": 0.5306594967842102
+    },
+    {
+      "id": "3526",
+      "gt": 13.0,
+      "pred_raw": 6671.4208984375,
+      "pred_nonnegative": 16158.6005859375,
+      "negative_cell_fraction": 0.4446084797382355
+    },
+    {
+      "id": "3527",
+      "gt": 765.0,
+      "pred_raw": 6675.3466796875,
+      "pred_nonnegative": 19831.228515625,
+      "negative_cell_fraction": 0.44476744532585144
+    },
+    {
+      "id": "3528",
+      "gt": 0.0,
+      "pred_raw": 2987.091064453125,
+      "pred_nonnegative": 14698.732421875,
+      "negative_cell_fraction": 0.56268310546875
+    },
+    {
+      "id": "3529",
+      "gt": 182.0,
+      "pred_raw": -629.8759765625,
+      "pred_nonnegative": 12971.005859375,
+      "negative_cell_fraction": 0.5521041750907898
+    },
+    {
+      "id": "3530",
+      "gt": 1479.0,
+      "pred_raw": 10590.2978515625,
+      "pred_nonnegative": 21500.025390625,
+      "negative_cell_fraction": 0.353554904460907
+    },
+    {
+      "id": "3531",
+      "gt": 182.0,
+      "pred_raw": 6032.9638671875,
+      "pred_nonnegative": 14084.2412109375,
+      "negative_cell_fraction": 0.38581496477127075
+    },
+    {
+      "id": "3532",
+      "gt": 252.0,
+      "pred_raw": 10459.6865234375,
+      "pred_nonnegative": 17935.84765625,
+      "negative_cell_fraction": 0.3222249448299408
+    },
+    {
+      "id": "3533",
+      "gt": 134.0,
+      "pred_raw": 9490.6123046875,
+      "pred_nonnegative": 17535.47265625,
+      "negative_cell_fraction": 0.37774011492729187
+    },
+    {
+      "id": "3534",
+      "gt": 65.0,
+      "pred_raw": 14157.2119140625,
+      "pred_nonnegative": 25406.15625,
+      "negative_cell_fraction": 0.3733534812927246
+    },
+    {
+      "id": "3535",
+      "gt": 436.0,
+      "pred_raw": -5052.7265625,
+      "pred_nonnegative": 11097.3828125,
+      "negative_cell_fraction": 0.5989900827407837
+    },
+    {
+      "id": "3536",
+      "gt": 1395.0,
+      "pred_raw": -4377.7314453125,
+      "pred_nonnegative": 12990.5205078125,
+      "negative_cell_fraction": 0.6303048133850098
+    },
+    {
+      "id": "3537",
+      "gt": 456.0,
+      "pred_raw": 7246.39208984375,
+      "pred_nonnegative": 12864.6953125,
+      "negative_cell_fraction": 0.3700408935546875
+    },
+    {
+      "id": "3538",
+      "gt": 275.0,
+      "pred_raw": 6253.08203125,
+      "pred_nonnegative": 14749.77734375,
+      "negative_cell_fraction": 0.4194466173648834
+    },
+    {
+      "id": "3539",
+      "gt": 24.0,
+      "pred_raw": 1966.0943603515625,
+      "pred_nonnegative": 14599.27734375,
+      "negative_cell_fraction": 0.6283060908317566
+    },
+    {
+      "id": "3540",
+      "gt": 60.0,
+      "pred_raw": 2905.20703125,
+      "pred_nonnegative": 12629.1611328125,
+      "negative_cell_fraction": 0.4827263355255127
+    },
+    {
+      "id": "3541",
+      "gt": 203.0,
+      "pred_raw": -3664.20654296875,
+      "pred_nonnegative": 10556.9453125,
+      "negative_cell_fraction": 0.6027425527572632
+    },
+    {
+      "id": "3542",
+      "gt": 56.0,
+      "pred_raw": -4619.8056640625,
+      "pred_nonnegative": 9135.6484375,
+      "negative_cell_fraction": 0.6158434152603149
+    },
+    {
+      "id": "3543",
+      "gt": 27.0,
+      "pred_raw": 10633.3876953125,
+      "pred_nonnegative": 24014.908203125,
+      "negative_cell_fraction": 0.4231669306755066
+    },
+    {
+      "id": "3544",
+      "gt": 47.0,
+      "pred_raw": 3980.637939453125,
+      "pred_nonnegative": 14148.458984375,
+      "negative_cell_fraction": 0.42953988909721375
+    },
+    {
+      "id": "3545",
+      "gt": 129.0,
+      "pred_raw": 1595.8150634765625,
+      "pred_nonnegative": 10240.1279296875,
+      "negative_cell_fraction": 0.3996378779411316
+    },
+    {
+      "id": "3546",
+      "gt": 72.0,
+      "pred_raw": 21113.546875,
+      "pred_nonnegative": 25245.19140625,
+      "negative_cell_fraction": 0.19547335803508759
+    },
+    {
+      "id": "3547",
+      "gt": 113.0,
+      "pred_raw": 8888.1650390625,
+      "pred_nonnegative": 13247.779296875,
+      "negative_cell_fraction": 0.2955729365348816
+    },
+    {
+      "id": "3548",
+      "gt": 6.0,
+      "pred_raw": 1836.7021484375,
+      "pred_nonnegative": 7275.953125,
+      "negative_cell_fraction": 0.4207390248775482
+    },
+    {
+      "id": "3549",
+      "gt": 802.0,
+      "pred_raw": 14394.703125,
+      "pred_nonnegative": 20968.5625,
+      "negative_cell_fraction": 0.2408532351255417
+    },
+    {
+      "id": "3550",
+      "gt": 80.0,
+      "pred_raw": -2103.70361328125,
+      "pred_nonnegative": 6539.76171875,
+      "negative_cell_fraction": 0.5528714656829834
+    },
+    {
+      "id": "3551",
+      "gt": 84.0,
+      "pred_raw": -416.9933776855469,
+      "pred_nonnegative": 11186.568359375,
+      "negative_cell_fraction": 0.5220588445663452
+    },
+    {
+      "id": "3552",
+      "gt": 108.0,
+      "pred_raw": 79.55015563964844,
+      "pred_nonnegative": 15968.919921875,
+      "negative_cell_fraction": 0.5507696866989136
+    },
+    {
+      "id": "3553",
+      "gt": 114.0,
+      "pred_raw": 6515.1279296875,
+      "pred_nonnegative": 20230.4765625,
+      "negative_cell_fraction": 0.4655023515224457
+    },
+    {
+      "id": "3554",
+      "gt": 174.0,
+      "pred_raw": 8442.69140625,
+      "pred_nonnegative": 15634.8125,
+      "negative_cell_fraction": 0.3805721700191498
+    },
+    {
+      "id": "3555",
+      "gt": 25.0,
+      "pred_raw": 4586.56640625,
+      "pred_nonnegative": 22277.01953125,
+      "negative_cell_fraction": 0.4912516474723816
+    },
+    {
+      "id": "3556",
+      "gt": 83.0,
+      "pred_raw": -2626.420654296875,
+      "pred_nonnegative": 14110.87890625,
+      "negative_cell_fraction": 0.6178080439567566
+    },
+    {
+      "id": "3557",
+      "gt": 0.0,
+      "pred_raw": 10510.4228515625,
+      "pred_nonnegative": 15630.431640625,
+      "negative_cell_fraction": 0.23940934240818024
+    },
+    {
+      "id": "3558",
+      "gt": 120.0,
+      "pred_raw": 1538.906494140625,
+      "pred_nonnegative": 9833.03515625,
+      "negative_cell_fraction": 0.49227267503738403
+    },
+    {
+      "id": "3559",
+      "gt": 327.0,
+      "pred_raw": 6618.11865234375,
+      "pred_nonnegative": 12864.443359375,
+      "negative_cell_fraction": 0.40236422419548035
+    },
+    {
+      "id": "3560",
+      "gt": 181.0,
+      "pred_raw": -9345.6328125,
+      "pred_nonnegative": 5467.88720703125,
+      "negative_cell_fraction": 0.72210693359375
+    },
+    {
+      "id": "3561",
+      "gt": 102.0,
+      "pred_raw": 5990.8740234375,
+      "pred_nonnegative": 15604.013671875,
+      "negative_cell_fraction": 0.44669121503829956
+    },
+    {
+      "id": "3562",
+      "gt": 185.0,
+      "pred_raw": -3037.86474609375,
+      "pred_nonnegative": 4764.93505859375,
+      "negative_cell_fraction": 0.607210636138916
+    },
+    {
+      "id": "3563",
+      "gt": 857.0,
+      "pred_raw": 9968.7666015625,
+      "pred_nonnegative": 13348.4189453125,
+      "negative_cell_fraction": 0.21278320252895355
+    },
+    {
+      "id": "3564",
+      "gt": 5.0,
+      "pred_raw": -5584.0029296875,
+      "pred_nonnegative": 8113.14111328125,
+      "negative_cell_fraction": 0.6254323720932007
+    },
+    {
+      "id": "3565",
+      "gt": 132.0,
+      "pred_raw": 1709.414794921875,
+      "pred_nonnegative": 10323.5615234375,
+      "negative_cell_fraction": 0.5608915686607361
+    },
+    {
+      "id": "3566",
+      "gt": 43.0,
+      "pred_raw": 10206.373046875,
+      "pred_nonnegative": 16335.23828125,
+      "negative_cell_fraction": 0.2015693187713623
+    },
+    {
+      "id": "3567",
+      "gt": 203.0,
+      "pred_raw": 9102.208984375,
+      "pred_nonnegative": 15896.833984375,
+      "negative_cell_fraction": 0.2825479805469513
+    },
+    {
+      "id": "3568",
+      "gt": 0.0,
+      "pred_raw": 10450.1884765625,
+      "pred_nonnegative": 21952.298828125,
+      "negative_cell_fraction": 0.42261719703674316
+    },
+    {
+      "id": "3569",
+      "gt": 240.0,
+      "pred_raw": 10.489273071289062,
+      "pred_nonnegative": 13186.625,
+      "negative_cell_fraction": 0.5367265343666077
+    },
+    {
+      "id": "3570",
+      "gt": 103.0,
+      "pred_raw": 1020.3217163085938,
+      "pred_nonnegative": 16944.970703125,
+      "negative_cell_fraction": 0.49948593974113464
+    },
+    {
+      "id": "3571",
+      "gt": 222.0,
+      "pred_raw": -2848.800048828125,
+      "pred_nonnegative": 9736.2646484375,
+      "negative_cell_fraction": 0.6193384528160095
+    },
+    {
+      "id": "3572",
+      "gt": 759.0,
+      "pred_raw": -1459.5010986328125,
+      "pred_nonnegative": 11091.8056640625,
+      "negative_cell_fraction": 0.5452795624732971
+    },
+    {
+      "id": "3573",
+      "gt": 68.0,
+      "pred_raw": 3926.650634765625,
+      "pred_nonnegative": 12187.830078125,
+      "negative_cell_fraction": 0.4674287736415863
+    },
+    {
+      "id": "3574",
+      "gt": 94.0,
+      "pred_raw": 6053.75048828125,
+      "pred_nonnegative": 22298.919921875,
+      "negative_cell_fraction": 0.4600830078125
+    },
+    {
+      "id": "3575",
+      "gt": 256.0,
+      "pred_raw": -2081.2080078125,
+      "pred_nonnegative": 7076.9140625,
+      "negative_cell_fraction": 0.553137481212616
+    },
+    {
+      "id": "3576",
+      "gt": 263.0,
+      "pred_raw": 68.69383239746094,
+      "pred_nonnegative": 11058.216796875,
+      "negative_cell_fraction": 0.5472668409347534
+    },
+    {
+      "id": "3577",
+      "gt": 0.0,
+      "pred_raw": 3581.7412109375,
+      "pred_nonnegative": 5892.65380859375,
+      "negative_cell_fraction": 0.3224000036716461
+    },
+    {
+      "id": "3578",
+      "gt": 65.0,
+      "pred_raw": -5178.03564453125,
+      "pred_nonnegative": 9110.6171875,
+      "negative_cell_fraction": 0.6392644047737122
+    },
+    {
+      "id": "3579",
+      "gt": 94.0,
+      "pred_raw": 2288.06396484375,
+      "pred_nonnegative": 15342.3828125,
+      "negative_cell_fraction": 0.5134880542755127
+    },
+    {
+      "id": "3580",
+      "gt": 340.0,
+      "pred_raw": 5587.1513671875,
+      "pred_nonnegative": 15917.615234375,
+      "negative_cell_fraction": 0.4380507469177246
+    },
+    {
+      "id": "3581",
+      "gt": 962.0,
+      "pred_raw": 7762.22412109375,
+      "pred_nonnegative": 27155.080078125,
+      "negative_cell_fraction": 0.44647595286369324
+    },
+    {
+      "id": "3582",
+      "gt": 1299.0,
+      "pred_raw": 12894.251953125,
+      "pred_nonnegative": 29712.078125,
+      "negative_cell_fraction": 0.3684844970703125
+    },
+    {
+      "id": "3583",
+      "gt": 110.0,
+      "pred_raw": 1101.6634521484375,
+      "pred_nonnegative": 13919.8955078125,
+      "negative_cell_fraction": 0.5057138800621033
+    },
+    {
+      "id": "3584",
+      "gt": 2.0,
+      "pred_raw": 7689.7265625,
+      "pred_nonnegative": 31655.81640625,
+      "negative_cell_fraction": 0.484466552734375
+    },
+    {
+      "id": "3585",
+      "gt": 36.0,
+      "pred_raw": -1006.9036865234375,
+      "pred_nonnegative": 13912.7529296875,
+      "negative_cell_fraction": 0.5495046377182007
+    },
+    {
+      "id": "3586",
+      "gt": 1581.0,
+      "pred_raw": -4754.4404296875,
+      "pred_nonnegative": 14234.2060546875,
+      "negative_cell_fraction": 0.5904998779296875
+    },
+    {
+      "id": "3587",
+      "gt": 6799.0,
+      "pred_raw": 1388.7947998046875,
+      "pred_nonnegative": 20354.3125,
+      "negative_cell_fraction": 0.555908203125
+    },
+    {
+      "id": "3588",
+      "gt": 578.0,
+      "pred_raw": -6960.0341796875,
+      "pred_nonnegative": 6839.7998046875,
+      "negative_cell_fraction": 0.668888509273529
+    },
+    {
+      "id": "3589",
+      "gt": 240.0,
+      "pred_raw": 7352.3525390625,
+      "pred_nonnegative": 18891.470703125,
+      "negative_cell_fraction": 0.4556288719177246
+    },
+    {
+      "id": "3590",
+      "gt": 311.0,
+      "pred_raw": -3010.9169921875,
+      "pred_nonnegative": 10297.283203125,
+      "negative_cell_fraction": 0.5838878750801086
+    },
+    {
+      "id": "3591",
+      "gt": 67.0,
+      "pred_raw": 1544.2725830078125,
+      "pred_nonnegative": 10641.994140625,
+      "negative_cell_fraction": 0.5337311625480652
+    },
+    {
+      "id": "3592",
+      "gt": 213.0,
+      "pred_raw": 3536.498779296875,
+      "pred_nonnegative": 14841.7001953125,
+      "negative_cell_fraction": 0.49285888671875
+    },
+    {
+      "id": "3593",
+      "gt": 76.0,
+      "pred_raw": -2976.79052734375,
+      "pred_nonnegative": 14409.8486328125,
+      "negative_cell_fraction": 0.614423930644989
+    },
+    {
+      "id": "3594",
+      "gt": 990.0,
+      "pred_raw": 3882.935302734375,
+      "pred_nonnegative": 16302.955078125,
+      "negative_cell_fraction": 0.4737747609615326
+    },
+    {
+      "id": "3595",
+      "gt": 58.0,
+      "pred_raw": -1203.46875,
+      "pred_nonnegative": 5892.8623046875,
+      "negative_cell_fraction": 0.530637264251709
+    },
+    {
+      "id": "3596",
+      "gt": 538.0,
+      "pred_raw": 2149.79541015625,
+      "pred_nonnegative": 11089.009765625,
+      "negative_cell_fraction": 0.4892003834247589
+    },
+    {
+      "id": "3597",
+      "gt": 56.0,
+      "pred_raw": -2037.619873046875,
+      "pred_nonnegative": 7964.44482421875,
+      "negative_cell_fraction": 0.5596368908882141
+    },
+    {
+      "id": "3598",
+      "gt": 390.0,
+      "pred_raw": 6344.619140625,
+      "pred_nonnegative": 15653.5634765625,
+      "negative_cell_fraction": 0.4429745078086853
+    },
+    {
+      "id": "3599",
+      "gt": 145.0,
+      "pred_raw": 744.4996337890625,
+      "pred_nonnegative": 13358.5947265625,
+      "negative_cell_fraction": 0.5196618437767029
+    },
+    {
+      "id": "3600",
+      "gt": 371.0,
+      "pred_raw": 1342.078857421875,
+      "pred_nonnegative": 16149.71875,
+      "negative_cell_fraction": 0.5606082081794739
+    },
+    {
+      "id": "3601",
+      "gt": 334.0,
+      "pred_raw": 7978.66015625,
+      "pred_nonnegative": 14344.478515625,
+      "negative_cell_fraction": 0.34197288751602173
+    },
+    {
+      "id": "3602",
+      "gt": 0.0,
+      "pred_raw": 19369.30859375,
+      "pred_nonnegative": 22447.54296875,
+      "negative_cell_fraction": 0.1336195170879364
+    },
+    {
+      "id": "3603",
+      "gt": 514.0,
+      "pred_raw": 3596.03857421875,
+      "pred_nonnegative": 10880.525390625,
+      "negative_cell_fraction": 0.42489537596702576
+    },
+    {
+      "id": "3604",
+      "gt": 95.0,
+      "pred_raw": 2321.580078125,
+      "pred_nonnegative": 16766.41015625,
+      "negative_cell_fraction": 0.4545535743236542
+    },
+    {
+      "id": "3605",
+      "gt": 32.0,
+      "pred_raw": 1800.5218505859375,
+      "pred_nonnegative": 10706.640625,
+      "negative_cell_fraction": 0.5150969624519348
+    },
+    {
+      "id": "3606",
+      "gt": 0.0,
+      "pred_raw": 4802.5634765625,
+      "pred_nonnegative": 20182.44140625,
+      "negative_cell_fraction": 0.41231945157051086
+    },
+    {
+      "id": "3607",
+      "gt": 486.0,
+      "pred_raw": 5761.1533203125,
+      "pred_nonnegative": 16923.162109375,
+      "negative_cell_fraction": 0.4678955078125
+    },
+    {
+      "id": "3608",
+      "gt": 778.0,
+      "pred_raw": 989.5892333984375,
+      "pred_nonnegative": 23164.408203125,
+      "negative_cell_fraction": 0.5435130000114441
+    },
+    {
+      "id": "3609",
+      "gt": 180.0,
+      "pred_raw": 5031.576171875,
+      "pred_nonnegative": 16379.71875,
+      "negative_cell_fraction": 0.4475471079349518
+    }
+  ],
+  "definitions": {
+    "patch_gt": "Exact point counts binned to stride-4 cells; non-overlapping 64x64-pixel patches.",
+    "probe_fit": "Frozen L4 features only. A linear 1x1 map is fitted on training images using equal aggregate loss weight per non-empty density bin.",
+    "interpretation": "A supervised diagnostic of L4 feature sufficiency, not a replacement model or causal intervention."
+  },
+  "predictions_csv": "reports/nwpu_l4_probe.predictions.csv"
+}
