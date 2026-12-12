@@ -8,11 +8,9 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
-
 _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
-
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -41,8 +39,6 @@ _CHECKPOINTS = {
 }
 
 _TAPS = ("c4", "l4", "sum_before_ref4", "p4")
-
-
 class PatchMetrics:
     def __init__(self) -> None:
         self.n = 0
@@ -217,7 +213,6 @@ def fit_mlp(
     if not binned:
         raise RuntimeError(f"No training patches for tap {tap}.")
     all_x = torch.cat([x for x, _y in binned.values()], dim=0)
-    all_y = torch.cat([y for _x, y in binned.values()], dim=0)
     torch.manual_seed(seed)
     probe = MLPProbe(all_x.shape[1], hidden).to(device)
     mean = all_x.float().mean(dim=0)
