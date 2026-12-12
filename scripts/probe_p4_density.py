@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fit a frozen C4/P4 1x1 linear probe and evaluate held-out 64x64 patch counts."""
+"""Fit frozen C4/L4/P4 1x1 linear probes and evaluate held-out 64x64 patch counts."""
 from __future__ import annotations
 
 import argparse
@@ -159,13 +159,19 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         handle = model.fusion.register_forward_hook(
             lambda _module, _inputs, output: captured.__setitem__("feature", output[0])
         )
+    elif args.feature_tap == "l4":
+        if not hasattr(model.fusion, "lat4"):
+            raise ValueError(f"Neck '{m_cfg.get('neck_type')}' does not expose a lat4 projection.")
+        handle = model.fusion.lat4.register_forward_hook(
+            lambda _module, _inputs, output: captured.__setitem__("feature", output)
+        )
     else:
         handle = model.encoder.register_forward_hook(
             lambda _module, _inputs, output: captured.__setitem__("feature", output[0])
         )
 
     feature_channels = (
-        int(model.cfg.feature_width) if args.feature_tap == "p4"
+        int(model.cfg.feature_width) if args.feature_tap in ("l4", "p4")
         else int(model.encoder.out_channels[0])
     )
     dimension = feature_channels
@@ -265,6 +271,11 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "checkpoint_model_weights_updated": False,
         "probe": {
             "type": f"single 1x1 linear map on frozen {args.feature_tap.upper()}; ridge fitted to 64x64 patch-average density",
+            "feature_location": {
+                "c4": "Backbone output at stride 4, before neck.",
+                "l4": "Neck lat4 1x1 lateral projection, before top-down P8-up addition.",
+                "p4": "Final neck output after top-down fusion and refinement.",
+            }[args.feature_tap],
             "feature_channels": feature_channels,
             "ridge_relative_to_mean_covariance_diagonal": args.ridge,
             "ridge_penalty": penalty,
@@ -336,7 +347,7 @@ def main() -> None:
     parser.add_argument("--train-manifest", required=True)
     parser.add_argument("--eval-manifest", required=True)
     parser.add_argument("--dataset", choices=("nwpu", "jhu"), required=True)
-    parser.add_argument("--feature-tap", choices=("c4", "p4"), default="p4")
+    parser.add_argument("--feature-tap", choices=("c4", "l4", "p4"), default="p4")
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--max-size", type=int, default=2048)
