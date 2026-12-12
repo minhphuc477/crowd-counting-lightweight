@@ -54,6 +54,26 @@ _TAP_LOCATIONS = {
     "ref4_residual_pre_act": "After DSResidual skip addition; before final SiLU.",
     "p4": "Final neck P4 output after DSResidual.",
 }
+_SPATIAL_TAPS = ("c4", "sum_before_ref4", "p4")
+_PROBE_TAPS = _TAPS + tuple(f"{tap}_3x3" for tap in _SPATIAL_TAPS)
+
+
+def _probe_design(
+    tap: str, feature: torch.Tensor, target: torch.Tensor, patch_px: int
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    if not tap.endswith("_3x3"):
+        return _patch_design(feature, target, patch_px)
+    height, width = feature.shape[-2:]
+    padded = F.pad(feature, (1, 1, 1, 1))
+    designs = []
+    labels = counts = area = None
+    for row in range(3):
+        for column in range(3):
+            shifted = padded[:, row : row + height, column : column + width]
+            design, labels, counts, area = _patch_design(shifted, target, patch_px)
+            designs.append(design)
+    assert labels is not None and counts is not None and area is not None
+    return torch.cat(designs, dim=1), labels, counts, area
 
 _DATASETS = {
     "jhu": {
@@ -232,17 +252,21 @@ class StageProbeCollector:
             self.target = _point_count_grid(
                 self.points, feature.shape[-2], feature.shape[-1], self.device
             )
-        if self.phase == "train":
-            self._accumulate_fit(tap, feature, self.target)
-        else:
-            self._evaluate_tap(tap, feature, self.target)
+        taps = (tap, f"{tap}_3x3") if tap in _SPATIAL_TAPS else (tap,)
+        for probe_tap in taps:
+            if self.phase == "train":
+                self._accumulate_fit(probe_tap, feature, self.target)
+            else:
+                self._evaluate_tap(probe_tap, feature, self.target)
 
     def _accumulate_fit(self, tap: str, feature: torch.Tensor, target: torch.Tensor) -> None:
-        channels = feature.shape[0]
+        design, labels, patch_counts, _ = _probe_design(
+            tap, feature, target, self.args.patch_px
+        )
+        channels = design.shape[1]
         if tap not in self.train_stats:
             self.train_stats[tap] = _new_train_stats(channels, self.device)
         stats = self.train_stats[tap]
-        design, labels, patch_counts, _ = _patch_design(feature, target, self.args.patch_px)
         if self.current_bins is None:
             self.current_bins = _patch_bin_indices(patch_counts)
             self.current_bin_counts = torch.bincount(
@@ -263,9 +287,16 @@ class StageProbeCollector:
     def _evaluate_tap(self, tap: str, feature: torch.Tensor, target: torch.Tensor) -> None:
         weights = self.weights[tap]
         bias = self.biases[tap]
-        raw_map = torch.einsum("chw,c->hw", feature, weights) + bias
+        if tap.endswith("_3x3"):
+            channels = feature.shape[0]
+            kernel = weights.reshape(3, 3, channels).permute(2, 0, 1).unsqueeze(0)
+            raw_map = F.conv2d(feature.unsqueeze(0), kernel, padding=1)[0, 0] + bias
+        else:
+            raw_map = torch.einsum("chw,c->hw", feature, weights) + bias
         clipped_map = raw_map.clamp_min(0.0)
-        design, _, patch_counts, patch_area = _patch_design(feature, target, self.args.patch_px)
+        design, _, patch_counts, patch_area = _probe_design(
+            tap, feature, target, self.args.patch_px
+        )
         if self.current_bins is None:
             self.current_bins = _patch_bin_indices(patch_counts)
         raw_patch = (design @ weights + bias) * patch_area
@@ -326,7 +357,7 @@ class StageProbeCollector:
         })
 
     def fit(self) -> None:
-        for tap in _TAPS:
+        for tap in _PROBE_TAPS:
             stats = self.train_stats[tap]
             weights, bias, _scale, counts, penalty = _fit_group_balanced_ridge(
                 stats["sums_x"],
@@ -349,11 +380,19 @@ class StageProbeCollector:
 
     def report(self, dataset: str, checkpoint: Path, train_manifest: Path, eval_manifest: Path) -> dict[str, Any]:
         results: dict[str, Any] = {}
-        for tap in _TAPS:
+        for tap in _PROBE_TAPS:
             state = self.metrics[tap]
             results[tap] = {
-                "feature_location": _TAP_LOCATIONS[tap],
-                "feature_channels": int(self.weights[tap].numel()),
+                "feature_location": (
+                    f"3x3 spatial window at {_TAP_LOCATIONS[tap.removesuffix('_3x3')]}"
+                    if tap.endswith("_3x3")
+                    else _TAP_LOCATIONS[tap]
+                ),
+                "feature_channels": int(
+                    self.weights[tap].numel() // (9 if tap.endswith("_3x3") else 1)
+                ),
+                "probe_input_dimensions": int(self.weights[tap].numel()),
+                "spatial_kernel": 3 if tap.endswith("_3x3") else 1,
                 "ridge_penalty": state["ridge_penalty"],
                 "training_patch_counts_by_density_bin": self.train_patch_counts[tap],
                 "image_count_metrics": {
@@ -382,7 +421,7 @@ class StageProbeCollector:
             "eval_images": len({row["id"] for row in self.prediction_rows}),
             "patch_px": self.args.patch_px,
             "ridge_relative_to_mean_covariance_diagonal": self.args.ridge,
-            "feature_taps": list(_TAPS),
+            "feature_taps": list(_PROBE_TAPS),
             "definitions": {
                 "patch_gt": "Exact point counts at stride 4; non-overlapping 64x64-pixel patches.",
                 "ridge_fit": "Each non-empty GT patch-density bin contributes equal aggregate weight.",
@@ -411,7 +450,7 @@ def _make_eval_metrics(collector: StageProbeCollector) -> None:
             "ridge_penalty": collector.metrics[tap]["ridge_penalty"],
             **_init_metric_state(),
         }
-        for tap in _TAPS
+        for tap in _PROBE_TAPS
     }
 
 
@@ -499,7 +538,7 @@ def _run_dataset(dataset_name: str, args: argparse.Namespace, device: torch.devi
                     "over_100_patch_mae": report["results"][tap]["patch_64px"]["density_bins"][">100"]["nonnegative_cell_output"]["mae"],
                     "over_100_patch_bias": report["results"][tap]["patch_64px"]["density_bins"][">100"]["nonnegative_cell_output"]["bias"],
                 }
-                for tap in _TAPS
+                for tap in _PROBE_TAPS
             },
             "report": str(json_path),
             "predictions": str(csv_path),

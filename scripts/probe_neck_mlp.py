@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -154,16 +155,24 @@ def collect_patches(
     device: torch.device,
     patch_px: int,
     max_images: int,
-) -> dict[str, dict[str, list[tuple[torch.Tensor, torch.Tensor]]]]:
+) -> tuple[
+    dict[str, dict[str, list[tuple[torch.Tensor, torch.Tensor]]]],
+    dict[str, dict[str, list[tuple[torch.Tensor, torch.Tensor]]]],
+]:
     groups = {
-        tap: {name: [] for name in _PATCH_BINS}
-        for tap in _TAPS
+        split: {tap: {name: [] for name in _PATCH_BINS} for tap in _TAPS}
+        for split in ("fit", "validation")
     }
     group_counts = {name: 0 for name in _PATCH_BINS}
     for index, batch in enumerate(loader):
         if max_images > 0 and index >= max_images:
             break
         sample = batch[0]
+        split = (
+            "validation"
+            if int(hashlib.sha256(str(sample.get("id", index)).encode()).hexdigest()[:8], 16) % 10 == 0
+            else "fit"
+        )
         capture.set_sample(sample)
         model(
             sample["image"].unsqueeze(0).to(device),
@@ -183,13 +192,14 @@ def collect_patches(
                     continue
                 x = design[mask].float()
                 y = labels[mask].float()
-                groups[tap][name].append((x, y))
+                groups[split][tap][name].append((x, y))
                 group_counts[name] += int(mask.sum().item())
-    for tap in _TAPS:
-        if not any(groups[tap][name] for name in _PATCH_BINS):
-            raise RuntimeError(f"No patches collected for tap {tap}.")
+    for split in ("fit", "validation"):
+        for tap in _TAPS:
+            if not any(groups[split][tap][name] for name in _PATCH_BINS):
+                raise RuntimeError(f"No {split} patches collected for tap {tap}.")
     print(json.dumps({"collected_patch_counts": group_counts}, sort_keys=True))
-    return groups
+    return groups["fit"], groups["validation"]
 
 
 def fit_mlp(
@@ -201,7 +211,9 @@ def fit_mlp(
     weight_decay: float,
     seed: int,
     device: torch.device,
-) -> MLPProbe:
+    validation_parts: dict[str, list[tuple[torch.Tensor, torch.Tensor]]],
+    log_every: int,
+) -> tuple[MLPProbe, list[dict[str, Any]]]:
     binned = {}
     for name in _PATCH_BINS:
         if not parts[name]:
@@ -212,6 +224,16 @@ def fit_mlp(
         )
     if not binned:
         raise RuntimeError(f"No training patches for tap {tap}.")
+    validation = {
+        name: (
+            torch.cat([item[0] for item in validation_parts[name]], dim=0),
+            torch.cat([item[1] for item in validation_parts[name]], dim=0),
+        )
+        for name in _PATCH_BINS
+        if validation_parts[name]
+    }
+    if not validation:
+        raise RuntimeError(f"No validation patches for tap {tap}.")
     all_x = torch.cat([x for x, _y in binned.values()], dim=0)
     torch.manual_seed(seed)
     probe = MLPProbe(all_x.shape[1], hidden).to(device)
@@ -222,7 +244,10 @@ def fit_mlp(
     optimizer = torch.optim.AdamW(probe.parameters(), lr=lr, weight_decay=weight_decay)
     x_b = {name: x.to(device) for name, (x, _y) in binned.items()}
     y_b = {name: y.to(device) for name, (_x, y) in binned.items()}
-    for _ in range(epochs):
+    val_x = {name: x.to(device) for name, (x, _y) in validation.items()}
+    val_y = {name: y.to(device) for name, (_x, y) in validation.items()}
+    history: list[dict[str, Any]] = []
+    for epoch in range(1, epochs + 1):
         probe.train()
         optimizer.zero_grad(set_to_none=True)
         losses = [
@@ -232,8 +257,26 @@ def fit_mlp(
         loss = torch.stack(losses).mean()
         loss.backward()
         optimizer.step()
+        if epoch == 1 or epoch % log_every == 0 or epoch == epochs:
+            probe.eval()
+            with torch.no_grad():
+                train_by_bin = {
+                    name: float(F.l1_loss(probe(x_b[name]), y_b[name]).item())
+                    for name in binned
+                }
+                validation_by_bin = {
+                    name: float(F.l1_loss(probe(val_x[name]), val_y[name]).item())
+                    for name in validation
+                }
+            history.append({
+                "epoch": epoch,
+                "train_macro_bin_l1": sum(train_by_bin.values()) / len(train_by_bin),
+                "validation_macro_bin_l1": sum(validation_by_bin.values()) / len(validation_by_bin),
+                "train_l1_by_bin": train_by_bin,
+                "validation_l1_by_bin": validation_by_bin,
+            })
     probe.eval()
-    return probe
+    return probe, history
 
 
 def evaluate(
@@ -342,7 +385,7 @@ def run_dataset(dataset: str, args: argparse.Namespace) -> None:
     try:
         model.eval()
         with torch.inference_mode():
-            train_groups = collect_patches(
+            train_groups, validation_groups = collect_patches(
                 capture,
                 model,
                 train_loader,
@@ -352,8 +395,9 @@ def run_dataset(dataset: str, args: argparse.Namespace) -> None:
                 args.max_train_images,
             )
         probes: dict[str, MLPProbe] = {}
+        learning_curves: dict[str, list[dict[str, Any]]] = {}
         for tap in _TAPS:
-            probes[tap] = fit_mlp(
+            probes[tap], learning_curves[tap] = fit_mlp(
                 tap,
                 train_groups[tap],
                 args.hidden,
@@ -362,6 +406,8 @@ def run_dataset(dataset: str, args: argparse.Namespace) -> None:
                 args.weight_decay,
                 args.seed,
                 device,
+                validation_groups[tap],
+                args.log_every,
             )
         with torch.inference_mode():
             finalized, rows = evaluate(
@@ -394,9 +440,12 @@ def run_dataset(dataset: str, args: argparse.Namespace) -> None:
             "lr": args.lr,
             "weight_decay": args.weight_decay,
             "seed": args.seed,
+            "fit_validation_split": "Approximate 90/10 by stable SHA256 hash of sample id (manifest index fallback).",
+            "curve_log_every_epochs": args.log_every,
         },
         "patch_px": args.patch_px,
         "feature_taps": list(_TAPS),
+        "learning_curves": learning_curves,
         "results": finalized,
     }
     json_path = output_dir / f"{dataset}_neck_mlp_probes.json"
@@ -434,6 +483,7 @@ def main() -> None:
     parser.add_argument("--max-eval-images", type=int, default=0)
     parser.add_argument("--hidden", type=int, default=24)
     parser.add_argument("--epochs", type=int, default=200)
+    parser.add_argument("--log-every", type=int, default=10)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--weight_decay", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
@@ -441,6 +491,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.patch_px <= 0 or args.patch_px % 4:
         parser.error("--patch-px must be a positive multiple of stride 4.")
+    if args.epochs < 1 or args.log_every < 1:
+        parser.error("--epochs and --log-every must be positive.")
     datasets = ("jhu", "nwpu") if args.dataset == "both" else (args.dataset,)
     for dataset in datasets:
         run_dataset(dataset, args)
