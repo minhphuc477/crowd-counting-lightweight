@@ -1,0 +1,228 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_nwpu_hdc_dsimr_s42/best_val_mae.pt",
+  "train_manifest": "data/nwpu_train.jsonl",
+  "eval_manifest": "data/nwpu_val.jsonl",
+  "dataset": "nwpu",
+  "target_eval_image_id": "3234",
+  "feature_tap": "c4",
+  "device": "cuda",
+  "head_type": "dsimr_subpixel",
+  "checkpoint_model_weights_updated": false,
+  "probe": {
+    "type": "single 1x1 linear map on frozen C4; ridge fitted to 64x64 patch-average density",
+    "feature_location": "Backbone output at stride 4, before neck.",
+    "feature_channels": 32,
+    "ridge_relative_to_mean_covariance_diagonal": 0.001,
+    "ridge_penalty": 0.001,
+    "training_images": 3109,
+    "training_patch_counts_by_density_bin": {
+      "0": 1655833,
+      "1-25": 320538,
+      "26-50": 4825,
+      "51-100": 1277,
+      ">100": 360
+    },
+    "density_bin_weighting": "Each non-empty GT patch-density bin contributes equal total weight.",
+    "feature_standard_deviations": [
+      0.34471219778060913,
+      0.16567686200141907,
+      0.16232992708683014,
+      0.29968923330307007,
+      0.27399206161499023,
+      1.0444620847702026,
+      0.2734294533729553,
+      0.41123294830322266,
+      0.1667531281709671,
+      1.6322393417358398,
+      0.295677125453949,
+      0.8370691537857056,
+      0.2546440660953522,
+      0.8780266046524048,
+      0.10230639576911926,
+      0.5449647307395935,
+      0.28381627798080444,
+      0.16415606439113617,
+      0.19100604951381683,
+      0.453374445438385,
+      0.21924512088298798,
+      0.4242834150791168,
+      0.3729223608970642,
+      0.373166561126709,
+      0.4381493926048279,
+      0.4458308517932892,
+      0.2630382180213928,
+      0.9760276675224304,
+      0.14883188903331757,
+      0.24150684475898743,
+      0.23078200221061707,
+      0.3712749183177948
+    ],
+    "weights": [
+      0.009314252994954586,
+      0.027518464252352715,
+      0.04095138609409332,
+      0.0971812978386879,
+      0.0010729946661740541,
+      0.0056997863575816154,
+      0.040801528841257095,
+      -0.18596239387989044,
+      -0.1775479018688202,
+      -0.0306239016354084,
+      -0.10173362493515015,
+      -0.025231944397091866,
+      -0.137884721159935,
+      0.024193530902266502,
+      -0.3619794249534607,
+      -0.23764343559741974,
+      0.1068299412727356,
+      -0.14993178844451904,
+      0.13621914386749268,
+      0.12423407286405563,
+      0.016830794513225555,
+      -0.042368680238723755,
+      0.008893825113773346,
+      0.059406179934740067,
+      -0.06674391031265259,
+      -0.08466415852308273,
+      -0.09991265833377838,
+      -0.00239478494040668,
+      -0.01747317798435688,
+      0.005362504627555609,
+      -0.06976679712533951,
+      -0.025187669321894646
+    ],
+    "per_cell_bias": 1.2408527947183414
+  },
+  "eval_images": 1,
+  "image_count_metrics": {
+    "raw_linear_output": {
+      "n": 1,
+      "mae": 13788.5546875,
+      "rmse": 13788.5546875,
+      "bias": 13788.5546875,
+      "nae": 1.0668952868693904
+    },
+    "nonnegative_cell_output": {
+      "n": 1,
+      "mae": 37586.20703125,
+      "rmse": 37586.20703125,
+      "bias": 37586.20703125,
+      "nae": 2.908248764411173
+    }
+  },
+  "patch_px64": {
+    "density_bins": {
+      "0": {
+        "raw_linear_output": {
+          "n": 697,
+          "mae": 32.60266391310836,
+          "rmse": 45.317049288356706,
+          "bias": 24.006884165781642,
+          "nae": null
+        },
+        "nonnegative_cell_output": {
+          "n": 697,
+          "mae": 49.681742050384344,
+          "rmse": 56.04174706936566,
+          "bias": 49.681742050384344,
+          "nae": null
+        }
+      },
+      "1-25": {
+        "raw_linear_output": {
+          "n": 31,
+          "mae": 47.11361226727885,
+          "rmse": 56.147568851037285,
+          "bias": 5.705613905383695,
+          "nae": 10.489197198295653
+        },
+        "nonnegative_cell_output": {
+          "n": 31,
+          "mae": 60.62838462091261,
+          "rmse": 63.79547814787566,
+          "bias": 60.62838462091261,
+          "nae": 14.201130532486863
+        }
+      },
+      "26-50": {
+        "raw_linear_output": {
+          "n": 15,
+          "mae": 39.59549051920573,
+          "rmse": 46.352785922285754,
+          "bias": 3.1938100179036457,
+          "nae": 1.026433278456565
+        },
+        "nonnegative_cell_output": {
+          "n": 15,
+          "mae": 59.76622670491536,
+          "rmse": 62.897961868337255,
+          "bias": 59.76622670491536,
+          "nae": 1.5858816010063985
+        }
+      },
+      "51-100": {
+        "raw_linear_output": {
+          "n": 29,
+          "mae": 34.97224215803475,
+          "rmse": 40.7754036160158,
+          "bias": 11.303264223296067,
+          "nae": 0.4709697720334531
+        },
+        "nonnegative_cell_output": {
+          "n": 29,
+          "mae": 49.640113830566406,
+          "rmse": 54.6940223898195,
+          "bias": 49.640113830566406,
+          "nae": 0.6621275176978175
+        }
+      },
+      ">100": {
+        "raw_linear_output": {
+          "n": 60,
+          "mae": 63.2315060933431,
+          "rmse": 79.4839810033706,
+          "bias": -58.28035202026367,
+          "nae": 0.3556835902788782
+        },
+        "nonnegative_cell_output": {
+          "n": 60,
+          "mae": 40.57649586995443,
+          "rmse": 51.53904358149298,
+          "bias": -20.958429463704427,
+          "nae": 0.23268717374856834
+        }
+      }
+    },
+    "all_patches": {
+      "raw_linear_output": {
+        "n": 832,
+        "mae": 35.56081306934357,
+        "rmse": 48.88934568223826,
+        "bias": 16.5727800314243,
+        "nae": 2.7819314898497516
+      },
+      "nonnegative_cell_output": {
+        "n": 832,
+        "mae": 49.61334205074952,
+        "rmse": 56.123664145254246,
+        "bias": 45.17572724303374,
+        "nae": 3.6828607330395524
+      }
+    }
+  },
+  "predictions": [
+    {
+      "id": "3234",
+      "gt": 12924.0,
+      "pred_raw": 26712.5546875,
+      "pred_nonnegative": 50510.20703125,
+      "negative_cell_fraction": 0.32577839493751526
+    }
+  ],
+  "definitions": {
+    "patch_gt": "Exact point counts binned to stride-4 cells; non-overlapping 64x64-pixel patches.",
+    "probe_fit": "Frozen C4 features only. A linear 1x1 map is fitted on training images using equal aggregate loss weight per non-empty density bin.",
+    "interpretation": "A supervised diagnostic of C4 feature sufficiency, not a replacement model or causal intervention."
+  },
+  "predictions_csv": "reports/nwpu_c4_3234_probe.predictions.csv"
+}
