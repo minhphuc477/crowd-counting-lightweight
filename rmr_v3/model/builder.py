@@ -42,6 +42,8 @@ from .dual_lattice import (
 
 def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Module:
     """Build multi-scale FPN feature fusion neck."""
+    if cfg.hdc_p4_fusion_mode != "add" and cfg.neck_type != "hdc_lite":
+        raise ValueError("Non-additive hdc_p4_fusion_mode requires neck_type='hdc_lite'.")
     if cfg.neck_type == "rep_weighted":
         return RepWeightedFPNNeck(
             in_channels=in_channels,
@@ -63,6 +65,7 @@ def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Modu
             hdc_dilations=cfg.hdc_dilations,
             use_gap=cfg.use_aspp_gap,
             aspp_gap_mode=getattr(cfg, "aspp_gap_mode", "add"),
+            p4_fusion_mode=cfg.hdc_p4_fusion_mode,
         )
     if cfg.neck_type == "sfi_lite":
         return SFILiteFPNNeck(

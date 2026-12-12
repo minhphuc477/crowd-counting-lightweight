@@ -4,6 +4,21 @@ All dates, commits, and metrics below are grounded in `git log`, `EXPERIMENTS.ts
 
 ---
 
+## [2026-12-12] — NWPU HDC-Lite P4 / Head / Count-Loss Diagnostic Factorial
+- **Added opt-in HDC-Lite P4 fusion modes (`rmr_core/necks/hdc.py`):**
+  - `add` remains the default and preserves the existing `L4 + up(P8)` graph, parameters, and checkpoint keys.
+  - `learned_gate` uses `L4 + alpha * up(P8)`, with `alpha = 2 * sigmoid(logit)` and `logit=0`; it starts function-identical to additive fusion and adds one trainable scalar.
+  - `concat_project` concatenates `L4` and `up(P8)`, then projects `2w -> w` with `1x1 Conv + GroupNorm + SiLU` before `ref4`.
+  - Added validated `model.hdc_p4_fusion_mode` routing through `RMRv3Config`, config schema, and HDC-Lite builder. Non-additive modes are rejected for other neck types.
+- **Added a fresh NWPU seed-42 3 x 2 x 2 controlled diagnostic matrix** in `configs/diagnostics/nwpu_hdc_p4_factorial/`:
+  - P4 fusion: `add`, `learned_gate`, `concat_project`.
+  - Head: `dsimr_subpixel`, `dsimr_no_gate` (support gate removed; allocation retained).
+  - Count-L1: `0.02`, `0.10`; the latter is an exploratory 5x sensitivity arm without prior NWPU validation.
+  - All 12 YAMLs retain the same NWPU data, backbone, augmentation, optimizer, 800-epoch schedule, EMA, and evaluation settings. Each has a unique `runs_fixed/diagnostics/nwpu_hdc_p4_factorial/<run_id>` output directory.
+  - The additive / DSIMR / `0.02` cell is duplicated into this isolated output namespace; the official `m1_nwpu_hdc_dsimr_s42.yaml` and the locked benchmark matrix remain unchanged. The existing additive DW-head config remains a reference control.
+- **Documentation and traceability:** Added the diagnostic README with exact factor semantics, run commands, comparator paths, and analysis rules. Updated the stage-probe tap description so the pre-`ref4` feature is documented as the configured fusion output rather than always an unweighted sum.
+- **Interpretation boundary:** These are diagnostic configurations, not results. No training was run and no metrics are claimed. Keep loss fixed when attributing neck/head effects; interpret the `0.10` arm separately as count-loss sensitivity. A single seed does not measure seed variance.
+
 ## [2026-12-03] — `DSIMR` Proof (`-4.78` EMA), Neck Collapse Forensics & `VBSRF-FPN` (`229.5k`)
 - **Logged `346f3be9` Gate-1 runs (`EXPERIMENTS.tsv` = `86` rows, `DEAD_ENDS.md`, `ADR-011`):**
   - `abl_sha_s100_os16_plainfpn_stdhead_225k` (`225,220` p): `61.69 / 95.53` Best, `63.18 / 101.54` EMA (`Bias=-14.05/-15.81`) — proves `DSIMR` (`+98` p) delivers **`-4.38` Best / `-4.78` EMA / `-10.05` RMSE**.

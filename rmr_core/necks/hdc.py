@@ -27,14 +27,21 @@ class HDCLiteFPNNeck(nn.Module):
         hdc_dilations: tuple[int, ...] = (1, 2, 3),
         use_gap: bool = False,
         aspp_gap_mode: str = "add",
+        p4_fusion_mode: str = "add",
     ):
         super().__init__()
         c4, c8, c16 = in_channels
         self.width = width
         self.use_gap = bool(use_gap)
         self.aspp_gap_mode = str(aspp_gap_mode).lower().strip()
+        self.p4_fusion_mode = str(p4_fusion_mode).lower().strip()
         if self.aspp_gap_mode not in ("add", "gate"):
             raise ValueError(f"aspp_gap_mode must be 'add' or 'gate', got '{self.aspp_gap_mode}'")
+        if self.p4_fusion_mode not in ("add", "learned_gate", "concat_project"):
+            raise ValueError(
+                "p4_fusion_mode must be 'add', 'learned_gate', or 'concat_project', "
+                f"got '{self.p4_fusion_mode}'"
+            )
 
         self.lat4 = ConvGNAct(c4, width, 1)
         self.lat8 = ConvGNAct(c8, width, 1)
@@ -57,6 +64,15 @@ class HDCLiteFPNNeck(nn.Module):
         self.ref16 = DSResidual(width)
         self.ref8 = DSResidual(width)
         self.ref4 = DSResidual(width)
+        if self.p4_fusion_mode == "learned_gate":
+            self.p4_context_logit = nn.Parameter(torch.zeros(()))
+        else:
+            self.register_parameter("p4_context_logit", None)
+        self.p4_concat_proj = (
+            ConvGNAct(width * 2, width, k=1)
+            if self.p4_fusion_mode == "concat_project"
+            else None
+        )
 
     def forward(
         self, c4: torch.Tensor, c8: torch.Tensor, c16: torch.Tensor
@@ -89,6 +105,14 @@ class HDCLiteFPNNeck(nn.Module):
         up8_to_4 = F.interpolate(
             p8, size=l4.shape[-2:], mode="bilinear", align_corners=False
         )
-        p4 = self.ref4(l4 + up8_to_4)
+        if self.p4_fusion_mode == "learned_gate":
+            assert self.p4_context_logit is not None
+            p4_input = l4 + (2.0 * torch.sigmoid(self.p4_context_logit)) * up8_to_4
+        elif self.p4_fusion_mode == "concat_project":
+            assert self.p4_concat_proj is not None
+            p4_input = self.p4_concat_proj(torch.cat((l4, up8_to_4), dim=1))
+        else:
+            p4_input = l4 + up8_to_4
+        p4 = self.ref4(p4_input)
 
         return p4, p8, p16

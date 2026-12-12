@@ -8,6 +8,7 @@ import pytest
 from rmr_core.heads import FineMeasureHead, ScaleConditionedFineHead, build_fine_head, _density_activate
 from rmr_core.necks import ASPPLiteFPNNeck, HDCLiteFPNNeck
 from rmr_v3.model.architecture import RMRv3
+from rmr_v3.model.builder import build_neck_module
 from rmr_v3.model.config import RMRv3Config
 
 
@@ -142,6 +143,59 @@ def test_hdc_lite_arbitrary_resolution_and_sample_isolation():
     loss_0 = p4[0].sum()
     loss_0.backward()
     assert torch.all(c4.grad[1] == 0.0), "Sample cross-talk detected in HDC-Lite Neck!"
+
+
+def test_hdc_p4_learned_gate_starts_at_additive_baseline():
+    torch.manual_seed(1204)
+    baseline = HDCLiteFPNNeck(in_channels=(8, 12, 16), width=16)
+    gated = HDCLiteFPNNeck(
+        in_channels=(8, 12, 16), width=16, p4_fusion_mode="learned_gate"
+    )
+    gated.load_state_dict(baseline.state_dict(), strict=False)
+    c4 = torch.randn(1, 8, 16, 16)
+    c8 = torch.randn(1, 12, 8, 8)
+    c16 = torch.randn(1, 16, 4, 4)
+
+    baseline_p4 = baseline(c4, c8, c16)[0]
+    gated_p4 = gated(c4, c8, c16)[0]
+
+    assert torch.allclose(gated_p4, baseline_p4, atol=1e-7, rtol=0.0)
+    assert gated.p4_context_logit is not None
+    assert gated.p4_context_logit.requires_grad
+
+
+def test_hdc_p4_concat_projection_shape_and_invalid_mode():
+    neck = HDCLiteFPNNeck(
+        in_channels=(8, 12, 16), width=16, p4_fusion_mode="concat_project"
+    )
+    p4, p8, p16 = neck(
+        torch.randn(1, 8, 16, 16),
+        torch.randn(1, 12, 8, 8),
+        torch.randn(1, 16, 4, 4),
+    )
+
+    assert p4.shape == (1, 16, 16, 16)
+    assert p8.shape == (1, 16, 8, 8)
+    assert p16.shape == (1, 16, 4, 4)
+    with pytest.raises(ValueError, match="p4_fusion_mode"):
+        HDCLiteFPNNeck(in_channels=(8, 12, 16), width=16, p4_fusion_mode="unknown")
+
+
+def test_hdc_p4_fusion_config_is_routed_only_to_hdc_lite():
+    cfg = RMRv3Config.from_dict({
+        "neck_type": "hdc_lite",
+        "hdc_p4_fusion_mode": "learned_gate",
+    })
+    neck = build_neck_module((8, 12, 16), cfg)
+    assert isinstance(neck, HDCLiteFPNNeck)
+    assert neck.p4_fusion_mode == "learned_gate"
+
+    non_hdc_cfg = RMRv3Config.from_dict({
+        "neck_type": "additive",
+        "hdc_p4_fusion_mode": "learned_gate",
+    })
+    with pytest.raises(ValueError, match="requires neck_type='hdc_lite'"):
+        build_neck_module((8, 12, 16), non_hdc_cfg)
 
 
 def test_gen15_full_model_forward_and_routing_isolation():

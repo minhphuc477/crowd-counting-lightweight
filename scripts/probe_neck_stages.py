@@ -45,7 +45,7 @@ _TAP_LOCATIONS = {
     "lat4_conv": "After lateral Conv1x1; before lateral GroupNorm.",
     "lat4_gn": "After lateral GroupNorm; before SiLU.",
     "l4": "After lateral Conv1x1, GroupNorm, and SiLU; before P8-up addition.",
-    "sum_before_ref4": "L4 + bilinear-upsampled P8; input to final DSResidual.",
+    "sum_before_ref4": "Configured P4 fusion output before the final DSResidual; additive sum in the baseline.",
     "ref4_dw": "After final DSResidual depthwise 3x3 convolution.",
     "ref4_gn1": "After final DSResidual first GroupNorm; before first SiLU.",
     "ref4_act1": "After final DSResidual first SiLU.",
