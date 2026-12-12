@@ -1,0 +1,213 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_nwpu_hdc_dsimr_s42/best_val_mae.pt",
+  "manifest": "data/nwpu_val.jsonl",
+  "dataset": "nwpu",
+  "samples": 500,
+  "inference": {
+    "device": "cuda",
+    "ema_weights": true,
+    "training_or_parameter_updates": false
+  },
+  "image_metrics": {
+    "n": 500,
+    "mae": 80.07910927471757,
+    "rmse": 604.4445638017876,
+    "bias": -59.63416238468218,
+    "nae": 0.18425541584867486
+  },
+  "density_tiers": {
+    "S0_zero": {
+      "n": 35,
+      "mae": 8.344095789812354,
+      "rmse": 39.802428995504684,
+      "bias": 8.344095789812354,
+      "nae": null
+    },
+    "S1_1-100": {
+      "n": 146,
+      "mae": 7.857074090879258,
+      "rmse": 11.005444599571451,
+      "bias": -3.0836300719274234,
+      "nae": 0.2814614705696548
+    },
+    "S2_101-500": {
+      "n": 229,
+      "mae": 31.4723220053997,
+      "rmse": 56.53674008587751,
+      "bias": -13.904895815294113,
+      "nae": 0.137168932272465
+    },
+    "S3_501-2000": {
+      "n": 77,
+      "mae": 129.49351243848923,
+      "rmse": 223.08148769242638,
+      "bias": -82.88798820198356,
+      "nae": 0.13425890652572664
+    },
+    "S4_over-2000": {
+      "n": 13,
+      "mae": 1647.8627900343674,
+      "rmse": 3700.7231668652435,
+      "bias": -1545.5629477867712,
+      "nae": 0.21813633642990557
+    }
+  },
+  "count_3000_plus": {
+    "3000_plus": {
+      "n": 8,
+      "mae": 2445.4094953536987,
+      "rmse": 4706.050910652127,
+      "bias": -2401.1785383224487,
+      "nae": 0.2612073085477698
+    }
+  },
+  "luminance": {
+    "L0": {
+      "n": 35,
+      "mae": 8.344095789812354,
+      "rmse": 39.802428995504684,
+      "bias": 8.344095789812354,
+      "nae": null
+    },
+    "L1": {
+      "n": 146,
+      "mae": 7.857074090879258,
+      "rmse": 11.005444599571451,
+      "bias": -3.0836300719274234,
+      "nae": 0.2814614705696548
+    },
+    "L2": {
+      "n": 229,
+      "mae": 31.4723220053997,
+      "rmse": 56.53674008587751,
+      "bias": -13.904895815294113,
+      "nae": 0.137168932272465
+    }
+  },
+  "scene_type": {
+    "indoor": {
+      "n": 96,
+      "mae": 40.6245601633946,
+      "rmse": 104.19456222855061,
+      "bias": -22.80636719765664,
+      "nae": 0.1573454118044966
+    },
+    "negative": {
+      "n": 41,
+      "mae": 31.159360348455987,
+      "rmse": 54.57194839058516,
+      "bias": -22.539950047319785,
+      "nae": 0.1518957368756897
+    },
+    "outdoor": {
+      "n": 362,
+      "mae": 96.2524705958474,
+      "rmse": 708.1060650743501,
+      "bias": -73.71509187220023,
+      "nae": 0.19489233327586702
+    }
+  },
+  "weather": {},
+  "distractor": {},
+  "patch_64px": {
+    "patch_size_px": 64,
+    "density_bins": {
+      "0": {
+        "n": 268522,
+        "mae": 0.04375520293259259,
+        "rmse": 0.4349545464011553,
+        "bias": 0.04375520293259259,
+        "nae": null
+      },
+      "1-25": {
+        "n": 50589,
+        "mae": 0.9754423623814859,
+        "rmse": 1.7019923614253971,
+        "bias": -0.45880315681190914,
+        "nae": 0.3839510992206482
+      },
+      "26-50": {
+        "n": 729,
+        "mae": 8.730918036514105,
+        "rmse": 11.334453418236626,
+        "bias": -6.919481348055626,
+        "nae": 0.2605627858698797
+      },
+      "51-100": {
+        "n": 137,
+        "mae": 27.238036223428892,
+        "rmse": 39.493265117887894,
+        "bias": -25.275284932334856,
+        "nae": 0.3818621732485155
+      },
+      ">100": {
+        "n": 62,
+        "mae": 158.85333778188345,
+        "rmse": 166.14948901760243,
+        "bias": -158.85333778188345,
+        "nae": 0.9860269420354625
+      }
+    },
+    "all_patches": {
+      "n": 320039,
+      "mae": 0.2532230303996948,
+      "rmse": 2.631516809777116,
+      "bias": -0.09316702395342831,
+      "nae": 0.38292410694554724
+    }
+  },
+  "dsimr_gate_stride4": {
+    "auroc_histogram_approx": 0.9228612842883634,
+    "average_precision_histogram_approx": 0.06887184490310388,
+    "histogram_bins": 4096,
+    "BGL_at_0.5": 0.1065050380046164,
+    "HSR_at_0.5": 0.11580593048100474,
+    "mean_gate_foreground": 0.8206767772553137,
+    "mean_gate_background": 0.09498607198021529,
+    "foreground_cells": 191890,
+    "background_cells": 80152368
+  },
+  "density_map": {
+    "fraction_pixels_below_0.001": 0.956029997947699,
+    "pixels": 321185839,
+    "gate_on_reconstruction_mean_abs_error": 9.03200953892567e-07
+  },
+  "gate_rate_counterfactual_zero_scenes": {
+    "n": 35,
+    "mean_pred_with_gate": 8.344095789812354,
+    "mean_pred_gate_forced_open": 10.49882083375539,
+    "mean_mass_suppressed_by_gate": 2.1547250439430368
+  },
+  "fpn_fusion": {
+    "l4_std": {
+      "mean": 0.49995663106441496,
+      "std": 0.006928231613532344
+    },
+    "p8_up_l4_cosine": {
+      "mean": 0.2348461553156376,
+      "std": 0.022752946561551683
+    },
+    "p8_up_std": {
+      "mean": 0.9649515906572342,
+      "std": 0.039491728481855566
+    },
+    "p8_up_to_l4_std_ratio": {
+      "mean": 1.9304619846343993,
+      "std": 0.08379699055538303
+    }
+  },
+  "p4_fixed_feature_separation": {
+    "foreground_cells": 191890,
+    "background_cells": 80152368,
+    "mean_feature_cosine": 0.5615766048431396,
+    "pooled_d_prime": 8.453413963317871
+  },
+  "definitions": {
+    "BGL_at_0.5": "Fraction of stride-4 GT-background cells with sigmoid(z_s) >= 0.5.",
+    "HSR_at_0.5": "Fraction of stride-4 GT-foreground cells with sigmoid(z_s) < 0.5.",
+    "patch_bins": "GT persons per non-overlapping patch: 0, 1-25, 26-50, 51-100, >100.",
+    "P4_separation": "Frozen-feature class-mean cosine and pooled d-prime; no probe fitting.",
+    "gate_counterfactual": "Same rate/allocation with gate forced to one; inference-only attribution, not causal proof."
+  },
+  "predictions_csv": "runs_fixed/benchmarks/dsimr_matrix/diagnostics/inference_nwpu.predictions.csv"
+}
