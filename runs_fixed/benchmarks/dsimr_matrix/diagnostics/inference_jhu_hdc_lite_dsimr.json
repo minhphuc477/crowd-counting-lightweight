@@ -1,0 +1,1302 @@
+{
+  "checkpoint": "runs_fixed\\benchmarks\\dsimr_matrix\\m3_plug_and_play\\m3_jhu_hdc_dsimr_s42",
+  "manifest": "data\\jhu_test.jsonl",
+  "dataset": "jhu",
+  "head_type": "dsimr_subpixel",
+  "samples": 1600,
+  "inference": {
+    "device": "cuda",
+    "ema_weights": true,
+    "training_or_parameter_updates": false
+  },
+  "image_metrics": {
+    "n": 1600,
+    "mae": 69.46325706796429,
+    "rmse": 298.95269849130364,
+    "bias": -33.574382380560856,
+    "nae": 0.36211000996718035
+  },
+  "density_tiers": {
+    "S0_zero": {
+      "n": 4,
+      "mae": 44.98333024978638,
+      "rmse": 68.60270876324313,
+      "bias": 44.98333024978638,
+      "nae": null
+    },
+    "S1_1-50": {
+      "n": 432,
+      "mae": 7.254789218364749,
+      "rmse": 16.900226111110754,
+      "bias": 0.7973146426978659,
+      "nae": 0.8202317983960564
+    },
+    "S2_51-500": {
+      "n": 926,
+      "mae": 32.815343325390415,
+      "rmse": 58.05425321082728,
+      "bias": -7.034804375073822,
+      "nae": 0.18969065419675915
+    },
+    "S3_501-2000": {
+      "n": 196,
+      "mae": 180.9784925032635,
+      "rmse": 282.24028836111313,
+      "bias": -47.85737633218571,
+      "nae": 0.19333957996945636
+    },
+    "S4_over-2000": {
+      "n": 42,
+      "mae": 999.2480141775949,
+      "rmse": 1719.0803272620733,
+      "bias": -913.0740581694104,
+      "nae": 0.23903179857883225
+    }
+  },
+  "count_3000_plus": {
+    "3000_plus": {
+      "n": 25,
+      "mae": 1297.4416198730469,
+      "rmse": 2164.631612143567,
+      "bias": -1175.1989245605469,
+      "nae": 0.23818365371983127
+    }
+  },
+  "luminance": {},
+  "scene_type": {
+    "Music-event": {
+      "n": 2,
+      "mae": 30.636276245117188,
+      "rmse": 33.10522774693726,
+      "bias": -12.544906616210938,
+      "nae": 0.1270780951888473
+    },
+    "Traffic": {
+      "n": 13,
+      "mae": 36.128427725571854,
+      "rmse": 59.838824159796985,
+      "bias": -6.209754430330717,
+      "nae": 0.23374074019892882
+    },
+    "accident": {
+      "n": 1,
+      "mae": 126.79522705078125,
+      "rmse": 126.79522705078125,
+      "bias": -126.79522705078125,
+      "nae": 0.20319747924804688
+    },
+    "airport": {
+      "n": 32,
+      "mae": 25.964445173740387,
+      "rmse": 37.94921074544361,
+      "bias": -5.075500786304474,
+      "nae": 0.172993430990527
+    },
+    "armt": {
+      "n": 1,
+      "mae": 39.068206787109375,
+      "rmse": 39.068206787109375,
+      "bias": -39.068206787109375,
+      "nae": 0.0959906800666078
+    },
+    "army": {
+      "n": 7,
+      "mae": 22.39340727669852,
+      "rmse": 30.52161476991349,
+      "bias": 3.539693832397461,
+      "nae": 0.23808542476100028
+    },
+    "assembly": {
+      "n": 1,
+      "mae": 15.34567642211914,
+      "rmse": 15.34567642211914,
+      "bias": -15.34567642211914,
+      "nae": 0.30089561611998317
+    },
+    "beach": {
+      "n": 1,
+      "mae": 0.7351827621459961,
+      "rmse": 0.7351827621459961,
+      "bias": 0.7351827621459961,
+      "nae": 0.12253046035766602
+    },
+    "bus station": {
+      "n": 8,
+      "mae": 23.763395309448242,
+      "rmse": 35.51260121479369,
+      "bias": 5.754446029663086,
+      "nae": 0.17964652889544389
+    },
+    "celebration": {
+      "n": 3,
+      "mae": 19.262091318766277,
+      "rmse": 19.575705792892865,
+      "bias": -9.2383181254069,
+      "nae": 0.20011382336157982
+    },
+    "cheering": {
+      "n": 1,
+      "mae": 5.522041320800781,
+      "rmse": 5.522041320800781,
+      "bias": -5.522041320800781,
+      "nae": 0.11044082641601563
+    },
+    "chirstmas": {
+      "n": 1,
+      "mae": 28.126373291015625,
+      "rmse": 28.126373291015625,
+      "bias": 28.126373291015625,
+      "nae": 0.5022566659109933
+    },
+    "christmas": {
+      "n": 2,
+      "mae": 7.9176177978515625,
+      "rmse": 9.233725267065221,
+      "bias": 4.751106262207031,
+      "nae": 0.1751759246155456
+    },
+    "church": {
+      "n": 2,
+      "mae": 9.166984558105469,
+      "rmse": 9.185743626044575,
+      "bias": 9.166984558105469,
+      "nae": 0.08284920867608518
+    },
+    "concert": {
+      "n": 90,
+      "mae": 71.33221662044525,
+      "rmse": 171.68041353349344,
+      "bias": -58.38767240047455,
+      "nae": 0.2591566428920582
+    },
+    "conference": {
+      "n": 119,
+      "mae": 16.98297752252146,
+      "rmse": 47.58998431488222,
+      "bias": -6.19909108586672,
+      "nae": 0.17602881639415732
+    },
+    "construction": {
+      "n": 1,
+      "mae": 129.6363525390625,
+      "rmse": 129.6363525390625,
+      "bias": 129.6363525390625,
+      "nae": 0.1373266446388374
+    },
+    "convocation": {
+      "n": 3,
+      "mae": 28.492876688639324,
+      "rmse": 40.97755063400342,
+      "bias": -28.492876688639324,
+      "nae": 0.35168316117244514
+    },
+    "crowd": {
+      "n": 1,
+      "mae": 24.7216796875,
+      "rmse": 24.7216796875,
+      "bias": 24.7216796875,
+      "nae": 0.05034965313136456
+    },
+    "crowd-gathering": {
+      "n": 170,
+      "mae": 83.40498850205365,
+      "rmse": 183.7638497399328,
+      "bias": -34.09325934017406,
+      "nae": 0.23587514761817557
+    },
+    "cycling": {
+      "n": 4,
+      "mae": 11.249900341033936,
+      "rmse": 12.637594510596854,
+      "bias": -8.103957653045654,
+      "nae": 0.23177664344462834
+    },
+    "distractor": {
+      "n": 1,
+      "mae": 130.00765991210938,
+      "rmse": 130.00765991210938,
+      "bias": 130.00765991210938,
+      "nae": null
+    },
+    "exhibition": {
+      "n": 12,
+      "mae": 56.79692459106445,
+      "rmse": 76.26448317972968,
+      "bias": -46.247320810953774,
+      "nae": 0.23791329661204277
+    },
+    "factory": {
+      "n": 1,
+      "mae": 6.051734924316406,
+      "rmse": 6.051734924316406,
+      "bias": -6.051734924316406,
+      "nae": 0.04765145609697958
+    },
+    "festival": {
+      "n": 9,
+      "mae": 37.54179467095269,
+      "rmse": 50.60389303514079,
+      "bias": 3.9851998223198786,
+      "nae": 0.49064067898584657
+    },
+    "garbage": {
+      "n": 2,
+      "mae": 40.76894760131836,
+      "rmse": 55.73786243558094,
+      "bias": 38.0079231262207,
+      "nae": 39.45417404174805
+    },
+    "gathering": {
+      "n": 84,
+      "mae": 6.443653847002203,
+      "rmse": 11.461081308934908,
+      "bias": -1.2884647415596104,
+      "nae": 0.19083788087281497
+    },
+    "hiking": {
+      "n": 2,
+      "mae": 5.519087553024292,
+      "rmse": 7.49813137294384,
+      "bias": -5.519087553024292,
+      "nae": 0.12606799523035683
+    },
+    "large": {
+      "n": 1,
+      "mae": 58.5963134765625,
+      "rmse": 58.5963134765625,
+      "bias": -58.5963134765625,
+      "nae": 0.06766317953413684
+    },
+    "mall": {
+      "n": 33,
+      "mae": 34.38528309446393,
+      "rmse": 66.19124797399216,
+      "bias": -22.111904086488664,
+      "nae": 0.14735314080580705
+    },
+    "marathon": {
+      "n": 52,
+      "mae": 26.530580098812397,
+      "rmse": 40.921248988618096,
+      "bias": -9.70510378250709,
+      "nae": 0.1176270295435923
+    },
+    "market": {
+      "n": 5,
+      "mae": 16.356370544433595,
+      "rmse": 25.25055570920604,
+      "bias": -9.862948608398437,
+      "nae": 0.1367263694213087
+    },
+    "media-event": {
+      "n": 1,
+      "mae": 1.4275894165039062,
+      "rmse": 1.4275894165039062,
+      "bias": -1.4275894165039062,
+      "nae": 0.03399022420247396
+    },
+    "monument": {
+      "n": 20,
+      "mae": 86.01177355051041,
+      "rmse": 276.32215003711974,
+      "bias": -67.12268167734146,
+      "nae": 0.2316926879501104
+    },
+    "mountain": {
+      "n": 1,
+      "mae": 50.33758544921875,
+      "rmse": 50.33758544921875,
+      "bias": -50.33758544921875,
+      "nae": 0.1471859223661367
+    },
+    "music-event": {
+      "n": 6,
+      "mae": 22.252282460530598,
+      "rmse": 29.631719277842386,
+      "bias": -18.313704172770183,
+      "nae": 0.12339479126317783
+    },
+    "new snow": {
+      "n": 1,
+      "mae": 71.70097351074219,
+      "rmse": 71.70097351074219,
+      "bias": 71.70097351074219,
+      "nae": 0.8147837898947976
+    },
+    "no-crowd": {
+      "n": 1,
+      "mae": 2.733243465423584,
+      "rmse": 2.733243465423584,
+      "bias": 2.733243465423584,
+      "nae": null
+    },
+    "parade": {
+      "n": 1,
+      "mae": 282.6973876953125,
+      "rmse": 282.6973876953125,
+      "bias": -282.6973876953125,
+      "nae": 0.24079845629924404
+    },
+    "park": {
+      "n": 34,
+      "mae": 15.416786979226504,
+      "rmse": 21.811672664083137,
+      "bias": -2.23671189476462,
+      "nae": 0.24201356632962068
+    },
+    "parking": {
+      "n": 5,
+      "mae": 12.191606140136718,
+      "rmse": 16.116834206628994,
+      "bias": -6.570753479003907,
+      "nae": 0.11468196861019113
+    },
+    "portrait": {
+      "n": 1,
+      "mae": 1.0848805904388428,
+      "rmse": 1.0848805904388428,
+      "bias": 1.0848805904388428,
+      "nae": 0.5424402952194214
+    },
+    "procession": {
+      "n": 9,
+      "mae": 330.25049082438153,
+      "rmse": 581.5572544677865,
+      "bias": -300.20055050320093,
+      "nae": 0.17145598869347578
+    },
+    "protest": {
+      "n": 168,
+      "mae": 37.01704960777646,
+      "rmse": 66.47399062281879,
+      "bias": -8.27243575595674,
+      "nae": 0.1990681637926939
+    },
+    "queue": {
+      "n": 1,
+      "mae": 9.784236907958984,
+      "rmse": 9.784236907958984,
+      "bias": -9.784236907958984,
+      "nae": 0.18118957236961084
+    },
+    "railway station": {
+      "n": 40,
+      "mae": 40.29103684425354,
+      "rmse": 83.71460034917504,
+      "bias": -22.58405327796936,
+      "nae": 0.1898623726975871
+    },
+    "rally": {
+      "n": 94,
+      "mae": 185.49940790014065,
+      "rmse": 596.3877720747142,
+      "bias": -126.98872122866042,
+      "nae": 0.22796633801001798
+    },
+    "restaurant": {
+      "n": 8,
+      "mae": 9.692733526229858,
+      "rmse": 11.461952330645774,
+      "bias": -8.37789511680603,
+      "nae": 0.1483153898540527
+    },
+    "river": {
+      "n": 1,
+      "mae": 1.9990360205993056,
+      "rmse": 1.9990360205993056,
+      "bias": -1.9990360205993056,
+      "nae": 0.9995180102996528
+    },
+    "room": {
+      "n": 1,
+      "mae": 43.62496566772461,
+      "rmse": 43.62496566772461,
+      "bias": 43.62496566772461,
+      "nae": null
+    },
+    "running": {
+      "n": 8,
+      "mae": 7.483683466911316,
+      "rmse": 9.681581350050882,
+      "bias": -1.2552293539047241,
+      "nae": 0.27926882683923837
+    },
+    "sport": {
+      "n": 11,
+      "mae": 42.08554389260032,
+      "rmse": 97.20870817850061,
+      "bias": -34.64253130826083,
+      "nae": 0.3743155430029843
+    },
+    "stadium": {
+      "n": 296,
+      "mae": 151.261861863974,
+      "rmse": 563.8085148976339,
+      "bias": -62.245682353908954,
+      "nae": 0.28397709511158065
+    },
+    "stores": {
+      "n": 6,
+      "mae": 42.952171325683594,
+      "rmse": 61.346802251077214,
+      "bias": 32.94934336344401,
+      "nae": 3.109245272495995
+    },
+    "street": {
+      "n": 215,
+      "mae": 23.103959176706713,
+      "rmse": 45.86945249474927,
+      "bias": -11.208517700017884,
+      "nae": 0.7930743427681608
+    },
+    "traffic": {
+      "n": 3,
+      "mae": 3.3054664929707847,
+      "rmse": 3.6903729615036442,
+      "bias": 2.5204221407572427,
+      "nae": 0.1466794495355515
+    },
+    "train": {
+      "n": 2,
+      "mae": 11.789472579956055,
+      "rmse": 12.772074924306322,
+      "bias": -11.789472579956055,
+      "nae": 0.2713322767352693
+    },
+    "wild": {
+      "n": 1,
+      "mae": 0.01986515522003174,
+      "rmse": 0.01986515522003174,
+      "bias": 0.01986515522003174,
+      "nae": 0.01986515522003174
+    }
+  },
+  "weather": {
+    "clear": {
+      "n": 1409,
+      "mae": 63.674266408994065,
+      "rmse": 214.60106309724986,
+      "bias": -29.16711024420747,
+      "nae": 0.36245246316705104
+    },
+    "fog_haze": {
+      "n": 64,
+      "mae": 96.2157594323362,
+      "rmse": 237.4353506936746,
+      "bias": -37.22550157310616,
+      "nae": 0.29280461855541373
+    },
+    "rain": {
+      "n": 49,
+      "mae": 65.07235942568097,
+      "rmse": 164.14673451765304,
+      "bias": -8.866397011036776,
+      "nae": 0.2645025412900429
+    },
+    "snow": {
+      "n": 78,
+      "mae": 154.84379131977374,
+      "rmse": 968.5999799711336,
+      "bias": -125.71369128960829,
+      "nae": 0.4741249365019803
+    }
+  },
+  "distractor": {
+    "distractor": {
+      "n": 31,
+      "mae": 62.21481354005875,
+      "rmse": 118.66613419231764,
+      "bias": 36.425153486190304,
+      "nae": 8.679601345862997
+    },
+    "normal": {
+      "n": 1569,
+      "mae": 69.60647042001342,
+      "rmse": 301.4304269583067,
+      "bias": -34.957419736755426,
+      "nae": 0.21897918391926
+    }
+  },
+  "jhu_weather_density_forensics": {
+    "weather_by_density_tier": {
+      "clear": {
+        "S0_zero": {
+          "n": 4,
+          "mae": 44.98333024978638,
+          "rmse": 68.60270876324313,
+          "bias": 44.98333024978638,
+          "nae": null
+        },
+        "S1_1-50": {
+          "n": 354,
+          "mae": 7.284309063590853,
+          "rmse": 17.72153930461647,
+          "bias": 0.7837694294035098,
+          "nae": 0.89542370208252
+        },
+        "S2_51-500": {
+          "n": 837,
+          "mae": 31.97850734159226,
+          "rmse": 57.95700486554658,
+          "bias": -7.550833163153171,
+          "nae": 0.18292657090496095
+        },
+        "S3_501-2000": {
+          "n": 178,
+          "mae": 160.3825188111723,
+          "rmse": 248.6319899392981,
+          "bias": -32.186654937401244,
+          "nae": 0.17275957613020412
+        },
+        "S4_over-2000": {
+          "n": 36,
+          "mae": 879.0101013183594,
+          "rmse": 1189.5899151315718,
+          "bias": -819.5715026855469,
+          "nae": 0.2334715503851683
+        }
+      },
+      "fog_haze": {
+        "S0_zero": {
+          "n": 0,
+          "mae": null,
+          "rmse": null,
+          "bias": null,
+          "nae": null
+        },
+        "S1_1-50": {
+          "n": 27,
+          "mae": 4.089242031004418,
+          "rmse": 5.170035118766098,
+          "bias": -0.47371689130172684,
+          "nae": 0.25993153891850485
+        },
+        "S2_51-500": {
+          "n": 27,
+          "mae": 48.33300745928729,
+          "rmse": 74.01577416530952,
+          "bias": -12.525480694240994,
+          "nae": 0.29632487655968687
+        },
+        "S3_501-2000": {
+          "n": 7,
+          "mae": 547.6980547223773,
+          "rmse": 660.8163256852965,
+          "bias": -315.2263750348772,
+          "nae": 0.48907888092288154
+        },
+        "S4_over-2000": {
+          "n": 3,
+          "mae": 302.8404947916667,
+          "rmse": 366.3562401747666,
+          "bias": 58.376953125,
+          "nae": 0.09900673439170889
+        }
+      },
+      "rain": {
+        "S0_zero": {
+          "n": 0,
+          "mae": null,
+          "rmse": null,
+          "bias": null,
+          "nae": null
+        },
+        "S1_1-50": {
+          "n": 18,
+          "mae": 6.053639067543878,
+          "rmse": 7.652790620188381,
+          "bias": -0.9873034424251981,
+          "nae": 0.35043177384507246
+        },
+        "S2_51-500": {
+          "n": 24,
+          "mae": 33.93134562174479,
+          "rmse": 45.51232133495546,
+          "bias": -8.037153244018555,
+          "nae": 0.19245310306232097
+        },
+        "S3_501-2000": {
+          "n": 5,
+          "mae": 269.53716430664065,
+          "rmse": 377.4866360777635,
+          "bias": 59.577484130859375,
+          "nae": 0.32829791005048004
+        },
+        "S4_over-2000": {
+          "n": 2,
+          "mae": 458.77099609375,
+          "rmse": 527.7383267231118,
+          "bias": -260.8388671875,
+          "nae": 0.19624428512634887
+        }
+      },
+      "snow": {
+        "S0_zero": {
+          "n": 0,
+          "mae": null,
+          "rmse": null,
+          "bias": null,
+          "nae": null
+        },
+        "S1_1-50": {
+          "n": 33,
+          "mae": 10.183287750590932,
+          "rmse": 17.78338656054748,
+          "bias": 2.9559807777404785,
+          "nae": 0.72830978454162
+        },
+        "S2_51-500": {
+          "n": 38,
+          "mae": 39.51720468621505,
+          "rmse": 54.234231543498225,
+          "bias": 8.865741127415708,
+          "nae": 0.26116736310893146
+        },
+        "S3_501-2000": {
+          "n": 6,
+          "mae": 290.35399627685547,
+          "rmse": 374.2702264039912,
+          "bias": -290.35399627685547,
+          "nae": 0.34638523435409024
+        },
+        "S4_over-2000": {
+          "n": 1,
+          "mae": 8497.989471435547,
+          "rmse": 8497.989471435547,
+          "bias": -8497.989471435547,
+          "nae": 0.9448509530170721
+        }
+      }
+    },
+    "snow": {
+      "overall": {
+        "n": 78,
+        "mae": 154.84379131977374,
+        "rmse": 968.5999799711336,
+        "bias": -125.71369128960829,
+        "nae": 0.4741249365019803
+      },
+      "without_gt_over_2000": {
+        "n": 77,
+        "mae": 46.4912500195689,
+        "rmse": 111.8136667167042,
+        "bias": -16.982837001998703,
+        "nae": 0.46801161161217386
+      },
+      "without_stadium": {
+        "n": 54,
+        "mae": 22.629608781249434,
+        "rmse": 50.93574312764597,
+        "bias": -5.927383802555226,
+        "nae": 0.33042267530846203
+      },
+      "top1_squared_error_share": 0.9868448140834767,
+      "top5_absolute_errors": [
+        {
+          "id": "jhu_test_0814",
+          "gt": 8994.0,
+          "pred": 496.0105285644531,
+          "abs_error": 8497.989471435547,
+          "bias": -8497.989471435547,
+          "density_tier": "S4_over-2000",
+          "weather": "snow",
+          "scene_type": "stadium"
+        },
+        {
+          "id": "jhu_test_2634",
+          "gt": 1364.0,
+          "pred": 581.5213623046875,
+          "abs_error": 782.4786376953125,
+          "bias": -782.4786376953125,
+          "density_tier": "S3_501-2000",
+          "weather": "snow",
+          "scene_type": "stadium"
+        },
+        {
+          "id": "jhu_test_3788",
+          "gt": 993.0,
+          "pred": 676.1046142578125,
+          "abs_error": 316.8953857421875,
+          "bias": -316.8953857421875,
+          "density_tier": "S3_501-2000",
+          "weather": "snow",
+          "scene_type": "sport"
+        },
+        {
+          "id": "jhu_test_2014",
+          "gt": 514.0,
+          "pred": 237.1073455810547,
+          "abs_error": 276.8926544189453,
+          "bias": -276.8926544189453,
+          "density_tier": "S3_501-2000",
+          "weather": "snow",
+          "scene_type": "stadium"
+        },
+        {
+          "id": "jhu_test_2792",
+          "gt": 536.0,
+          "pred": 366.8497314453125,
+          "abs_error": 169.1502685546875,
+          "bias": -169.1502685546875,
+          "density_tier": "S3_501-2000",
+          "weather": "snow",
+          "scene_type": "stadium"
+        }
+      ]
+    },
+    "stadium": {
+      "overall": {
+        "n": 296,
+        "mae": 151.261861863974,
+        "rmse": 563.8085148976339,
+        "bias": -62.245682353908954,
+        "nae": 0.28397709511158065
+      },
+      "by_weather": {
+        "clear": {
+          "n": 249,
+          "mae": 114.87689075699772,
+          "rmse": 262.71173064170654,
+          "bias": -34.04726201559166,
+          "nae": 0.24066168408849925
+        },
+        "fog_haze": {
+          "n": 7,
+          "mae": 470.30171857561385,
+          "rmse": 622.2578654735663,
+          "bias": -83.02256120954242,
+          "nae": 0.3287232663185838
+        },
+        "rain": {
+          "n": 16,
+          "mae": 126.32727715373039,
+          "rmse": 269.06212795129113,
+          "bias": 7.487086802721024,
+          "nae": 0.16827983564149696
+        },
+        "snow": {
+          "n": 24,
+          "mae": 452.32570203145343,
+          "rmse": 1744.4961254076597,
+          "bias": -395.2328831354777,
+          "nae": 0.7974550241873968
+        }
+      },
+      "top5_absolute_errors": [
+        {
+          "id": "jhu_test_0814",
+          "gt": 8994.0,
+          "pred": 496.0105285644531,
+          "abs_error": 8497.989471435547,
+          "bias": -8497.989471435547,
+          "density_tier": "S4_over-2000",
+          "weather": "snow",
+          "scene_type": "stadium"
+        },
+        {
+          "id": "jhu_test_3968",
+          "gt": 4218.0,
+          "pred": 2776.09033203125,
+          "abs_error": 1441.90966796875,
+          "bias": -1441.90966796875,
+          "density_tier": "S4_over-2000",
+          "weather": "clear",
+          "scene_type": "stadium"
+        },
+        {
+          "id": "jhu_test_0674",
+          "gt": 1871.0,
+          "pred": 615.146240234375,
+          "abs_error": 1255.853759765625,
+          "bias": -1255.853759765625,
+          "density_tier": "S3_501-2000",
+          "weather": "fog_haze",
+          "scene_type": "stadium"
+        },
+        {
+          "id": "jhu_test_1547",
+          "gt": 1363.0,
+          "pred": 2557.060302734375,
+          "abs_error": 1194.060302734375,
+          "bias": 1194.060302734375,
+          "density_tier": "S3_501-2000",
+          "weather": "clear",
+          "scene_type": "stadium"
+        },
+        {
+          "id": "jhu_test_0288",
+          "gt": 2137.0,
+          "pred": 946.961181640625,
+          "abs_error": 1190.038818359375,
+          "bias": -1190.038818359375,
+          "density_tier": "S4_over-2000",
+          "weather": "clear",
+          "scene_type": "stadium"
+        }
+      ]
+    }
+  },
+  "patch_64px": {
+    "patch_size_px": 64,
+    "density_bins": {
+      "0": {
+        "n": 299608,
+        "mae": 0.08850539469809357,
+        "rmse": 0.42222531264642904,
+        "bias": 0.08850539469809357,
+        "nae": null
+      },
+      "1-25": {
+        "n": 112057,
+        "mae": 1.3578883203165892,
+        "rmse": 2.597316441069955,
+        "bias": -0.37497831983642993,
+        "nae": 0.42696721936264403
+      },
+      "26-50": {
+        "n": 1839,
+        "mae": 12.07251936003087,
+        "rmse": 15.032864615309052,
+        "bias": -9.399150442438089,
+        "nae": 0.3496309673381074
+      },
+      "51-100": {
+        "n": 405,
+        "mae": 36.35087696743827,
+        "rmse": 42.40458927779765,
+        "bias": -35.41268612105396,
+        "nae": 0.5312967579224945
+      },
+      ">100": {
+        "n": 62,
+        "mae": 106.28732071786337,
+        "rmse": 110.16097190056416,
+        "bias": -106.28732071786337,
+        "nae": 0.8407050489833193
+      }
+    },
+    "all_patches": {
+      "n": 413971,
+      "mae": 0.5367310704465754,
+      "rmse": 2.556502628878085,
+      "bias": -0.12976515436680933,
+      "nae": 0.4263173924175665
+    }
+  },
+  "dsimr_gate_stride4": {
+    "auroc_histogram_approx": 0.9188279118494845,
+    "average_precision_histogram_approx": 0.08431083378642706,
+    "histogram_bins": 4096,
+    "BGL_at_0.5": 0.20920371955489075,
+    "HSR_at_0.5": 0.06928656678369892,
+    "mean_gate_foreground": 0.806671712071801,
+    "mean_gate_background": 0.16830351124264187,
+    "foreground_cells": 517806,
+    "background_cells": 100927130
+  },
+  "density_map": {
+    "fraction_pixels_below_0.001": 0.8949768876647785,
+    "fraction_pixels_below_0.001_by_density_tier": {
+      "S0_zero": {
+        "n": 4,
+        "mean": 0.967132568359375,
+        "median": 0.9765940606594086,
+        "q10": 0.932180380821228,
+        "q90": 0.9945155620574951
+      },
+      "S1_1-50": {
+        "n": 432,
+        "mean": 0.9584456713939155,
+        "median": 0.9728137850761414,
+        "q10": 0.9076689958572388,
+        "q90": 0.9962365806102753
+      },
+      "S2_51-500": {
+        "n": 926,
+        "mean": 0.8321815112497071,
+        "median": 0.8689861297607422,
+        "q10": 0.641597330570221,
+        "q90": 0.9697333574295044
+      },
+      "S3_501-2000": {
+        "n": 196,
+        "mean": 0.7262078373103725,
+        "median": 0.748497724533081,
+        "q10": 0.4917927235364914,
+        "q90": 0.8863619863986969
+      },
+      "S4_over-2000": {
+        "n": 42,
+        "mean": 0.7140476263704754,
+        "median": 0.7120290696620941,
+        "q10": 0.4814696371555329,
+        "q90": 0.8586498975753785
+      }
+    },
+    "pixels": 405331608,
+    "gate_on_reconstruction_mean_abs_error": 1.1386571527334504e-05
+  },
+  "dsimr_gate_rate_on_gt_3000_images": {
+    "images": [
+      {
+        "id": "jhu_test_0212",
+        "gt": 9059.0,
+        "pred": 4924.88916015625,
+        "pred_gate_forced_open": 5430.4130859375,
+        "count_mass_suppressed_by_gate": 505.52392578125,
+        "gate_suppression_fraction_of_open_count": 0.09309124697904579,
+        "gt_mass_weighted_gate": 0.8707433938980103,
+        "gt_mass_weighted_rate": 0.016800783574581146,
+        "fraction_gt_mass_under_gate_0_5": 0.05000551789999008,
+        "occupied_p4_cells": 8791
+      },
+      {
+        "id": "jhu_test_0608",
+        "gt": 3504.0,
+        "pred": 2425.9462890625,
+        "pred_gate_forced_open": 2908.268798828125,
+        "count_mass_suppressed_by_gate": 482.322509765625,
+        "gate_suppression_fraction_of_open_count": 0.16584523066092613,
+        "gt_mass_weighted_gate": 0.8426523208618164,
+        "gt_mass_weighted_rate": 0.01086726225912571,
+        "fraction_gt_mass_under_gate_0_5": 0.025970319285988808,
+        "occupied_p4_cells": 3498
+      },
+      {
+        "id": "jhu_test_0792",
+        "gt": 3926.0,
+        "pred": 3068.08154296875,
+        "pred_gate_forced_open": 3332.86669921875,
+        "count_mass_suppressed_by_gate": 264.78515625,
+        "gate_suppression_fraction_of_open_count": 0.07944666863276222,
+        "gt_mass_weighted_gate": 0.9258970022201538,
+        "gt_mass_weighted_rate": 0.02430492639541626,
+        "fraction_gt_mass_under_gate_0_5": 0.010952623561024666,
+        "occupied_p4_cells": 3910
+      },
+      {
+        "id": "jhu_test_0814",
+        "gt": 8994.0,
+        "pred": 496.0105285644531,
+        "pred_gate_forced_open": 562.7305908203125,
+        "count_mass_suppressed_by_gate": 66.72006225585938,
+        "gate_suppression_fraction_of_open_count": 0.11856483963062885,
+        "gt_mass_weighted_gate": 0.264274537563324,
+        "gt_mass_weighted_rate": 0.005240633152425289,
+        "fraction_gt_mass_under_gate_0_5": 0.7210362553596497,
+        "occupied_p4_cells": 8460
+      },
+      {
+        "id": "jhu_test_1077",
+        "gt": 3717.0,
+        "pred": 2297.808349609375,
+        "pred_gate_forced_open": 2752.5634765625,
+        "count_mass_suppressed_by_gate": 454.755126953125,
+        "gate_suppression_fraction_of_open_count": 0.16521149496651735,
+        "gt_mass_weighted_gate": 0.8533269166946411,
+        "gt_mass_weighted_rate": 0.010600087232887745,
+        "fraction_gt_mass_under_gate_0_5": 0.011299435049295425,
+        "occupied_p4_cells": 3679
+      },
+      {
+        "id": "jhu_test_1245",
+        "gt": 3535.0,
+        "pred": 3559.5419921875,
+        "pred_gate_forced_open": 3689.64208984375,
+        "count_mass_suppressed_by_gate": 130.10009765625,
+        "gate_suppression_fraction_of_open_count": 0.035260899157229506,
+        "gt_mass_weighted_gate": 0.9697799682617188,
+        "gt_mass_weighted_rate": 0.06220032274723053,
+        "fraction_gt_mass_under_gate_0_5": 0.0005657708388753235,
+        "occupied_p4_cells": 3262
+      },
+      {
+        "id": "jhu_test_1259",
+        "gt": 4192.0,
+        "pred": 4709.2841796875,
+        "pred_gate_forced_open": 5183.431640625,
+        "count_mass_suppressed_by_gate": 474.1474609375,
+        "gate_suppression_fraction_of_open_count": 0.09147365950027826,
+        "gt_mass_weighted_gate": 0.9122580289840698,
+        "gt_mass_weighted_rate": 0.022467801347374916,
+        "fraction_gt_mass_under_gate_0_5": 0.012881679460406303,
+        "occupied_p4_cells": 4170
+      },
+      {
+        "id": "jhu_test_1343",
+        "gt": 3426.0,
+        "pred": 3420.556884765625,
+        "pred_gate_forced_open": 3818.47412109375,
+        "count_mass_suppressed_by_gate": 397.917236328125,
+        "gate_suppression_fraction_of_open_count": 0.10420844130643132,
+        "gt_mass_weighted_gate": 0.8998262286186218,
+        "gt_mass_weighted_rate": 0.01311578694730997,
+        "fraction_gt_mass_under_gate_0_5": 0.0,
+        "occupied_p4_cells": 3425
+      },
+      {
+        "id": "jhu_test_1510",
+        "gt": 3641.0,
+        "pred": 2457.120849609375,
+        "pred_gate_forced_open": 2651.01953125,
+        "count_mass_suppressed_by_gate": 193.898681640625,
+        "gate_suppression_fraction_of_open_count": 0.07314117431235918,
+        "gt_mass_weighted_gate": 0.9267874360084534,
+        "gt_mass_weighted_rate": 0.021633267402648926,
+        "fraction_gt_mass_under_gate_0_5": 0.005492996424436569,
+        "occupied_p4_cells": 3621
+      },
+      {
+        "id": "jhu_test_1712",
+        "gt": 3255.0,
+        "pred": 2112.59619140625,
+        "pred_gate_forced_open": 2269.800048828125,
+        "count_mass_suppressed_by_gate": 157.203857421875,
+        "gate_suppression_fraction_of_open_count": 0.06925890124244105,
+        "gt_mass_weighted_gate": 0.9371592998504639,
+        "gt_mass_weighted_rate": 0.0236410703510046,
+        "fraction_gt_mass_under_gate_0_5": 0.0,
+        "occupied_p4_cells": 3207
+      },
+      {
+        "id": "jhu_test_1740",
+        "gt": 4887.0,
+        "pred": 4487.935546875,
+        "pred_gate_forced_open": 4873.9150390625,
+        "count_mass_suppressed_by_gate": 385.9794921875,
+        "gate_suppression_fraction_of_open_count": 0.07919290531205964,
+        "gt_mass_weighted_gate": 0.9183498024940491,
+        "gt_mass_weighted_rate": 0.0219509806483984,
+        "fraction_gt_mass_under_gate_0_5": 0.01064047496765852,
+        "occupied_p4_cells": 4762
+      },
+      {
+        "id": "jhu_test_1795",
+        "gt": 5681.0,
+        "pred": 5605.439453125,
+        "pred_gate_forced_open": 6100.39404296875,
+        "count_mass_suppressed_by_gate": 494.95458984375,
+        "gate_suppression_fraction_of_open_count": 0.08113485561055346,
+        "gt_mass_weighted_gate": 0.9226112365722656,
+        "gt_mass_weighted_rate": 0.033381830900907516,
+        "fraction_gt_mass_under_gate_0_5": 0.007217039354145527,
+        "occupied_p4_cells": 5602
+      },
+      {
+        "id": "jhu_test_1903",
+        "gt": 3543.0,
+        "pred": 2562.7578125,
+        "pred_gate_forced_open": 2998.38720703125,
+        "count_mass_suppressed_by_gate": 435.62939453125,
+        "gate_suppression_fraction_of_open_count": 0.14528790461408533,
+        "gt_mass_weighted_gate": 0.8642362952232361,
+        "gt_mass_weighted_rate": 0.015052461996674538,
+        "fraction_gt_mass_under_gate_0_5": 0.025119954720139503,
+        "occupied_p4_cells": 3499
+      },
+      {
+        "id": "jhu_test_1922",
+        "gt": 3100.0,
+        "pred": 2411.67626953125,
+        "pred_gate_forced_open": 2613.423095703125,
+        "count_mass_suppressed_by_gate": 201.746826171875,
+        "gate_suppression_fraction_of_open_count": 0.07719638909734067,
+        "gt_mass_weighted_gate": 0.9230130314826965,
+        "gt_mass_weighted_rate": 0.025632185861468315,
+        "fraction_gt_mass_under_gate_0_5": 0.016774194315075874,
+        "occupied_p4_cells": 3068
+      },
+      {
+        "id": "jhu_test_2070",
+        "gt": 6045.0,
+        "pred": 6833.275390625,
+        "pred_gate_forced_open": 7507.56298828125,
+        "count_mass_suppressed_by_gate": 674.28759765625,
+        "gate_suppression_fraction_of_open_count": 0.08981444427556093,
+        "gt_mass_weighted_gate": 0.9111151099205017,
+        "gt_mass_weighted_rate": 0.014783933758735657,
+        "fraction_gt_mass_under_gate_0_5": 0.002646815497428179,
+        "occupied_p4_cells": 6014
+      },
+      {
+        "id": "jhu_test_2203",
+        "gt": 4622.0,
+        "pred": 4819.93212890625,
+        "pred_gate_forced_open": 5218.82275390625,
+        "count_mass_suppressed_by_gate": 398.890625,
+        "gate_suppression_fraction_of_open_count": 0.07643306619322017,
+        "gt_mass_weighted_gate": 0.9157203435897827,
+        "gt_mass_weighted_rate": 0.024337127804756165,
+        "fraction_gt_mass_under_gate_0_5": 0.020770229399204254,
+        "occupied_p4_cells": 4580
+      },
+      {
+        "id": "jhu_test_2542",
+        "gt": 4113.0,
+        "pred": 4030.01220703125,
+        "pred_gate_forced_open": 4482.40234375,
+        "count_mass_suppressed_by_gate": 452.39013671875,
+        "gate_suppression_fraction_of_open_count": 0.1009258210275426,
+        "gt_mass_weighted_gate": 0.8810698986053467,
+        "gt_mass_weighted_rate": 0.016643738374114037,
+        "fraction_gt_mass_under_gate_0_5": 0.02893265336751938,
+        "occupied_p4_cells": 4106
+      },
+      {
+        "id": "jhu_test_2644",
+        "gt": 4493.0,
+        "pred": 3905.10107421875,
+        "pred_gate_forced_open": 4199.396484375,
+        "count_mass_suppressed_by_gate": 294.29541015625,
+        "gate_suppression_fraction_of_open_count": 0.07008040589909915,
+        "gt_mass_weighted_gate": 0.9191393852233887,
+        "gt_mass_weighted_rate": 0.039311062544584274,
+        "fraction_gt_mass_under_gate_0_5": 0.03383040428161621,
+        "occupied_p4_cells": 4383
+      },
+      {
+        "id": "jhu_test_3178",
+        "gt": 7560.0,
+        "pred": 6858.634765625,
+        "pred_gate_forced_open": 7354.42919921875,
+        "count_mass_suppressed_by_gate": 495.79443359375,
+        "gate_suppression_fraction_of_open_count": 0.06741440024283836,
+        "gt_mass_weighted_gate": 0.9344953894615173,
+        "gt_mass_weighted_rate": 0.030212443321943283,
+        "fraction_gt_mass_under_gate_0_5": 0.010582010261714458,
+        "occupied_p4_cells": 7483
+      },
+      {
+        "id": "jhu_test_3269",
+        "gt": 3928.0,
+        "pred": 2500.000244140625,
+        "pred_gate_forced_open": 2713.1923828125,
+        "count_mass_suppressed_by_gate": 213.192138671875,
+        "gate_suppression_fraction_of_open_count": 0.07857612310221793,
+        "gt_mass_weighted_gate": 0.8983138203620911,
+        "gt_mass_weighted_rate": 0.03046540729701519,
+        "fraction_gt_mass_under_gate_0_5": 0.04607943072915077,
+        "occupied_p4_cells": 3806
+      },
+      {
+        "id": "jhu_test_3539",
+        "gt": 6757.0,
+        "pred": 3665.031982421875,
+        "pred_gate_forced_open": 4175.55908203125,
+        "count_mass_suppressed_by_gate": 510.527099609375,
+        "gate_suppression_fraction_of_open_count": 0.12226556721621648,
+        "gt_mass_weighted_gate": 0.907990038394928,
+        "gt_mass_weighted_rate": 0.02350033074617386,
+        "fraction_gt_mass_under_gate_0_5": 0.008879680186510086,
+        "occupied_p4_cells": 6463
+      },
+      {
+        "id": "jhu_test_3968",
+        "gt": 4218.0,
+        "pred": 2776.09033203125,
+        "pred_gate_forced_open": 3081.474365234375,
+        "count_mass_suppressed_by_gate": 305.384033203125,
+        "gate_suppression_fraction_of_open_count": 0.099103220409201,
+        "gt_mass_weighted_gate": 0.9002976417541504,
+        "gt_mass_weighted_rate": 0.020305121317505836,
+        "fraction_gt_mass_under_gate_0_5": 0.021337127313017845,
+        "occupied_p4_cells": 4107
+      },
+      {
+        "id": "jhu_test_4056",
+        "gt": 6660.0,
+        "pred": 5432.69921875,
+        "pred_gate_forced_open": 5839.6259765625,
+        "count_mass_suppressed_by_gate": 406.9267578125,
+        "gate_suppression_fraction_of_open_count": 0.06968370225177294,
+        "gt_mass_weighted_gate": 0.9342260956764221,
+        "gt_mass_weighted_rate": 0.02639998309314251,
+        "fraction_gt_mass_under_gate_0_5": 0.0051051052287220955,
+        "occupied_p4_cells": 6629
+      },
+      {
+        "id": "jhu_test_4159",
+        "gt": 6210.0,
+        "pred": 5931.86279296875,
+        "pred_gate_forced_open": 6385.89990234375,
+        "count_mass_suppressed_by_gate": 454.037109375,
+        "gate_suppression_fraction_of_open_count": 0.0710999414833232,
+        "gt_mass_weighted_gate": 0.9320990443229675,
+        "gt_mass_weighted_rate": 0.024228623136878014,
+        "fraction_gt_mass_under_gate_0_5": 0.0035426730755716562,
+        "occupied_p4_cells": 6178
+      },
+      {
+        "id": "jhu_test_4343",
+        "gt": 3696.0,
+        "pred": 2089.74169921875,
+        "pred_gate_forced_open": 2317.091796875,
+        "count_mass_suppressed_by_gate": 227.35009765625,
+        "gate_suppression_fraction_of_open_count": 0.09811872708835749,
+        "gt_mass_weighted_gate": 0.91264408826828,
+        "gt_mass_weighted_rate": 0.0278423223644495,
+        "fraction_gt_mass_under_gate_0_5": 0.018668830394744873,
+        "occupied_p4_cells": 3482
+      }
+    ],
+    "gt_mass_weighted_gate_per_image": {
+      "n": 25,
+      "mean": 0.8831210541725159,
+      "median": 0.91264408826828,
+      "q10": 0.8576906681060791,
+      "q90": 0.9343876719474793
+    },
+    "fraction_gt_mass_under_gate_0_5_per_image": {
+      "n": 25,
+      "mean": 0.04393324883887544,
+      "median": 0.011299435049295425,
+      "q10": 0.0013981887022964665,
+      "q90": 0.041179820150136964
+    },
+    "gt_mass_weighted_rate_per_image": {
+      "n": 25,
+      "mean": 0.023396779783070087,
+      "median": 0.02350033074617386,
+      "q10": 0.011766672134399414,
+      "q90": 0.03221526145935059
+    }
+  },
+  "gate_rate_counterfactual_zero_scenes": {
+    "n": 4,
+    "mean_pred_with_gate": 44.98333024978638,
+    "mean_pred_gate_forced_open": 62.00998902320862,
+    "mean_mass_suppressed_by_gate": 17.02665877342224
+  },
+  "fpn_fusion": {
+    "l4_std": {
+      "mean": 0.4254967144504189,
+      "std": 0.010412889634502594
+    },
+    "p8_up_l4_cosine": {
+      "mean": 0.28336389413103463,
+      "std": 0.03586854153214185
+    },
+    "p8_up_std": {
+      "mean": 1.133538137190044,
+      "std": 0.042567347542176774
+    },
+    "p8_up_to_l4_std_ratio": {
+      "mean": 2.666671877205372,
+      "std": 0.14100163081985825
+    }
+  },
+  "p4_fixed_feature_separation": {
+    "foreground_cells": 517806,
+    "background_cells": 100927130,
+    "mean_feature_cosine": 0.5536506772041321,
+    "pooled_d_prime": 8.962760925292969
+  },
+  "definitions": {
+    "BGL_at_0.5": "Fraction of stride-4 GT-background cells with sigmoid(z_s) >= 0.5.",
+    "HSR_at_0.5": "Fraction of stride-4 GT-foreground cells with sigmoid(z_s) < 0.5.",
+    "patch_bins": "GT persons per non-overlapping patch: 0, 1-25, 26-50, 51-100, >100.",
+    "P4_separation": "Frozen-feature class-mean cosine and pooled d-prime; no probe fitting.",
+    "gate_counterfactual": "Same rate/allocation with gate forced to one; inference-only attribution, not causal proof."
+  },
+  "predictions_csv": "runs_fixed\\benchmarks\\dsimr_matrix\\diagnostics\\inference_jhu_hdc_lite_dsimr.predictions.csv"
+}
