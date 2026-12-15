@@ -208,6 +208,8 @@ class RMRv3(nn.Module):
                 kw["row_ctx"] = getattr(self.fusion, "_last_row_context", None)
             if getattr(self.cfg, "head_type", "") == "csf_mr_subpixel":
                 kw["p16"], kw["p8"] = p16, p8
+            elif getattr(self.cfg, "head_type", "") == "dsimr_p16_gate":
+                kw["p16"] = p16
             z0, y0 = self.fine_head.forward_with_logits(p4, **kw)
         else:
             z0 = self.fine_head.forward_logits(p4, scale_weights=scale_weights)
