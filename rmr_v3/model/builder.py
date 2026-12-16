@@ -66,6 +66,7 @@ def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Modu
             use_gap=cfg.use_aspp_gap,
             aspp_gap_mode=getattr(cfg, "aspp_gap_mode", "add"),
             p4_fusion_mode=cfg.hdc_p4_fusion_mode,
+            ref4_no_gn2=bool(getattr(cfg, "ref4_no_gn2", False)),
         )
     if cfg.neck_type == "sfi_lite":
         return SFILiteFPNNeck(
@@ -173,6 +174,7 @@ def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Modu
             in_channels=in_channels,
             width=cfg.feature_width,
             context_dilations=getattr(cfg, "context_dilations", (1, 2, 3)),
+            ref4_no_gn2=bool(getattr(cfg, "ref4_no_gn2", False)),
         )
     raise ValueError(
         f"Unsupported neck_type: '{cfg.neck_type}'. "

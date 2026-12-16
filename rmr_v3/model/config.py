@@ -47,7 +47,6 @@ class RMRv3Config:
     fine_head_use_film: bool = True
     subpixel_dm: bool = False
     subpixel_kernel_size: int = 3
-
     # Neck
     neck_type: str = "additive"  # "additive" | "aspp_lite" | "hdc_lite" | "sfi_lite" | "lfi_s2" | "rep_weighted" | "rep_aspp_lite" | "bifpn_lite" | "rlk_hdc" | "pafpn_binorm" | "pconv_fpn"
     context_dilations: tuple[int, ...] = (1, 2, 3)
@@ -57,6 +56,7 @@ class RMRv3Config:
     use_fast_norm_fusion: bool = True
     aspp_gap_mode: str = "add"
     hdc_p4_fusion_mode: str = "add"
+    ref4_no_gn2: bool = False
     sfi_norm_free_hf: bool = False
     sfi_use_hdc_proj: bool = False
     sfi_hdc_proj_groups: int = 2

@@ -331,3 +331,44 @@ def support_gate_bce_loss(
     pw = torch.tensor(float(pos_weight), device=logit_f.device, dtype=torch.float32)
     return F.binary_cross_entropy_with_logits(logit_f, t_support.detach(), pos_weight=pw)
 
+
+def positive_intensity_anchoring_loss(
+    intensity_cell: torch.Tensor,
+    target_float: torch.Tensor,
+    min_gt: float = 1e-3,
+) -> torch.Tensor:
+    """Supervise DSIMR Stride-4 intensity branch phi(z_lambda) strictly on positive cells (GT > 0).
+
+    Prevents coupled gradient starvation when support gate sigma(z_s) -> 0 on dense regions,
+    without touching empty background cells (preserving S0 specificity and Step-0 calibration).
+    """
+    if target_float.ndim == 2:
+        target_float = target_float.unsqueeze(0).unsqueeze(0)
+    elif target_float.ndim == 3:
+        target_float = target_float.unsqueeze(1)
+    if intensity_cell.ndim == 2:
+        intensity_cell = intensity_cell.unsqueeze(0).unsqueeze(0)
+    elif intensity_cell.ndim == 3:
+        intensity_cell = intensity_cell.unsqueeze(1)
+
+    y_cell = intensity_cell.float()
+    if y_cell.numel() == 0 or target_float.numel() == 0:
+        return (y_cell.sum() + target_float.float().sum()) * 0.0
+
+    t = target_float.float()
+    ht, wt = t.shape[-2:]
+    hs, ws = y_cell.shape[-2:]
+    if ht == 2 * hs and wt == 2 * ws:
+        gt_cell = F.avg_pool2d(t, kernel_size=2, stride=2) * 4.0
+    elif (ht, wt) != (hs, ws):
+        scale = float(ht * wt) / float(max(1, hs * ws))
+        gt_cell = F.adaptive_avg_pool2d(t, output_size=(hs, ws)) * scale
+    else:
+        gt_cell = t
+
+    pos_mask = gt_cell > float(min_gt)
+    if not bool(pos_mask.any()):
+        return y_cell.sum() * 0.0
+    pred_cell = 4.0 * y_cell
+    return F.smooth_l1_loss(pred_cell[pos_mask], gt_cell[pos_mask].detach(), beta=0.5)
+

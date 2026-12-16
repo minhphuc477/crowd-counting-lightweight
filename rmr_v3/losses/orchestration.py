@@ -34,7 +34,7 @@ from .spatial_priors import (
     physical_scale_alignment_loss,
     radon_nikodym_transport_energy_loss,
     strauss_repulsion_loss,
-    support_gate_bce_loss,
+    support_gate_bce_loss, positive_intensity_anchoring_loss,
     topk_hard_background_loss,
 )
 from .dual_supervision import align_target_to_prediction, compute_dual_lattice_losses
@@ -171,7 +171,7 @@ def _compute_auxiliary_losses(
     """Compute auxiliary geometric, prior, and dual-lattice regularizers."""
     has_aux = (
         cfg.lambda_curvature > 0.0 or cfg.lambda_hard_bg > 0.0 or cfg.lambda_fg_gate > 0.0
-        or getattr(cfg, "lambda_support_bce", 0.0) > 0.0 or getattr(cfg, "lambda_strauss", 0.0) > 0.0
+        or getattr(cfg, "lambda_support_bce", 0.0) > 0.0 or getattr(cfg, "lambda_pos_intensity", 0.0) > 0.0 or getattr(cfg, "lambda_strauss", 0.0) > 0.0
         or cfg.lambda_hurdle > 0.0 or cfg.lambda_trunc_nb > 0.0
         or cfg.lambda_scale_align > 0.0 or getattr(cfg, "lambda_rn_transport", 0.0) > 0.0
         or cfg.lambda_carrier_cell > 0.0 or cfg.lambda_fine_cell > 0.0
@@ -180,7 +180,7 @@ def _compute_auxiliary_losses(
     )
     if not has_aux:
         for k in (
-            "curvature", "hard_bg", "fg_bce", "support_bce", "strauss", "hurdle_bce", "trunc_nb",
+            "curvature", "hard_bg", "fg_bce", "support_bce", "pos_intensity", "strauss", "hurdle_bce", "trunc_nb",
             "scale_align", "rn_transport", "cell_carrier", "cell_fine", "spectral", "spectral_dc", "spectral_ac", "chfl",
         ):
             losses[k] = zero_val
@@ -191,13 +191,8 @@ def _compute_auxiliary_losses(
     if cfg.lambda_curvature > 0.0:
         def _compute_curv(dmap: torch.Tensor) -> torch.Tensor:
             return curvature_power_loss(
-                dmap,
-                target_float,
-                threshold=cfg.curvature_gate_threshold,
-                kernel_size=cfg.curvature_gate_kernel,
-                mode=cfg.curvature_gate_mode,
-                smooth_scale=cfg.curvature_gate_scale,
-                stride=stride,
+                dmap, target_float, threshold=cfg.curvature_gate_threshold, kernel_size=cfg.curvature_gate_kernel,
+                mode=cfg.curvature_gate_mode, smooth_scale=cfg.curvature_gate_scale, stride=stride,
             )
         loss_curv, _ = router.dispatch(_compute_curv, y, y0)
         losses["curvature"] = loss_curv
@@ -224,15 +219,19 @@ def _compute_auxiliary_losses(
     else:
         losses["fg_bce"] = zero_val
 
-    # DSIMR Support Gate BCE Loss (cures z_s gradient starvation on background)
+    # DSIMR Support Gate BCE & Positive-Cell Intensity Anchoring
     sup_logit = outputs.get("support_logit", None)
     if sup_logit is not None and getattr(cfg, "lambda_support_bce", 0.0) > 0.0:
-        losses["support_bce"] = support_gate_bce_loss(
-            sup_logit, target_float, kernel_size=int(cfg.support_bce_kernel), pos_weight=float(cfg.support_bce_pos_weight),
-        )
+        losses["support_bce"] = support_gate_bce_loss(sup_logit, target_float, kernel_size=int(cfg.support_bce_kernel), pos_weight=float(cfg.support_bce_pos_weight))
         losses["total"] = losses["total"] + float(cfg.lambda_support_bce) * losses["support_bce"]
     else:
         losses["support_bce"] = zero_val
+    int_cell = outputs.get("intensity_cell", None)
+    if int_cell is not None and getattr(cfg, "lambda_pos_intensity", 0.0) > 0.0:
+        losses["pos_intensity"] = positive_intensity_anchoring_loss(int_cell, target_float)
+        losses["total"] = losses["total"] + float(cfg.lambda_pos_intensity) * losses["pos_intensity"]
+    else:
+        losses["pos_intensity"] = zero_val
 
     # Strauss Hard-Core Point Process Repulsion Loss
     if getattr(cfg, "lambda_strauss", 0.0) > 0.0:

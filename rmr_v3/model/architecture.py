@@ -338,7 +338,7 @@ class RMRv3(nn.Module):
             }
             for k, v in (
                 ("scale_weights", scale_weights), ("pi_scale", pi_scale), ("pi_aspect", pi_aspect),
-                ("fg_logit", fg_logit), ("support_logit", support_logit), ("delta_scale", delta_scale), ("scene_tilt", scene_tilt),
+                ("fg_logit", fg_logit), ("support_logit", support_logit), ("intensity_cell", getattr(self.fine_head, "_last_intensity_cell", None)), ("delta_scale", delta_scale), ("scene_tilt", scene_tilt),
             ):
                 if v is not None:
                     direct_out[k] = v
@@ -384,6 +384,8 @@ class RMRv3(nn.Module):
             out["scene_tilt"] = scene_tilt
         if support_logit is not None:
             out["support_logit"] = support_logit
+        if (ic := getattr(self.fine_head, "_last_intensity_cell", None)) is not None:
+            out["intensity_cell"] = ic
         return out
 
     def switch_to_deploy(self) -> None:

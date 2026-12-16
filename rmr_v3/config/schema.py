@@ -31,7 +31,7 @@ ALLOWED_MODEL_KEYS = {
     "reliability_mode", "reliability_rate_std_floor", "reliability_weight_min", "reliability_weight_max",
     "normalize_reliability_within_scale", "detach_region_mean_in_solver", "detach_reliability_in_solver", "uniform_reliability",
     "eps", "native_scale_pooling", "regional_feature_stats", "context_dilations",
-    "use_aspp_gap", "aspp_gap_mode", "hdc_p4_fusion_mode", "aspp_dilations", "region_head_hidden",
+    "use_aspp_gap", "aspp_gap_mode", "hdc_p4_fusion_mode", "ref4_no_gn2", "aspp_dilations", "region_head_hidden",
     "fine_carrier_type", "regional_head_type", "ebgb_lambda_hurdle", "hurdle_head",
     "tv_lambda", "ema_decay", "temp_softplus", "head_activation",
     "head_blocks", "head_type", "fine_head_dilations", "fine_head_use_film",
@@ -135,7 +135,7 @@ ALLOWED_LOSS_KEYS = {
     "lambda_sn_vp", "sn_vp_lambda_center", "sn_vp_lambda_global",
     "sn_vp_chunk_size", "sn_vp_norm_mode", "sn_vp_norm_ref",
     "empty_scene_full_weight",
-    "lambda_support_bce", "support_bce_kernel", "support_bce_pos_weight",
+    "lambda_support_bce", "support_bce_kernel", "support_bce_pos_weight", "lambda_pos_intensity",
 }
 
 ALLOWED_TRAIN_KEYS = {
@@ -196,7 +196,7 @@ METHOD_CRITICAL_FIELDS: dict[str, list[str]] = {
         "neck_type",
         "context_dilations",
         "use_aspp_gap",
-        "hdc_p4_fusion_mode",
+        "hdc_p4_fusion_mode", "ref4_no_gn2",
         "aspp_dilations",
         "hurdle_head",
         "temp_softplus",
@@ -298,7 +298,7 @@ METHOD_CRITICAL_FIELDS: dict[str, list[str]] = {
         "dense_loss_thresh", "dense_loss_norm", "dense_loss_alpha", "dense_loss_max_boost",
         "bayesian_sigma", "bayesian_background_ratio", "ot_reg", "ot_num_iters", "dm_strict",
         "bayesian_norm_mode", "bayesian_adaptive_sigma", "adaptive_sigma",
-        "radon_ot_scale_by_length", "lambda_support_bce", "support_bce_kernel", "support_bce_pos_weight",
+        "radon_ot_scale_by_length", "lambda_support_bce", "support_bce_kernel", "support_bce_pos_weight", "lambda_pos_intensity",
     ],
     "train": [
         "lr",

@@ -28,6 +28,7 @@ class HDCLiteFPNNeck(nn.Module):
         use_gap: bool = False,
         aspp_gap_mode: str = "add",
         p4_fusion_mode: str = "add",
+        ref4_no_gn2: bool = False,
     ):
         super().__init__()
         c4, c8, c16 = in_channels
@@ -63,7 +64,7 @@ class HDCLiteFPNNeck(nn.Module):
 
         self.ref16 = DSResidual(width)
         self.ref8 = DSResidual(width)
-        self.ref4 = DSResidual(width)
+        self.ref4 = DSResidual(width, use_n2=not bool(ref4_no_gn2))
         if self.p4_fusion_mode == "learned_gate":
             self.p4_context_logit = nn.Parameter(torch.zeros(()))
         else:

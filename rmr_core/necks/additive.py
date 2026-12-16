@@ -38,6 +38,7 @@ class AdditiveFPNNeck(nn.Module):
         in_channels: tuple[int, int, int] = (16, 32, 48),
         width: int = 32,
         context_dilations: tuple[int, ...] = (1, 2, 3),
+        ref4_no_gn2: bool = False,
     ):
         super().__init__()
         c4, c8, c16 = in_channels
@@ -51,7 +52,7 @@ class AdditiveFPNNeck(nn.Module):
         ])
         self.ref16 = DSResidual(width)
         self.ref8 = DSResidual(width)
-        self.ref4 = DSResidual(width)
+        self.ref4 = DSResidual(width, use_n2=not bool(ref4_no_gn2))
 
     def forward(
         self, c4: torch.Tensor, c8: torch.Tensor, c16: torch.Tensor

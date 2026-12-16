@@ -90,6 +90,7 @@ class RMRv3LossConfig:
     hard_bg_ratio: float = 0.10          # fraction of worst false alarm background pixels to penalize
     lambda_fg_gate: float = 0.0          # weight for foreground gate BCE loss (0 = disabled)
     lambda_support_bce: float = 0.0      # weight for DSIMR support gate z_s BCE loss (0 = disabled)
+    lambda_pos_intensity: float = 0.0    # weight for DSIMR Stride-4 positive-cell intensity anchoring (0 = disabled)
     support_bce_kernel: int = 5          # dilation kernel on Stride-4 binary point support mask
     support_bce_pos_weight: float = 2.0  # positive recall weight for DSIMR support gate BCE
     lambda_strauss: float = 0.0          # weight for Strauss hard-core repulsion regularizer (0 = disabled)
@@ -215,6 +216,8 @@ class RMRv3LossConfig:
             raise ValueError(f"lambda_fg_gate must be non-negative, got {self.lambda_fg_gate}")
         if self.lambda_support_bce < 0.0:
             raise ValueError(f"lambda_support_bce must be non-negative, got {self.lambda_support_bce}")
+        if self.lambda_pos_intensity < 0.0:
+            raise ValueError(f"lambda_pos_intensity must be non-negative, got {self.lambda_pos_intensity}")
         if self.support_bce_kernel <= 0 or self.support_bce_kernel % 2 == 0:
             raise ValueError(f"support_bce_kernel must be a positive odd integer, got {self.support_bce_kernel}")
         if self.support_bce_pos_weight <= 0.0:

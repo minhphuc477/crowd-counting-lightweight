@@ -53,12 +53,12 @@ class DSResidual(nn.Module):
     DW 3x3 -> GN -> SiLU -> PW 1x1 -> GN -> Residual Add -> SiLU.
     """
 
-    def __init__(self, c: int = 32):
+    def __init__(self, c: int = 32, use_n2: bool = True):
         super().__init__()
         self.dw = nn.Conv2d(c, c, kernel_size=3, padding=1, groups=c, bias=False)
         self.n1 = _gn(c)
         self.pw = nn.Conv2d(c, c, kernel_size=1, bias=False)
-        self.n2 = _gn(c)
+        self.n2 = _gn(c) if use_n2 else nn.Identity()
         self.act = nn.SiLU(inplace=True)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
