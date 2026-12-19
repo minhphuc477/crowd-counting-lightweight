@@ -7,28 +7,16 @@ import torch.nn.functional as F
 
 from .necks import ConvGNAct
 
-# Data-driven prior initialization (RMR-v2/v3):
-# Computed empirically from ShanghaiTech Part A training manifest:
-# m0 = total_points / total_stride4_cells = 0.015763 count/cell.
-# Softplus inverse: softplus(x) = log(exp(x)-1), softplus^{-1}(m0) = log(exp(m0)-1) ≈ -4.1422.
+# Data-driven prior (SHA train): m0 = 0.015763 count/stride4-cell; softplus^{-1}(m0) ≈ -4.1422.
 _M0_INIT: float = 0.015763
-_FINE_HEAD_BIAS_INIT: float = math.log(math.exp(_M0_INIT) - 1.0)  # ≈ -4.1422
-
-
+_FINE_HEAD_BIAS_INIT: float = math.log(math.exp(_M0_INIT) - 1.0)
 from .density_activation import (
     _apply_curvature, _compact_c1_inverse, _density_activate, _pool_local_density, _smooth_floor, _softplus_inverse,
 )
-
 _CURVATURE_ALPHA_INIT: float = -8.0
 
-
 class FineMeasureHead(nn.Module):
-    """Fine-grained density head with calibrated rate and compact support activation.
-
-    Note: ``init_bias`` / ``init_m0`` always follows the canonical Stride-4 cell density
-    convention ``m0^{(4)}``. When ``subpixel_stride2=True``, bias initialization
-    automatically scales mass by ``1/4`` to preserve cell density expectation on Stride 2.
-    """
+    """Fine-grained density head; init_bias/init_m0 uses Stride-4 cell density m0^{(4)}."""
 
     def __init__(
         self,
@@ -60,6 +48,7 @@ class FineMeasureHead(nn.Module):
         dsimr_use_softmax_alloc: bool = True,
         dsimr_use_p16_gate: bool = False,
         dsimr_unconstrained_alloc: bool = False,
+        dsimr_use_ctx_gamma: bool = False,
     ):
         super().__init__()
         self.head_activation = str(head_activation).lower()
@@ -114,13 +103,15 @@ class FineMeasureHead(nn.Module):
                     self.dsimr_proj.bias.copy_(torch.tensor([z_s_init, float(b_lambda)], dtype=torch.float32))
                 if bool(dsimr_use_p16_gate) and self.dsimr_use_support_gate:
                     self.dsimr_p16_proj: nn.Conv2d | None = nn.Conv2d(width, 1, kernel_size=1, bias=True)
-                    nn.init.zeros_(self.dsimr_p16_proj.weight)
-                    nn.init.zeros_(self.dsimr_p16_proj.bias)
+                    if bool(dsimr_use_ctx_gamma):
+                        nn.init.normal_(self.dsimr_p16_proj.weight, std=0.01); nn.init.zeros_(self.dsimr_p16_proj.bias)
+                        self.ctx_gamma: nn.Parameter | None = nn.Parameter(torch.zeros(1))
+                    else:
+                        nn.init.zeros_(self.dsimr_p16_proj.weight); nn.init.zeros_(self.dsimr_p16_proj.bias); self.ctx_gamma = None
                 else:
-                    self.dsimr_p16_proj = None
+                    self.dsimr_p16_proj = None; self.ctx_gamma = None
             else:
-                self.dsimr_proj = None
-                self.dsimr_p16_proj = None
+                self.dsimr_proj = None; self.dsimr_p16_proj = None; self.ctx_gamma = None
                 if self.head_activation == "relu":
                     nn.init.constant_(final_conv.bias, m0 / 4.0)
                 elif self.head_activation == "compact_c1":
@@ -279,7 +270,8 @@ class FineMeasureHead(nn.Module):
             dsimr_out = self.dsimr_proj(h4)  # type: ignore[misc]
             z_s, z_lambda = dsimr_out[:, 0:1], dsimr_out[:, 1:2]
             if getattr(self, "dsimr_p16_proj", None) is not None and p16 is not None:
-                z_s = z_s + F.interpolate(self.dsimr_p16_proj(p16), size=z_s.shape[-2:], mode="bilinear", align_corners=False)  # type: ignore[misc]
+                _cg = self.ctx_gamma if getattr(self, "ctx_gamma", None) is not None else 1.0
+                z_s = z_s + _cg * F.interpolate(self.dsimr_p16_proj(p16), size=z_s.shape[-2:], mode="bilinear", align_corners=False)  # type: ignore[misc]
             self._last_dsimr_state = (z_s, alpha)
             self._last_support_logit = z_s
             self._last_intensity_cell = None
@@ -319,7 +311,8 @@ class FineMeasureHead(nn.Module):
             dsimr_out = self.dsimr_proj(h4)  # type: ignore[misc]
             z_s, z_lambda = dsimr_out[:, 0:1], dsimr_out[:, 1:2]
             if getattr(self, "dsimr_p16_proj", None) is not None and p16 is not None:
-                z_s = z_s + F.interpolate(self.dsimr_p16_proj(p16), size=z_s.shape[-2:], mode="bilinear", align_corners=False)  # type: ignore[misc]
+                _cg = self.ctx_gamma if getattr(self, "ctx_gamma", None) is not None else 1.0
+                z_s = z_s + _cg * F.interpolate(self.dsimr_p16_proj(p16), size=z_s.shape[-2:], mode="bilinear", align_corners=False)  # type: ignore[misc]
             self._last_support_logit = z_s
             y_cell = self._activate_base(z_lambda, scale_weights=None)
             self._last_intensity_cell = y_cell
@@ -421,7 +414,7 @@ def build_fine_head(
             head_activation=head_activation,
             temp_softplus=temp_softplus,
         )
-    if head_type_l not in ("standard", "dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc", "dsimr_p16_gate", "dsimr_unconstrained", "dsimr_c2_phase"):
+    if head_type_l not in ("standard", "dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc", "dsimr_p16_gate", "dsimr_res_p16_gate", "dsimr_unconstrained", "dsimr_c2_phase"):
         raise ValueError(f"Unsupported head_type: '{head_type}'.")
     kw = {
         "width": width, "init_bias": init_bias, "temp_softplus": temp_softplus,
@@ -434,8 +427,8 @@ def build_fine_head(
     }
     if scale_conditioned_fine_head:
         return ScaleConditionedFineHead(num_scales=num_scales, **kw)
-    is_dsimr = head_type_l in ("dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc", "dsimr_p16_gate", "dsimr_unconstrained")
-    is_dw_subpixel = head_type_l in ("dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc", "dsimr_p16_gate", "dsimr_unconstrained")
+    is_dsimr = head_type_l in ("dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc", "dsimr_p16_gate", "dsimr_res_p16_gate", "dsimr_unconstrained")
+    is_dw_subpixel = head_type_l in ("dw_subpixel", "subpixel_k3", "dsimr_subpixel", "dsimr_no_gate", "dsimr_no_alloc", "dsimr_p16_gate", "dsimr_res_p16_gate", "dsimr_unconstrained")
     return FineMeasureHead(
         scale_conditioned=scale_conditioned_prior, num_scales=num_scales,
         subpixel_stride2=subpixel_stride2, scale_prior_boost=scale_prior_boost,
@@ -444,7 +437,8 @@ def build_fine_head(
         dsimr_mode=is_dsimr, dsimr_init_z_s=float(dsimr_init_z_s),
         dsimr_use_support_gate=(head_type_l != "dsimr_no_gate"),
         dsimr_use_softmax_alloc=(head_type_l != "dsimr_no_alloc"),
-        dsimr_use_p16_gate=(head_type_l == "dsimr_p16_gate"),
+        dsimr_use_p16_gate=(head_type_l in ("dsimr_p16_gate", "dsimr_res_p16_gate")),
         dsimr_unconstrained_alloc=(head_type_l == "dsimr_unconstrained"),
+        dsimr_use_ctx_gamma=(head_type_l == "dsimr_res_p16_gate"),
         **kw,
     )
