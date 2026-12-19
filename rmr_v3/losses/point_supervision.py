@@ -293,12 +293,14 @@ def sinkhorn_ot_loss(
                 if torch.max(torch.abs(u - u_prev)) < 1e-4 and torch.max(torch.abs(v - v_prev)) < 1e-4:
                     break
 
-            log_p = c_scaled + u.unsqueeze(1) + v.unsqueeze(0)
-            p_mat = torch.exp(torch.clamp(log_p, max=50.0))
-            p_weights = p_mat.sum(dim=0)
-            del c_scaled, log_p, p_mat
+            # DM-Count (Wang et al., NeurIPS 2020) dual-potential gradient:
+            # beta = reg * v (centered for shift invariance).
+            # Minimizing <beta.detach(), y / sum(y)> pushes density mass toward GT points.
+            beta = (v - v.mean()) * float(max(float(reg), 1e-4))
+            del c_scaled
 
-        ot_cost = torch.dot(p_weights, y_flat)
+        nu_grad = y_flat / total_pred.clamp_min(eps)
+        ot_cost = torch.dot(beta.detach(), nu_grad)
         mass_penalty = torch.abs(total_pred - float(n)) / float(max(n, 1))
         losses.append(ot_cost + 0.1 * mass_penalty)
 
