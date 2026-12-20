@@ -232,7 +232,7 @@ def sinkhorn_ot_loss(
     reg: float = 10.0,
     num_iters: int = 20,
     stride: int = 4,
-    ot_max_dim: int = 128,
+    ot_max_dim: int = 64,
 ) -> torch.Tensor:
     """Log-domain Sinkhorn Optimal Transport Loss with area-preserving pooling when > ot_max_dim."""
     b, _, h, w = prob_y0.shape
@@ -269,10 +269,7 @@ def sinkhorn_ot_loss(
         n = pts.shape[0]
 
         with torch.no_grad():
-            dx = pts[:, 0:1] - grid_xy[:, 0].unsqueeze(0)
-            dy = pts[:, 1:2] - grid_xy[:, 1].unsqueeze(0)
-            c_mat = torch.sqrt(dx.square().add_(dy.square())) / max(diag, 1.0)
-            del dx, dy
+            c_mat = torch.cdist(pts, grid_xy) / max(diag, 1.0)
             c_scaled = c_mat.mul_(-inv_reg)
 
             mu = torch.full((n,), 1.0 / float(n), device=device, dtype=torch.float32)

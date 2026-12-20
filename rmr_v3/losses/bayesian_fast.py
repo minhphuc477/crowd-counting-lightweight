@@ -7,7 +7,7 @@ from typing import Any, Optional, Union
 
 import torch
 
-_BAYESIAN_FAST_ELEMS_CAP: int = 33_554_432  # 128 MB in-place float32 ceiling (N<=512 at Stride-2, <1GB total VRAM)
+_BAYESIAN_FAST_ELEMS_CAP: int = 16_777_216  # 64 MB in-place float32 ceiling (prevents CUDA allocator fragmentation)
 
 
 class _FastBayesianLossFn(torch.autograd.Function):
