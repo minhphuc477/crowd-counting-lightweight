@@ -372,6 +372,12 @@ def build_fine_head(
 ) -> nn.Module:
     """Factory function for instantiating polymorphic RMR fine density heads."""
     head_type_l = str(head_type).lower().strip()
+    if head_type_l == "zame_subpixel":
+        from .zame_head import ZeroAnchoredBinHead
+        return ZeroAnchoredBinHead(
+            width=width, init_bias=init_bias, head_blocks=head_blocks,
+            subpixel_kernel_size=max(3, int(subpixel_kernel_size)),
+        )
     if head_type_l == "ler_subpixel":
         from .ler_head import LERSubpixelHead
         return LERSubpixelHead(
