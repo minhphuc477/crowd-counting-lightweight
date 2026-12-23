@@ -164,7 +164,7 @@ def _compute_auxiliary_losses(
     has_aux = (
         cfg.lambda_curvature > 0.0 or cfg.lambda_hard_bg > 0.0 or cfg.lambda_fg_gate > 0.0
         or getattr(cfg, "lambda_support_bce", 0.0) > 0.0 or getattr(cfg, "lambda_pos_intensity", 0.0) > 0.0 or getattr(cfg, "lambda_strauss", 0.0) > 0.0
-        or getattr(cfg, "lambda_sd_sup", 0.0) > 0.0 or getattr(cfg, "lambda_sd_aux", 0.0) > 0.0
+        or getattr(cfg, "lambda_sd_sup4", 0.0) > 0.0 or getattr(cfg, "lambda_sd_sup16", 0.0) > 0.0 or getattr(cfg, "lambda_sd_aux", 0.0) > 0.0
         or cfg.lambda_hurdle > 0.0 or cfg.lambda_trunc_nb > 0.0
         or cfg.lambda_scale_align > 0.0 or getattr(cfg, "lambda_rn_transport", 0.0) > 0.0
         or cfg.lambda_carrier_cell > 0.0 or cfg.lambda_fine_cell > 0.0
@@ -225,13 +225,13 @@ def _compute_auxiliary_losses(
         losses["total"] = losses["total"] + float(cfg.lambda_pos_intensity) * losses["pos_intensity"]
     else:
         losses["pos_intensity"] = zero_val
-    lam_sd_sup, lam_sd_aux = float(getattr(cfg, "lambda_sd_sup", 0.0)), float(getattr(cfg, "lambda_sd_aux", 0.0))
-    if (lam_sd_sup > 0.0 or lam_sd_aux > 0.0) and (sup_logit is not None or outputs.get("z_s16") is not None):
-        sd_l = compute_sd_count_aux_loss(sup_logit, outputs.get("z_s16"), outputs.get("d_16"), target_float, points, float(getattr(cfg, "sd_sup_pos_weight", 2.0)), float(getattr(cfg, "sd_sup_focal_gamma", 1.5)))
-        losses["sd_sup"], losses["sd_aux"] = sd_l["sd_sup"], sd_l["sd_aux"]
-        losses["total"] = losses["total"] + lam_sd_sup * losses["sd_sup"] + lam_sd_aux * losses["sd_aux"]
+    lam_s4, lam_s16, lam_a16 = float(getattr(cfg, "lambda_sd_sup4", 0.0)), float(getattr(cfg, "lambda_sd_sup16", 0.0)), float(getattr(cfg, "lambda_sd_aux", 0.0))
+    if (lam_s4 > 0.0 or lam_s16 > 0.0 or lam_a16 > 0.0) and (sup_logit is not None or outputs.get("z_s16") is not None):
+        sd_l = compute_sd_count_aux_loss(sup_logit, outputs.get("z_s16"), outputs.get("d_16"), target_float, points, float(getattr(cfg, "sd_sup_pos_weight", 2.0)), float(getattr(cfg, "sd_sup_focal_gamma", 1.5)), int(getattr(cfg, "sd_ignore_halo_kernel", 5)), lam_s4 > 0.0)
+        losses["sd_sup4"], losses["sd_sup16"], losses["sd_aux"] = sd_l["sd_sup4"], sd_l["sd_sup16"], sd_l["sd_aux"]
+        losses["total"] = losses["total"] + lam_s4 * losses["sd_sup4"] + lam_s16 * losses["sd_sup16"] + lam_a16 * losses["sd_aux"]
     else:
-        losses["sd_sup"] = losses["sd_aux"] = zero_val
+        losses["sd_sup4"] = losses["sd_sup16"] = losses["sd_aux"] = zero_val
 
     # Strauss Hard-Core Point Process Repulsion Loss
     if getattr(cfg, "lambda_strauss", 0.0) > 0.0:

@@ -136,7 +136,7 @@ ALLOWED_LOSS_KEYS = {
     "sn_vp_chunk_size", "sn_vp_norm_mode", "sn_vp_norm_ref",
     "empty_scene_full_weight",
     "lambda_support_bce", "support_bce_kernel", "support_bce_pos_weight", "lambda_pos_intensity",
-    "lambda_sd_sup", "lambda_sd_aux", "sd_sup_pos_weight", "sd_sup_focal_gamma",
+    "lambda_sd_sup", "lambda_sd_sup4", "lambda_sd_sup16", "lambda_sd_aux", "sd_sup_pos_weight", "sd_sup_focal_gamma", "sd_ignore_halo_kernel",
 }
 
 ALLOWED_TRAIN_KEYS = {

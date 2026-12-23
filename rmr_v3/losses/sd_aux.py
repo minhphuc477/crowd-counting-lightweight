@@ -11,10 +11,10 @@ def build_support_targets_from_points(
     w4: int,
     stride: int = 4,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Build exact deterministic stride-4 and stride-16 support & count targets.
+    """Build exact deterministic stride-4 and stride-16 count & support targets.
 
     Returns:
-        m4: (B, 1, H/4, W/4) 3x3 max-pool dilated binary support mask
+        c4: (B, 1, H/4, W/4) exact summed GT counts per stride-4 cell
         m16: (B, 1, H/16, W/16) binary support mask
         c16: (B, 1, H/16, W/16) exact summed GT counts per stride-16 cell
     """
@@ -38,14 +38,12 @@ def build_support_targets_from_points(
             float(target_y.shape[-2] * target_y.shape[-1]) / float(h4 * w4)
         )
 
-    m4 = F.max_pool2d((c4 > 0.0).float(), kernel_size=3, stride=1, padding=1)
-    # Exact 4x4 sum pooling to stride-16 (pad right/bottom if h4/w4 not divisible by 4)
     pad_h = (4 - h4 % 4) % 4
     pad_w = (4 - w4 % 4) % 4
     c4_pad = F.pad(c4, (0, pad_w, 0, pad_h), value=0.0) if (pad_h > 0 or pad_w > 0) else c4
     c16 = F.avg_pool2d(c4_pad, kernel_size=4, stride=4) * 16.0
     m16 = (c16 > 0.0).float()
-    return m4, m16, c16
+    return c4, m16, c16
 
 
 def recall_biased_focal_bce(
@@ -59,7 +57,7 @@ def recall_biased_focal_bce(
     logits_f = logits.float()
     target_f = target.float()
     bce = F.binary_cross_entropy_with_logits(logits_f, target_f, reduction="none")
-    pt = torch.exp(-bce)
+    pt = torch.exp(-bce.clamp(max=20.0))
     w = torch.where(target_f > 0.5, float(pos_weight), 1.0)
     loss_map = w * ((1.0 - pt) ** float(gamma)) * bce
     if valid_mask is not None:
@@ -91,33 +89,41 @@ def compute_sd_count_aux_loss(
     points: list[torch.Tensor] | None = None,
     pos_weight: float = 2.0,
     focal_gamma: float = 1.5,
+    ignore_halo_kernel: int = 5,
+    use_sup4: bool = False,
 ) -> dict[str, torch.Tensor]:
-    """Compute SD-Count explicit support (HSI + ToCA) and stride-16 Anscombe losses."""
+    """Compute SD-Count-Clean explicit support (Ternary Ignore-Halo z_s + ToCA z_s16) and Anscombe loss."""
     ref = z_s if z_s is not None else (z_s16 if z_s16 is not None else target_y)
     zero = torch.zeros((), device=ref.device, dtype=torch.float32)
 
-    if z_s is None and (z_s16 is None or d_16 is None):
-        return {"sd_sup": zero, "sd_aux": zero}
+    if (not use_sup4 or z_s is None) and z_s16 is None and d_16 is None:
+        return {"sd_sup4": zero, "sd_sup16": zero, "sd_aux": zero}
 
-    h4, w4 = (z_s.shape[-2], z_s.shape[-1]) if z_s is not None else ((target_y.shape[-2] + 1) // 2, (target_y.shape[-1] + 1) // 2)
-    m4, m16, c16 = build_support_targets_from_points(points, target_y, h4, w4, stride=4)
+    h4, w4 = (
+        (z_s.shape[-2], z_s.shape[-1])
+        if z_s is not None
+        else ((target_y.shape[-2] + 1) // 2, (target_y.shape[-1] + 1) // 2)
+    )
+    c4, m16, c16 = build_support_targets_from_points(points, target_y, h4, w4, stride=4)
 
-    sd_sup = zero
-    if z_s is not None:
-        sd_sup = sd_sup + recall_biased_focal_bce(z_s, m4, pos_weight=pos_weight, gamma=focal_gamma)
+    sd_sup4 = zero
+    if use_sup4 and z_s is not None:
+        pos_s4 = (c4 > 0.0).float()
+        k = int(ignore_halo_kernel)
+        halo = F.max_pool2d(pos_s4, kernel_size=k, stride=1, padding=k // 2) if k > 1 else pos_s4
+        sup4_mask = (pos_s4 + (1.0 - halo)).clamp(max=1.0)
+        sd_sup4 = recall_biased_focal_bce(
+            z_s, pos_s4, pos_weight=pos_weight, gamma=focal_gamma, valid_mask=sup4_mask
+        )
+
+    sd_sup16 = zero
     if z_s16 is not None:
-        if m16.shape[-2:] != z_s16.shape[-2:]:
-            m16_use = F.interpolate(m16, size=z_s16.shape[-2:], mode="nearest")
-        else:
-            m16_use = m16
-        sd_sup = sd_sup + 0.5 * recall_biased_focal_bce(z_s16, m16_use, pos_weight=pos_weight, gamma=focal_gamma)
+        m16_use = F.interpolate(m16, size=z_s16.shape[-2:], mode="nearest") if m16.shape[-2:] != z_s16.shape[-2:] else m16
+        sd_sup16 = recall_biased_focal_bce(z_s16, m16_use, pos_weight=pos_weight, gamma=focal_gamma)
 
     sd_aux = zero
     if d_16 is not None:
-        if c16.shape[-2:] != d_16.shape[-2:]:
-            c16_use = F.interpolate(c16, size=d_16.shape[-2:], mode="nearest")
-        else:
-            c16_use = c16
+        c16_use = F.interpolate(c16, size=d_16.shape[-2:], mode="nearest") if c16.shape[-2:] != d_16.shape[-2:] else c16
         sd_aux = anscombe_cell_loss(d_16, c16_use)
 
-    return {"sd_sup": sd_sup, "sd_aux": sd_aux}
+    return {"sd_sup4": sd_sup4, "sd_sup16": sd_sup16, "sd_aux": sd_aux}
