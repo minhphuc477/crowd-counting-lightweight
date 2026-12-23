@@ -19,7 +19,7 @@ class HSIHead(nn.Module):
         num_groups: int = 8,
         center_subpixel: bool = True,
         init_support_bias: float = 1.0,
-        init_rate_bias: float = -2.0,
+        init_rate_bias: float = -6.0,
     ):
         super().__init__()
         self.width = int(width)
