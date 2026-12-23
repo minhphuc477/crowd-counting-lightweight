@@ -93,6 +93,10 @@ class RMRv3LossConfig:
     lambda_pos_intensity: float = 0.0    # weight for DSIMR Stride-4 positive-cell intensity anchoring (0 = disabled)
     support_bce_kernel: int = 5          # dilation kernel on Stride-4 binary point support mask
     support_bce_pos_weight: float = 2.0  # positive recall weight for DSIMR support gate BCE
+    lambda_sd_sup: float = 0.0           # weight for SD-Count explicit support focal BCE (HSI + ToCA)
+    lambda_sd_aux: float = 0.0           # weight for SD-Count stride-16 Anscombe aux loss
+    sd_sup_pos_weight: float = 2.0
+    sd_sup_focal_gamma: float = 1.5
     lambda_strauss: float = 0.0          # weight for Strauss hard-core repulsion regularizer (0 = disabled)
     strauss_radius: int = 1              # exclusion radius in cells for Strauss repulsion
 

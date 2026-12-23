@@ -82,7 +82,7 @@ ALLOWED_MODEL_KEYS = {
     "sfi_decomp_mode", "sfi_gate_mode", "sfi_hf_norm_mode", "sfi_hf_gate_mode",
     "sfi_hf_act_mode", "sfi_pad_aware_laplacian", "lfi_s2_width", "dsimr_init_z_s",
     "backbone_stride_mode", "backbone_max_stage2_blocks", "use_c2_phase_guidance", "ler_use_persp_prior", "pgr_row_stat_mode",
-    "csf_block_stride", "csf_use_hdc",
+    "csf_block_stride", "csf_use_hdc", "use_sd_fuse", "sd_fuse_reduction", "hsi_center_subpixel", "use_toca",
 }
 
 ALLOWED_LOSS_KEYS = {
@@ -136,6 +136,7 @@ ALLOWED_LOSS_KEYS = {
     "sn_vp_chunk_size", "sn_vp_norm_mode", "sn_vp_norm_ref",
     "empty_scene_full_weight",
     "lambda_support_bce", "support_bce_kernel", "support_bce_pos_weight", "lambda_pos_intensity",
+    "lambda_sd_sup", "lambda_sd_aux", "sd_sup_pos_weight", "sd_sup_focal_gamma",
 }
 
 ALLOWED_TRAIN_KEYS = {

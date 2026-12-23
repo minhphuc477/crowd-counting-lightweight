@@ -72,6 +72,10 @@ class RMRv3(nn.Module):
             cfg, c2_channels=self.encoder.out_channels[0] if self._has_c2_phase else 0
         )
         self.region_head = build_regional_evidence_head(cfg) if getattr(cfg, "enable_regional_head", True) else None
+        self.toca_head = None
+        if bool(getattr(cfg, "use_toca", False)):
+            from rmr_core.hsi_head import ToCAAuxHead
+            self.toca_head = ToCAAuxHead(cfg.feature_width)
         self.coord_attn = CoordinateAttention(channels=cfg.feature_width, reduction=4) if cfg.use_coord_attn else None
 
         # Dynamic Scale Routing & DiAG (100% Feature-Driven, Zero Coordinate Linspace)
@@ -336,12 +340,11 @@ class RMRv3(nn.Module):
                 "y": y0, "y0": y0, "z0": z0, "iterates": [y0], "residual_fields": [], "energy_trace": [],
                 "uniform_reliability": uniform_reliability, "solver_strength": 0.0,
             }
-            for k, v in (
-                ("scale_weights", scale_weights), ("pi_scale", pi_scale), ("pi_aspect", pi_aspect),
-                ("fg_logit", fg_logit), ("support_logit", support_logit), ("intensity_cell", getattr(self.fine_head, "_last_intensity_cell", None)), ("delta_scale", delta_scale), ("scene_tilt", scene_tilt),
-            ):
+            for k, v in (("scale_weights", scale_weights), ("pi_scale", pi_scale), ("pi_aspect", pi_aspect), ("fg_logit", fg_logit), ("support_logit", support_logit), ("intensity_cell", getattr(self.fine_head, "_last_intensity_cell", None)), ("delta_scale", delta_scale), ("scene_tilt", scene_tilt)):
                 if v is not None:
                     direct_out[k] = v
+            if self.training and self.toca_head is not None:
+                direct_out["z_s16"], direct_out["d_16"] = self.toca_head(p16)
             return RMRModelOutput(**direct_out)
 
         regions_feat = self._regions(target_h4, target_w4, x.device, stride=4)
@@ -391,6 +394,10 @@ class RMRv3(nn.Module):
     def switch_to_deploy(self) -> None:
         if hasattr(self.fusion, "switch_to_deploy"):
             self.fusion.switch_to_deploy()
+        self.toca_head = None
+
+    def strip_train_only_modules(self) -> None:
+        self.toca_head = None
 
     def predict_comprehensive(
         self,
@@ -411,12 +418,7 @@ class RMRv3(nn.Module):
           - scale_map: (H_out, W_out) continuous expected head scale in pixels
           - risk_summary: crowd congestion & stampede risk classification
         """
-        from rmr_core.metrics import (
-            extract_subpixel_peaks,
-            compute_count_confidence_interval,
-            compute_crowd_risk_index,
-            extract_perspective_field,
-        )
+        from rmr_core.metrics import extract_subpixel_peaks, compute_count_confidence_interval, compute_crowd_risk_index, extract_perspective_field
 
         self.eval()
         with torch.no_grad():
@@ -429,13 +431,7 @@ class RMRv3(nn.Module):
         eff_nms = 3 if nms_kernel is None else int(nms_kernel)
 
         # 1. Subpixel peak localization (scale-invariant via local mass integration)
-        points_xy, scores = extract_subpixel_peaks(
-            density,
-            threshold=eff_thresh,
-            nms_kernel=eff_nms,
-            stride=stride,
-            integrate_window=(peak_threshold is None),
-        )
+        points_xy, scores = extract_subpixel_peaks(density, threshold=eff_thresh, nms_kernel=eff_nms, stride=stride, integrate_window=(peak_threshold is None))
 
         b_var = getattr(out, "solver_count_variance", None)
         ci_lower, ci_upper, std_err = compute_count_confidence_interval(pred_count, b_var)

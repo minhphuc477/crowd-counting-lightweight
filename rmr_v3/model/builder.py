@@ -10,6 +10,7 @@ from rmr_core.necks import (
     BiFPNLiteNeck,
     FrankensteinSOTALiteNeck,
     HDCLiteFPNNeck,
+    SDFPNNeck,
     HighResPConvFPNNeck,
     LFIS2FPNNeck,
     PAFPNBiNormNeck,
@@ -57,6 +58,15 @@ def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Modu
             aspp_dilations=cfg.aspp_dilations,
             use_aspp_gap=cfg.use_aspp_gap,
             aspp_gap_mode=getattr(cfg, "aspp_gap_mode", "add"),
+        )
+    if cfg.neck_type == "sd_fpn":
+        return SDFPNNeck(
+            in_channels=in_channels,
+            width=cfg.feature_width,
+            hdc_dilations=cfg.hdc_dilations,
+            use_hdc_context=bool(getattr(cfg, "csf_use_hdc", True)),
+            use_sd_fuse=bool(getattr(cfg, "use_sd_fuse", True)),
+            sd_fuse_reduction=int(getattr(cfg, "sd_fuse_reduction", 4)),
         )
     if cfg.neck_type == "hdc_lite":
         return HDCLiteFPNNeck(
@@ -241,6 +251,12 @@ def build_1x1_gate(enabled: bool, in_channels: int) -> nn.Conv2d | None:
 def build_fine_carrier_head(cfg: RMRv3Config, c2_channels: int = 0) -> nn.Module:
     """Construct fine carrier head from configuration."""
     init_bias = _softplus_inverse(cfg.init_m0)
+    if getattr(cfg, "head_type", "standard") == "hsi":
+        from rmr_core.hsi_head import HSIHead
+        return HSIHead(
+            width=cfg.feature_width,
+            center_subpixel=bool(getattr(cfg, "hsi_center_subpixel", True)),
+        )
     if getattr(cfg, "head_type", "standard") == "csf_mr_subpixel":
         from rmr_core.csf_mr_head import CSFMRSubpixelHead
         return CSFMRSubpixelHead(

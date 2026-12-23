@@ -21,6 +21,10 @@ from .blocks import (
 from .hdc import (
     HDCLiteFPNNeck,
 )
+from .sd_fpn import (
+    SDFuse,
+    SDFPNNeck,
+)
 from .pafpn import (
     ConvexFastNormalizedFusion,
     HighResPConvFPNNeck,
@@ -77,6 +81,8 @@ __all__ = [
     "DepthwiseDilated",
     "FrankensteinSOTALiteNeck",
     "HDCLiteFPNNeck",
+    "SDFuse",
+    "SDFPNNeck",
     "HighResPConvFPNNeck",
     "LFIS2FPNNeck",
     "PAFPNBiNormNeck",

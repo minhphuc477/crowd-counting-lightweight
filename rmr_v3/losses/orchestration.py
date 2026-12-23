@@ -22,21 +22,13 @@ from .router import TargetSupervisionRouter
 from .dense_scaling import compute_elementwise_dense_scaling
 from .allocation import route_allocation_loss
 from .cell import compute_cell_loss
-from .regional import (
-    compute_regional_evidence_loss,
-    hurdle_focal_bce_loss,
-    scale_balanced_regional_count_loss,
-    truncated_nb_nll_loss,
-)
+from .regional import compute_regional_evidence_loss, hurdle_focal_bce_loss, scale_balanced_regional_count_loss, truncated_nb_nll_loss
 from .spatial_priors import (
-    curvature_power_loss,
-    foreground_gating_bce_loss,
-    physical_scale_alignment_loss,
-    radon_nikodym_transport_energy_loss,
-    strauss_repulsion_loss,
-    support_gate_bce_loss, positive_intensity_anchoring_loss,
-    topk_hard_background_loss,
+    curvature_power_loss, foreground_gating_bce_loss, physical_scale_alignment_loss,
+    radon_nikodym_transport_energy_loss, strauss_repulsion_loss,
+    support_gate_bce_loss, positive_intensity_anchoring_loss, topk_hard_background_loss,
 )
+from .sd_aux import compute_sd_count_aux_loss
 from .dual_supervision import align_target_to_prediction, compute_dual_lattice_losses
 from .chfl import canonical_chfl_loss
 from rmr_v3.model.dual_lattice import push_forward_stride2_to_stride4
@@ -172,6 +164,7 @@ def _compute_auxiliary_losses(
     has_aux = (
         cfg.lambda_curvature > 0.0 or cfg.lambda_hard_bg > 0.0 or cfg.lambda_fg_gate > 0.0
         or getattr(cfg, "lambda_support_bce", 0.0) > 0.0 or getattr(cfg, "lambda_pos_intensity", 0.0) > 0.0 or getattr(cfg, "lambda_strauss", 0.0) > 0.0
+        or getattr(cfg, "lambda_sd_sup", 0.0) > 0.0 or getattr(cfg, "lambda_sd_aux", 0.0) > 0.0
         or cfg.lambda_hurdle > 0.0 or cfg.lambda_trunc_nb > 0.0
         or cfg.lambda_scale_align > 0.0 or getattr(cfg, "lambda_rn_transport", 0.0) > 0.0
         or cfg.lambda_carrier_cell > 0.0 or cfg.lambda_fine_cell > 0.0
@@ -232,6 +225,13 @@ def _compute_auxiliary_losses(
         losses["total"] = losses["total"] + float(cfg.lambda_pos_intensity) * losses["pos_intensity"]
     else:
         losses["pos_intensity"] = zero_val
+    lam_sd_sup, lam_sd_aux = float(getattr(cfg, "lambda_sd_sup", 0.0)), float(getattr(cfg, "lambda_sd_aux", 0.0))
+    if (lam_sd_sup > 0.0 or lam_sd_aux > 0.0) and (sup_logit is not None or outputs.get("z_s16") is not None):
+        sd_l = compute_sd_count_aux_loss(sup_logit, outputs.get("z_s16"), outputs.get("d_16"), target_float, points, float(getattr(cfg, "sd_sup_pos_weight", 2.0)), float(getattr(cfg, "sd_sup_focal_gamma", 1.5)))
+        losses["sd_sup"], losses["sd_aux"] = sd_l["sd_sup"], sd_l["sd_aux"]
+        losses["total"] = losses["total"] + lam_sd_sup * losses["sd_sup"] + lam_sd_aux * losses["sd_aux"]
+    else:
+        losses["sd_sup"] = losses["sd_aux"] = zero_val
 
     # Strauss Hard-Core Point Process Repulsion Loss
     if getattr(cfg, "lambda_strauss", 0.0) > 0.0:

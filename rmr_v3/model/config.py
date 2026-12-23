@@ -35,8 +35,8 @@ class RMRv3Config:
     backbone_max_stage2_blocks: int = 0
     csf_block_stride: int = 16
     csf_use_hdc: bool = True
-    use_c2_phase_guidance: bool = False
-    ler_use_persp_prior: bool = False
+    use_sd_fuse: bool = True; sd_fuse_reduction: int = 4; hsi_center_subpixel: bool = True; use_toca: bool = False
+    use_c2_phase_guidance: bool = False; ler_use_persp_prior: bool = False
     init_m0: float = 0.015763  # Canonical Stride-4 cell density m0^{(4)} (heads scale by 1/4 for subpixel_stride2)
     max_trainable_params: int = 105000
 
