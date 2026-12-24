@@ -4,6 +4,7 @@ import torch
 import torch.nn as nn
 
 from rmr_core.heads import build_fine_head
+from rmr_core.necks.blocks import norm_scope
 from rmr_core.necks import (
     AdditiveFPNNeck,
     ASPPLiteFPNNeck,
@@ -42,7 +43,12 @@ from .dual_lattice import (
 
 
 def build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Module:
-    """Build multi-scale FPN feature fusion neck."""
+    """Build neck; every block norm follows cfg.norm_type (default 'gn')."""
+    with norm_scope(getattr(cfg, "norm_type", "gn")):
+        return _build_neck_module(in_channels, cfg)
+
+
+def _build_neck_module(in_channels: tuple[int, ...], cfg: RMRv3Config) -> nn.Module:
     if cfg.hdc_p4_fusion_mode != "add" and cfg.neck_type != "hdc_lite":
         raise ValueError("Non-additive hdc_p4_fusion_mode requires neck_type='hdc_lite'.")
     if cfg.neck_type == "rep_weighted":
@@ -249,7 +255,12 @@ def build_1x1_gate(enabled: bool, in_channels: int) -> nn.Conv2d | None:
 
 
 def build_fine_carrier_head(cfg: RMRv3Config, c2_channels: int = 0) -> nn.Module:
-    """Construct fine carrier head from configuration."""
+    """Construct fine head; trunk norms follow cfg.norm_type (default 'gn')."""
+    with norm_scope(getattr(cfg, "norm_type", "gn")):
+        return _build_fine_carrier_head(cfg, c2_channels)
+
+
+def _build_fine_carrier_head(cfg: RMRv3Config, c2_channels: int = 0) -> nn.Module:
     init_bias = _softplus_inverse(cfg.init_m0)
     if getattr(cfg, "head_type", "standard") == "hsi":
         from rmr_core.hsi_head import HSIHead

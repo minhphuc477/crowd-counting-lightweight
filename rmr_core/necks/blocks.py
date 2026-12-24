@@ -1,14 +1,62 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import torch
 import torch.nn as nn
 
 
-def _gn(channels: int) -> nn.GroupNorm:
-    for groups in (8, 4, 2, 1):
-        if channels % groups == 0:
-            return nn.GroupNorm(groups, channels)
-    return nn.GroupNorm(1, channels)
+class ChannelLayerNorm2d(nn.Module):
+    """LayerNorm over the channel axis only (no spatial mixing)."""
+
+    def __init__(self, num_channels: int, eps: float = 1e-6):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(num_channels))
+        self.bias = nn.Parameter(torch.zeros(num_channels))
+        self.eps = eps
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        mean = x.mean(dim=1, keepdim=True)
+        var = (x - mean).pow(2).mean(dim=1, keepdim=True)
+        x = (x - mean) / torch.sqrt(var + self.eps)
+        return x * self.weight.view(1, -1, 1, 1) + self.bias.view(1, -1, 1, 1)
+
+
+def make_norm(norm_type: str, channels: int) -> nn.Module:
+    """Norm factory. 'bn' has exactly the same 2*C affine params as GroupNorm."""
+    nt = (norm_type or "gn").lower()
+    if nt == "gn":
+        for groups in (8, 4, 2, 1):
+            if channels % groups == 0:
+                return nn.GroupNorm(groups, channels)
+        return nn.GroupNorm(1, channels)
+    if nt == "bn":
+        return nn.BatchNorm2d(channels, eps=1e-5, momentum=0.1)
+    if nt == "in":
+        return nn.InstanceNorm2d(channels, affine=True)
+    if nt == "ln_ch":
+        return ChannelLayerNorm2d(channels)
+    if nt == "none":
+        return nn.Identity()
+    raise ValueError(f"Unsupported norm_type: {norm_type!r} (gn|bn|in|ln_ch|none)")
+
+
+_ACTIVE_NORM = ["gn"]
+
+
+@contextmanager
+def norm_scope(norm_type: str):
+    """All neck/head blocks built inside this scope use `norm_type` (backbone untouched)."""
+    prev = _ACTIVE_NORM[0]
+    _ACTIVE_NORM[0] = (norm_type or "gn").lower()
+    try:
+        yield
+    finally:
+        _ACTIVE_NORM[0] = prev
+
+
+def _gn(channels: int) -> nn.Module:
+    return make_norm(_ACTIVE_NORM[0], channels)
 
 
 class ConvGNAct(nn.Sequential):
