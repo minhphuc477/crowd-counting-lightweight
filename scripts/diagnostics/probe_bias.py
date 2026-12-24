@@ -54,7 +54,9 @@ def main() -> None:
     ap.add_argument("--checkpoint", required=True)
     ap.add_argument("--config", required=True)
     ap.add_argument("--manifest", required=True)
-    ap.add_argument("--mode", choices=["crop", "image"], required=True)
+    ap.add_argument("--mode", choices=["crop", "image", "scale"], required=True)
+    ap.add_argument("--ids", default="", help="scale mode: comma-separated sample ids")
+    ap.add_argument("--scales", default="1.0,1.5,2.0,2.5,3.0", help="scale mode: zoom factors")
     ap.add_argument("--max-size", type=int, default=2048)
     ap.add_argument("--limit", type=int, default=0, help="random subset size (0 = all)")
     ap.add_argument("--seed", type=int, default=0)
@@ -76,6 +78,30 @@ def main() -> None:
         data_root=d_cfg.get("data_root"), max_size=args.max_size, norm_mode=norm_mode,
     )
     idxs = list(range(len(ds)))
+    if args.mode == "scale":
+        want = [x.strip() for x in args.ids.split(",") if x.strip()]
+        id2i = {str(it.get("id", "")): k for k, it in enumerate(ds.items)}
+        missing = [x for x in want if x not in id2i]
+        if missing:
+            raise SystemExit(f"ids not in manifest: {missing}")
+        idxs = [id2i[x] for x in want]
+        scales = [float(x) for x in args.scales.split(",")]
+        print(f"scale mode: zoom factors are relative to the max_size={args.max_size}-capped image (1.0 = normal eval)")
+        print(f"{'id':>20s} {'scale':>5s} {'input WxH':>11s} {'GT':>8s} {'Pred':>9s} {'Pred/GT':>8s}")
+        for i in idxs:
+            s = ds[i]
+            gt = float(s["target_y"].sum().item())
+            for z in scales:
+                x = s["image"].unsqueeze(0)
+                if z != 1.0:
+                    x = torch.nn.functional.interpolate(x, scale_factor=z, mode="bilinear", align_corners=False)
+                try:
+                    p = float(model(x.to(device))["y"].float().sum().item())
+                except torch.cuda.OutOfMemoryError:
+                    torch.cuda.empty_cache()
+                    p = float("nan")
+                print(f"{s['id']:>20s} {z:5.1f} {x.shape[-1]:>5d}x{x.shape[-2]:<5d} {gt:8.0f} {p:9.0f} {p / max(gt, 1e-9):8.3f}", flush=True)
+        return
     if args.limit and args.limit < len(idxs):
         idxs = sorted(random.Random(args.seed).sample(idxs, args.limit))
     print(f"mode={args.mode} max_size={args.max_size} n_images={len(idxs)} stride={stride} ckpt={args.checkpoint}")
