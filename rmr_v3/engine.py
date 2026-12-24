@@ -16,6 +16,7 @@ from rmr_v3.diagnostics import (
     regional_reliability_rows,
 )
 from rmr_v3.losses import RMRv3LossConfig, compute_rmr_v3_losses
+from rmr_v3.losses.scale_equivariance import build_scale_equivariance_loss
 from rmr_v3.model import RMRv3, RMRv3Config
 from rmr_v3.tracking import DiagnosticTracker, LossTracker
 from rmr_v3.checkpoint import EMAManager
@@ -164,6 +165,7 @@ def train_one_epoch(
         optimizer.train()
     loss_tracker = LossTracker()
     diag_tracker = DiagnosticTracker(model)
+    scale_criterion = build_scale_equivariance_loss(loss_cfg)
 
     # Determine epoch length defensively without raising exceptions
     n_batches = len(train_loader) if hasattr(train_loader, "__len__") else -1
@@ -186,6 +188,13 @@ def train_one_epoch(
             )
             losses = compute_rmr_v3_losses(outputs, targets, loss_cfg, points=points)
             loss = losses["total"] / accum_steps
+        if scale_criterion is not None and points is not None:
+            loss_se, _ = scale_criterion(
+                model=model, images=images, dmap_1x=outputs["y"],
+                points_list=points, epoch=epoch, amp_enabled=amp,
+            )
+            losses["scale_equiv"] = loss_se.detach()
+            loss = loss + (loss_se / accum_steps)
 
         # Strict mathematical invariant: training loss must be finite by construction
         if not torch.isfinite(loss):

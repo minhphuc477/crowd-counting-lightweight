@@ -100,6 +100,14 @@ class RMRv3LossConfig:
     sd_sup_pos_weight: float = 2.0
     sd_sup_focal_gamma: float = 1.5
     sd_ignore_halo_kernel: int = 5
+    # Scale equivariance / invariance aux loss ("none" | "slice_si" | "aspf")
+    scale_equiv_mode: str = "none"
+    lambda_slice_si: float = 0.50
+    lambda_aspf_spatial: float = 0.50
+    lambda_aspf_cnt_cons: float = 0.25
+    lambda_aspf_aux_gt: float = 0.25
+    scale_equiv_warmup_epochs: int = 15
+    scale_equiv_rampup_epochs: int = 30
     lambda_strauss: float = 0.0          # weight for Strauss hard-core repulsion regularizer (0 = disabled)
     strauss_radius: int = 1              # exclusion radius in cells for Strauss repulsion
 
