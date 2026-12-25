@@ -40,21 +40,25 @@ from probe_mpq_vs_brecq import (  # noqa: E402
     AdaRoundConv2d,
     QuantModelWrapper,
     build_initialized_quant_model,
+    exact_sum_pool,
 )
+
+
+def disable_inplace_activations(module: nn.Module) -> None:
+    """Disable inplace=True on ReLU/SiLU so forward hooks never observe post-activation overwrites."""
+    for m in module.modules():
+        if hasattr(m, "inplace") and isinstance(m.inplace, bool) and m.inplace:
+            m.inplace = False
 
 
 def mpq_fisher_layer_loss(
     ypred: torch.Tensor,
     ytgt: torch.Tensor,
     g_int: torch.Tensor,
-    lambda_int: float = 0.5,
-    lambda_sp: float = 1.0,
+    lambda_int: float = 0.2,
+    lambda_sp: float = 0.5,
 ) -> torch.Tensor:
-    """Dimension-matched (O(sigma^2)) local layer objective:
-      1) l_mse : isotropic feature MSE
-      2) l_int : squared projection onto unit count-integral Jacobian g_unit (Rank-1 Hessian)
-      3) l_sp  : normalized spatial Fisher (mean=1.0)
-    """
+    """Dimension-matched (O(sigma^2)) local layer objective with capped rank-1 projection."""
     diff = ypred.float() - ytgt.float()
     g = g_int.float()
     bsz = diff.shape[0]
@@ -69,15 +73,14 @@ def mpq_fisher_layer_loss(
     g_unit = g_flat / g_norm.clamp(min=1e-7)
     proj_sq = (g_unit * diff_flat).sum(dim=1).pow(2)
     l_int_raw = (proj_sq * valid).sum() / valid.sum().clamp(min=1.0)
-    # Prevent rank-1 correlated shift from overwhelming orthogonal MSE by 1e4x
-    int_ratio = (l_int_raw.detach() / l_mse.detach().clamp(min=1e-12)).clamp(min=1.0)
-    l_int = l_int_raw / int_ratio
+    scale_cap = (l_int_raw.detach() / (2.0 * l_mse.detach() + 1e-12)).clamp(min=1.0)
+    l_int = l_int_raw / scale_cap
 
     g_sq = g_flat.pow(2)
     g_sq_mean = g_sq.mean(dim=1, keepdim=True)
     w_sp = torch.where(
         g_sq_mean > 1e-14,
-        (g_sq / g_sq_mean.clamp(min=1e-14)).clamp(min=0.05, max=20.0),
+        (g_sq / g_sq_mean.clamp(min=1e-14)).clamp(min=0.1, max=10.0),
         torch.ones_like(g_sq),
     )
     l_sp = (w_sp * diff_flat.pow(2)).mean()
@@ -136,7 +139,7 @@ def run_local_reconstruction(
         def _fwd_fp(_m, _inp, out):
             if use_fisher:
                 out.retain_grad()
-            out_box.append(out)
+            out_box.append((out, out.detach().clone()))
 
         hf_pre = fp_layer.register_forward_pre_hook(_pre_fp)
         hf_out = fp_layer.register_forward_hook(_fwd_fp)
@@ -151,14 +154,15 @@ def run_local_reconstruction(
                     c_fp = y_fp.float().sum(dim=(1, 2, 3))
                     scalar = (2.0 * torch.sqrt(c_fp.clamp(min=0.0) + 0.375)).sum()
                     scalar.backward()
-                    yl = out_box[0]
-                    cached_out_fp.append(yl.detach().to(dtype=torch.float16, device="cpu"))
-                    cached_grad_fp.append(yl.grad.detach().to(dtype=torch.float16, device="cpu"))
+                    yl_ref, yl_clone = out_box[0]
+                    cached_out_fp.append(yl_clone.to(dtype=torch.float16, device="cpu"))
+                    cached_grad_fp.append(yl_ref.grad.detach().to(dtype=torch.float16, device="cpu"))
                     cached_in_fp.append(in_box[0].to(dtype=torch.float16, device="cpu"))
             else:
                 with torch.no_grad():
                     _ = fp32_folded(xb.to(device))
-                    cached_out_fp.append(out_box[0].detach().to(dtype=torch.float16, device="cpu"))
+                    _, yl_clone = out_box[0]
+                    cached_out_fp.append(yl_clone.to(dtype=torch.float16, device="cpu"))
                     cached_in_fp.append(in_box[0].to(dtype=torch.float16, device="cpu"))
 
         hf_pre.remove()
@@ -222,6 +226,68 @@ def run_local_reconstruction(
     return q_wrapper
 
 
+def run_pre_softplus_affine_calib(
+    fp32_folded: nn.Module,
+    q_wrapper: QuantModelWrapper,
+    last_conv_name: str,
+    calib_batches: List[torch.Tensor],
+    device: torch.device,
+    steps: int = 80,
+    lr: float = 2e-2,
+) -> QuantModelWrapper:
+    """Calibrate ONLY (scale, bias) of final out_conv (8 scalars), then fold into w_scale & bias (0 infer cost)."""
+    q_wrapper.eval()
+    q_wrapper.set_soft_round(False)
+    last_layer: AdaRoundConv2d = dict(q_wrapper.model.named_modules())[last_conv_name]
+    c_out = last_layer.weight_fp32.shape[0]
+
+    cached_fp = []
+    with torch.no_grad():
+        for xb in calib_batches:
+            y_fp = extract_density_map(fp32_folded(xb.to(device))).detach().float()
+            cached_fp.append((y_fp.sum(dim=(1, 2, 3)).cpu(), exact_sum_pool(y_fp, 16).cpu()))
+
+    log_a = nn.Parameter(torch.zeros(c_out, device=device))
+    b_shift = nn.Parameter(torch.zeros(c_out, device=device))
+
+    def _affine_hook(_m, _inp, out):
+        return out * log_a.exp().view(1, -1, 1, 1) + b_shift.view(1, -1, 1, 1)
+
+    h = last_layer.register_forward_hook(_affine_hook)
+    opt = torch.optim.Adam([log_a, b_shift], lr=lr)
+
+    for step in range(steps):
+        idx = step % len(calib_batches)
+        xb = calib_batches[idx].to(device)
+        c_fp, m16_fp = cached_fp[idx][0].to(device), cached_fp[idx][1].to(device)
+        opt.zero_grad()
+        y_q = q_wrapper(xb).float()
+        c_q = y_q.sum(dim=(1, 2, 3))
+        m16_q = exact_sum_pool(y_q, 16)
+        l_cnt = F.l1_loss(2.0 * torch.sqrt(c_q.clamp(min=0.0) + 0.375), 2.0 * torch.sqrt(c_fp.clamp(min=0.0) + 0.375))
+        l_sp = F.l1_loss(2.0 * torch.sqrt(m16_q.clamp(min=0.0) + 0.375), 2.0 * torch.sqrt(m16_fp.clamp(min=0.0) + 0.375))
+        loss = l_cnt + 4.0 * l_sp + 1e-2 * (log_a.pow(2).mean() + 0.1 * b_shift.pow(2).mean())
+        loss.backward()
+        opt.step()
+
+    with torch.no_grad():
+        y_hooked = q_wrapper(calib_batches[0][:1].to(device)).detach()
+    h.remove()
+
+    # Exact integer-preserving fold: scale BOTH weight_fp32 and w_scale so w_int is unchanged!
+    with torch.no_grad():
+        a_scale = log_a.exp().detach()
+        last_layer.weight_fp32.mul_(a_scale.view(-1, 1, 1, 1))
+        last_layer.w_scale.mul_(a_scale.view(-1, 1, 1, 1))
+        last_layer.bias.mul_(a_scale).add_(b_shift.detach())
+        y_folded = q_wrapper(calib_batches[0][:1].to(device)).detach()
+        fold_err = (y_hooked - y_folded).abs().max().item()
+        assert fold_err < 1e-3, f"Pre-Softplus affine fold mismatch: {fold_err:.2e}"
+
+    q_wrapper.verify_all_hard()
+    return q_wrapper
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fair Local PTQ Benchmark: BRECQ+QDrop vs MPQ-Fisher")
     parser.add_argument("--config", required=True)
@@ -236,8 +302,8 @@ def main() -> None:
     parser.add_argument("--bits-list", type=str, default="W8A8,W4A8,W4A4")
     parser.add_argument("--iters", type=int, default=300)
     parser.add_argument("--qdrop-prob", type=float, default=0.5)
-    parser.add_argument("--lambda-int", type=float, default=0.5)
-    parser.add_argument("--lambda-sp", type=float, default=1.0)
+    parser.add_argument("--lambda-int", type=float, default=0.2)
+    parser.add_argument("--lambda-sp", type=float, default=0.5)
     parser.add_argument("--keep-first-last-8bit", dest="keep_first_last_8bit", action="store_true", default=True)
     parser.add_argument("--all-lowbit", dest="keep_first_last_8bit", action="store_false")
     parser.add_argument("--limit-test", type=int, default=None)
@@ -260,6 +326,7 @@ def main() -> None:
 
     fp32_folded = copy.deepcopy(fp32_raw).eval()
     n_fused = fold_conv_bn_in_place(fp32_folded)
+    disable_inplace_activations(fp32_folded)
     with torch.no_grad():
         dummy = torch.randn(1, 3, 512, 512, device=device) * 0.5
         y_r = extract_density_map(fp32_raw(dummy))
@@ -355,7 +422,7 @@ def main() -> None:
         t0 = time.time()
         m_brecq = run_local_reconstruction(
             fp32_folded, copy.deepcopy(base_q), ordered_names, calib_batches, device,
-            use_fisher=False, qdrop_prob=args.qdrop_prob, tune_local_bias=True, iters_per_layer=args.iters,
+            use_fisher=False, qdrop_prob=args.qdrop_prob, tune_local_bias=False, iters_per_layer=args.iters,
         )
         t_brecq = time.time() - t0
         res_brecq = evaluate_dataset_ptq(m_brecq, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
@@ -366,12 +433,21 @@ def main() -> None:
         m_mpq = run_local_reconstruction(
             fp32_folded, copy.deepcopy(base_q), ordered_names, calib_batches, device,
             use_fisher=True, lambda_int=args.lambda_int, lambda_sp=args.lambda_sp,
-            qdrop_prob=args.qdrop_prob, tune_local_bias=True, iters_per_layer=args.iters,
+            qdrop_prob=args.qdrop_prob, tune_local_bias=False, iters_per_layer=args.iters,
         )
         t_mpq = time.time() - t0
         res_mpq = evaluate_dataset_ptq(m_mpq, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
         all_results[f"{b_tag}_MPQ_Fisher_Ours"] = res_mpq
         _print_row(f"{b_tag} | MPQ-Fisher (Ours)", res_mpq, t_mpq)
+
+        t0 = time.time()
+        m_mpq_aff = run_pre_softplus_affine_calib(
+            fp32_folded, copy.deepcopy(m_mpq), ordered_names[-1], calib_batches, device,
+        )
+        t_aff = time.time() - t0
+        res_aff = evaluate_dataset_ptq(m_mpq_aff, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+        all_results[f"{b_tag}_MPQ_Fisher_Affine"] = res_aff
+        _print_row(f"{b_tag} | MPQ-Fisher + Affine8p", res_aff, t_mpq + t_aff)
 
     print("=" * len(header))
     if args.output_json:
