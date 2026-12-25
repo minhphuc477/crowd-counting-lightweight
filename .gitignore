@@ -78,3 +78,25 @@ runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/last.
 runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_val_mae.pt
 runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_model.pt
 runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/last.pt
+
+# Local AI/agent workflow docs & caches (kept locally, excluded from GitHub)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+RESEARCH_CONTRACT.md
+DEAD_ENDS.md
+DECISIONS.md
+LITERATURE_REVIEW.md
+NECK_BASELINE_AUDIT.md
+input_contract.md
+model_facts.md
+rules/
+graphify-out/
+docs/reports/
+docs/ARCHITECTURAL_LINEAGE_AND_NOVELTY_DECOMPOSITION.md
+docs/CODEBASE_ENTRYPOINTS_AND_OPERATIONS_MANUAL.md
+docs/MANUSCRIPT_OUTLINE.md
+docs/PAPER_POSITIONING_AND_DRAFT_PLAN.md
+docs/SCIENTIFIC_FRAMEWORK_AND_PAPER_ALIGNMENT_MATRIX.md
+papers/
+markdown/

@@ -31,24 +31,14 @@ Optional closed-form regional transport (`ProbabilisticRegionalEvidenceHead` + [
 ## 3. Repository Structure
 
 ```text
-f:\lightweightcrcn
-├── AGENTS.md                        # Repository-wide agent & terminology rules
+lightweightcrcn/
 ├── README.md                        # Overview & quickstart
-├── input_contract.md                # Falsifiable hypotheses (H1–H5) & negative result archive
-├── model_facts.md                   # Exact module parameter breakdown & mechanism audits
-├── rmr_core/                        # Backbones, necks (sfi/hdc/aspp/rep), heads, closed-form operators
+├── rmr_core/                        # Backbones, necks (FPN/HDC/ASPP), heads, metrics & operators
 ├── rmr_v3/                          # Engine, config schema/validator, losses, trainer & eval CLI
-├── configs/benchmarks/nextgen_sub65/ # Unified cross-dataset & single-variable ablation YAMLs
-├── docs/
-│   ├── SCIENTIFIC_FRAMEWORK_AND_PAPER_ALIGNMENT_MATRIX.md
-│   └── CODEBASE_ENTRYPOINTS_AND_OPERATIONS_MANUAL.md
-├── rules/
-│   ├── PROJECT.md                   # Architecture & invariant summary
-│   ├── GEMINI.md                    # Environment & research guidelines
-│   ├── RULES.md                     # Hard engineering & scientific rules
-│   ├── DERIVATION_PACKAGE.md        # Closed-form transport & Beta-NLL derivations
-│   └── CHANGELOG.md                 # Audited version & fix log
-└── tests/                           # Unit & contract tests (core, rmr_v3, rmr_v23)
+├── configs/                         # Benchmark & diagnostic YAML configurations
+├── scripts/                         # Evaluation, profiling, and diagnostic scripts
+├── docs/                            # Benchmark tables & efficiency logs
+└── tests/                           # Unit & architecture contract tests
 ```
 
 ---
