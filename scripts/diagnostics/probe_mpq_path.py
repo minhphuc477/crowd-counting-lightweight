@@ -464,10 +464,19 @@ def run_fullres_boundary_calib(
         hooks.append(layer.register_forward_hook(_make_hook(log_a, b_shift)))
 
     opt = torch.optim.Adam(opt_params, lr=lr)
+    n_imgs = len(full_tensors)
+    accum = 8
+    steps_per_epoch = math.ceil(n_imgs / accum)
+    total_steps = max(epochs * steps_per_epoch, 1)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=total_steps, eta_min=lr * 0.02)
+    order_rng = np.random.RandomState(0)
 
     for _ in range(epochs):
+        perm = order_rng.permutation(n_imgs)
         opt.zero_grad()
-        for i, (x_cpu, (c_fp_val, m8_fp_cpu)) in enumerate(zip(full_tensors, fp_targets)):
+        for step_i, idx_pos in enumerate(perm):
+            x_cpu = full_tensors[int(idx_pos)]
+            c_fp_val, m8_fp_cpu = fp_targets[int(idx_pos)]
             y_q = extract_density_map(q_wrapper.model(x_cpu.to(device))).float()
             c_q = y_q.sum()
             m8_q = F.adaptive_avg_pool2d(y_q, (8, 8)) * (y_q.shape[-2] * y_q.shape[-1] / 64.0)
@@ -477,23 +486,37 @@ def run_fullres_boundary_calib(
                 2.0 * torch.sqrt(m8_q.clamp(min=0.0) + 0.375),
                 2.0 * torch.sqrt(m8_fp_cpu.to(device).clamp(min=0.0) + 0.375),
             )
-            reg = sum(0.05 * la.pow(2).mean() + 0.01 * bs.pow(2).mean() for _, _, la, bs in target_layers)
-            ((l_cnt + 2.0 * l_sp + reg) / 8.0).backward()
-            if (i + 1) % 8 == 0 or (i + 1) == len(full_tensors):
+            reg = sum(0.05 * la.pow(2).mean() + 0.01 * bs.pow(2).mean() for _, _, la, bs in target_layers) / len(target_layers)
+            ((l_cnt + 2.0 * l_sp + reg) / float(accum)).backward()
+            if (step_i + 1) % accum == 0 or (step_i + 1) == n_imgs:
                 torch.nn.utils.clip_grad_norm_(opt_params, max_norm=2.0)
                 opt.step()
+                sched.step()
                 opt.zero_grad()
 
-    # Check exact fold equivalence BEFORE out_quant (avoids 1-quantum INT8 boundary flips)
+    # Capture per-layer inputs/outputs AND end-to-end count BEFORE removing hooks
+    layer_inputs: Dict[str, torch.Tensor] = {}
+    layer_out_before: Dict[str, torch.Tensor] = {}
+    cap_hooks = []
+    for name, layer, _, _ in target_layers:
+        def _cap(n: str):
+            def _h(_m, inp, out):
+                layer_inputs[n] = inp[0].detach().clone()
+                layer_out_before[n] = out.detach().clone()
+            return _h
+        cap_hooks.append(layer.register_forward_hook(_cap(name)))
+
     with torch.no_grad():
         test_x = full_tensors[0].to(device)
         y_before_fold = extract_density_map(q_wrapper.model(test_x)).clone()
+    for h in cap_hooks:
+        h.remove()
     for h in hooks:
         h.remove()
 
     # Bit-exact fold: freeze integer weights for Conv2d, fold directly into weight/bias for GroupNorm
     with torch.no_grad():
-        for _name, layer, log_a, b_shift in target_layers:
+        for name, layer, log_a, b_shift in target_layers:
             a_scale = log_a.exp().detach()
             b_val = b_shift.detach()
             if isinstance(layer, QDropAdaRoundConv2d):
@@ -506,9 +529,17 @@ def run_fullres_boundary_calib(
             else:
                 layer.weight.mul_(a_scale)
                 layer.bias.mul_(a_scale).add_(b_val)
+            # 1) Exact algebraic equivalence directly at the folded layer (immune to downstream round() flips)
+            out_after = layer(layer_inputs[name])
+            layer_err = (layer_out_before[name] - out_after).abs().max().item()
+            assert layer_err < 1e-4, f"Layer {name} exact fold mismatch: {layer_err:.2e}"
+
+        # 2) End-to-end count stability check (tolerates isolated 1-in-100M downstream rounding flips)
         y_after_fold = extract_density_map(q_wrapper.model(test_x))
-        fold_err = (y_before_fold - y_after_fold).abs().max().item()
-        assert fold_err < 1e-4, f"Exact fold mismatch (pre-out_quant): {fold_err:.2e}"
+        c_before = float(y_before_fold.sum().item())
+        c_after = float(y_after_fold.sum().item())
+        rel_c_err = abs(c_before - c_after) / max(abs(c_before), 1.0)
+        assert rel_c_err < 5e-3, f"End-to-end count fold drift: {rel_c_err:.2e} ({c_before:.2f} vs {c_after:.2f})"
 
     q_wrapper.verify_all_hard()
     return q_wrapper
@@ -680,6 +711,10 @@ def main() -> None:
             qdrop_prob=args.qdrop_prob, iters_per_block=args.iters,
         )
         t_mpq = time.time() - t0
+        res_mpq = evaluate_dataset_ptq(m_mpq, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+        all_results[f"{b_tag}_MPQ_FP32"] = res_mpq
+        _print_row(f"{b_tag} | MPQ-FP32 (Count-Fisher)", res_mpq, t_mpq)
+
         t0 = time.time()
         m_mpq_pyr = run_fullres_boundary_calib(
             fp32_folded, m_mpq, pyr_targets, calib_ds, fullres_idx, device,
