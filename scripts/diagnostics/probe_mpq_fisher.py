@@ -68,7 +68,10 @@ def mpq_fisher_layer_loss(
     valid = (g_norm.squeeze(1) > 1e-7).float()
     g_unit = g_flat / g_norm.clamp(min=1e-7)
     proj_sq = (g_unit * diff_flat).sum(dim=1).pow(2)
-    l_int = (proj_sq * valid).sum() / valid.sum().clamp(min=1.0)
+    l_int_raw = (proj_sq * valid).sum() / valid.sum().clamp(min=1.0)
+    # Prevent rank-1 correlated shift from overwhelming orthogonal MSE by 1e4x
+    int_ratio = (l_int_raw.detach() / l_mse.detach().clamp(min=1e-12)).clamp(min=1.0)
+    l_int = l_int_raw / int_ratio
 
     g_sq = g_flat.pow(2)
     g_sq_mean = g_sq.mean(dim=1, keepdim=True)
@@ -235,6 +238,8 @@ def main() -> None:
     parser.add_argument("--qdrop-prob", type=float, default=0.5)
     parser.add_argument("--lambda-int", type=float, default=0.5)
     parser.add_argument("--lambda-sp", type=float, default=1.0)
+    parser.add_argument("--keep-first-last-8bit", dest="keep_first_last_8bit", action="store_true", default=True)
+    parser.add_argument("--all-lowbit", dest="keep_first_last_8bit", action="store_false")
     parser.add_argument("--limit-test", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-json", type=str, default=None)
@@ -267,14 +272,25 @@ def main() -> None:
         Path(args.calib_manifest), train=False, output_stride=stride,
         data_root=d_cfg.get("data_root"), max_size=args.max_size, norm_mode=norm_mode,
     )
-    step = max(1, len(calib_ds) // args.calib_samples)
-    chosen_idx = list(range(0, len(calib_ds), step))[: args.calib_samples]
+    # Count-stratified calibration sampling (CrowdCC convention: covers S0, sparse, moderate, dense)
+    gt_counts = [
+        int(it["points_tensor"].shape[0]) if it.get("points_tensor") is not None else len(it.get("points", []))
+        for it in calib_ds.items
+    ]
+    order_by_count = np.argsort(gt_counts)
+    strat_pos = np.linspace(0, len(order_by_count) - 1, min(args.calib_samples, len(order_by_count)), dtype=int)
+    chosen_idx = [int(order_by_count[p]) for p in strat_pos]
     calib_list = [_center_crop(calib_ds[i]["image"], args.calib_crop).unsqueeze(0) for i in chosen_idx]
     calib_batches = [
         torch.cat(calib_list[i : i + args.calib_bs], dim=0)
         for i in range(0, len(calib_list), args.calib_bs)
     ]
-    print(f"Prepared {len(calib_list)} calib images ({len(calib_batches)} batches of {args.calib_bs}x{args.calib_crop})", flush=True)
+    print(
+        f"Prepared {len(calib_list)} count-stratified calib images "
+        f"(GT min={min(gt_counts[i] for i in chosen_idx)}, max={max(gt_counts[i] for i in chosen_idx)}) | "
+        f"first_last_8bit={args.keep_first_last_8bit}",
+        flush=True,
+    )
 
     test_ds = CrowdManifestDataset(
         Path(args.test_manifest), train=False, output_stride=stride,
@@ -313,6 +329,21 @@ def main() -> None:
         base_q, ordered_names = build_initialized_quant_model(
             fp32_folded, calib_batches, w_bits=w_bits, a_bits=a_bits, out_bits=out_bits, device=device
         )
+        if args.keep_first_last_8bit and (w_bits < 8 or a_bits < 8) and len(ordered_names) >= 2:
+            # BRECQ / QDrop convention: keep first & last Conv2d at W8A8
+            q_mods = dict(base_q.model.named_modules())
+            fp_mods = dict(fp32_folded.named_modules())
+            for edge_name in (ordered_names[0], ordered_names[-1]):
+                old_q = q_mods[edge_name]
+                fp_c = fp_mods[edge_name]
+                parent_path, _, child_attr = edge_name.rpartition(".")
+                parent = q_mods[parent_path] if parent_path else base_q.model
+                new_q = AdaRoundConv2d(
+                    fp_c, w_bits=8, a_bits=8,
+                    act_scale=float(old_q.act_quant.log_scale.exp().item()),
+                    act_zp=float(old_q.act_quant.zero_point.item()),
+                ).to(device)
+                setattr(parent, child_attr, new_q)
         t_init = time.time() - t0
 
         base_q.set_soft_round(False)
