@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""MPQ-Path (v4) — True Block-wise PTQ Benchmark with Full-Res Pyramid Boundary Calibration:
+"""MPQ-Path (v5) — True Block-wise PTQ + Exact Post-Softplus Head Reconstruction + Full-Res Boundary Calibration:
   1) FP32 (baseline)
   2) RTN (MSE-W/A, first/last 8-bit)
   3) BRECQ+QDrop (True Block-wise Feature-MSE, first/last 8-bit)
-  4) BRECQ+QDrop + FullRes-Aff8p (8 scalars on final out_conv, bit-exact integer-frozen fold)
-  5) BRECQ+QDrop + FullRes-PyrCalib (FPN lateral GN affine + out_conv, ~296 scalars, 0 inference cost)
-  6) MPQ-FP32 + FullRes-PyrCalib (Clean FP32 Count-Fisher w_sp in [1, 2] + FullRes-PyrCalib)
+  4) BRECQ+QDrop + PostSP-Head (Exact Post-Softplus + out_quant Measure-Preserving Head Reconstruction, 0 full-res)
+  5) BRECQ+QDrop + PostSP-Head + FullRes-Aff8p (8 scalars on final out_conv, out_quant-aware STE, exact fold)
+  6) BRECQ+QDrop + PostSP-Head + FullRes-PyrCalib (FPN lateral GN affine + out_conv, ~296 scalars, exact fold)
 """
 from __future__ import annotations
 
@@ -409,6 +409,124 @@ def run_blockwise_reconstruction(
     return q_wrapper
 
 
+def reconstruct_density_head_exact(
+    fp32_folded: nn.Module,
+    q_wrapper: QuantModelWrapper,
+    calib_batches: List[torch.Tensor],
+    device: torch.device,
+    qdrop_prob: float = 0.5,
+    iters: int = 600,
+    lr_alpha: float = 2e-2,
+    lr_act: float = 3e-3,
+    reg_weight: float = 1e-2,
+) -> QuantModelWrapper:
+    """Exact Post-Softplus + out_quant Measure-Preserving Reconstruction of fine_head (0 Taylor error)."""
+    fp32_folded.eval()
+    q_wrapper.eval()
+    q_wrapper.set_soft_round(False)
+
+    q_head = getattr(q_wrapper.model, "fine_head", None)
+    fp_head = getattr(fp32_folded, "fine_head", None)
+    if q_head is None or fp_head is None:
+        return q_wrapper
+
+    head_qconvs = [m for m in q_head.modules() if isinstance(m, QDropAdaRoundConv2d)]
+    if not head_qconvs:
+        return q_wrapper
+
+    cached_p4_q: List[torch.Tensor] = []
+    cached_p4_fp: List[torch.Tensor] = []
+    cached_y_fp: List[torch.Tensor] = []
+
+    hq_in = q_head.body.register_forward_pre_hook(
+        lambda _m, inp: cached_p4_q.append(inp[0].detach().clone().to(dtype=torch.float16, device="cpu"))
+    )
+    hf_in = fp_head.body.register_forward_pre_hook(
+        lambda _m, inp: cached_p4_fp.append(inp[0].detach().clone().to(dtype=torch.float16, device="cpu"))
+    )
+    with torch.no_grad():
+        for xb in calib_batches:
+            xb_dev = xb.to(device)
+            _ = q_wrapper(xb_dev)
+            y_fp = extract_density_map(fp32_folded(xb_dev))
+            cached_y_fp.append(y_fp.detach().clone().to(dtype=torch.float16, device="cpu"))
+    hq_in.remove()
+    hf_in.remove()
+
+    params = []
+    any_lowbit_act = any(c.act_quant.enabled and c.a_bits <= 4 for c in head_qconvs)
+    eff_qdrop = qdrop_prob if any_lowbit_act else 0.0
+
+    for c in head_qconvs:
+        c.soft_round = True
+        c.qdrop_prob = eff_qdrop
+        if c.alpha is not None:
+            params.append({"params": [c.alpha], "lr": lr_alpha})
+        if c.act_quant.enabled:
+            params.append({"params": [c.act_quant.log_scale, c.act_quant.zero_point], "lr": lr_act})
+    if q_wrapper.out_quant.enabled:
+        params.append({"params": [q_wrapper.out_quant.log_scale, q_wrapper.out_quant.zero_point], "lr": lr_act})
+
+    opt = torch.optim.Adam(params)
+    n_batches = len(cached_p4_q)
+
+    for it in range(iters):
+        b_idx = it % n_batches
+        p4_q = cached_p4_q[b_idx].to(device=device, dtype=torch.float32)
+        y_fp = cached_y_fp[b_idx].to(device=device, dtype=torch.float32)
+        if eff_qdrop > 0.0:
+            p4_fp = cached_p4_fp[b_idx].to(device=device, dtype=torch.float32)
+            p4_in = torch.where(torch.rand_like(p4_q) < eff_qdrop, p4_fp, p4_q)
+        else:
+            p4_in = p4_q
+
+        opt.zero_grad()
+        y_raw = q_head(p4_in)
+        y_q = q_wrapper.out_quant(y_raw).float()
+
+        c_q = y_q.sum(dim=(1, 2, 3))
+        c_fp = y_fp.sum(dim=(1, 2, 3))
+        area_scale = float(y_q.shape[-2] * y_q.shape[-1]) / 64.0
+        m8_q = F.adaptive_avg_pool2d(y_q, (8, 8)) * area_scale
+        m8_fp = F.adaptive_avg_pool2d(y_fp, (8, 8)) * area_scale
+
+        l_cnt = F.l1_loss(
+            2.0 * torch.sqrt(c_q.clamp(min=0.0) + 0.375),
+            2.0 * torch.sqrt(c_fp.clamp(min=0.0) + 0.375),
+        )
+        l_sp = F.l1_loss(
+            2.0 * torch.sqrt(m8_q.clamp(min=0.0) + 0.375),
+            2.0 * torch.sqrt(m8_fp.clamp(min=0.0) + 0.375),
+        )
+        l_pix = F.l1_loss(y_q, y_fp) * 100.0
+        loss_rec = l_cnt + 2.0 * l_sp + l_pix
+
+        if it >= int(0.2 * iters):
+            prog = (it - 0.2 * iters) / max(0.8 * iters, 1.0)
+            beta = 20.0 - 18.0 * prog
+            reg_sum = torch.zeros((), device=device)
+            reg_cnt = 0
+            for c in head_qconvs:
+                if c.alpha is not None:
+                    h_soft = c.get_soft_targets()
+                    reg_sum = reg_sum + (1.0 - (2.0 * h_soft - 1.0).abs().pow(beta)).sum()
+                    reg_cnt += h_soft.numel()
+            loss = loss_rec + reg_weight * (reg_sum / max(reg_cnt, 1))
+        else:
+            loss = loss_rec
+
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_([p for g in params for p in g["params"]], max_norm=5.0)
+        opt.step()
+
+    for c in head_qconvs:
+        c.soft_round = False
+        c.qdrop_prob = 0.0
+
+    q_wrapper.verify_all_hard()
+    return q_wrapper
+
+
 def run_fullres_boundary_calib(
     fp32_folded: nn.Module,
     q_wrapper: QuantModelWrapper,
@@ -477,7 +595,8 @@ def run_fullres_boundary_calib(
         for step_i, idx_pos in enumerate(perm):
             x_cpu = full_tensors[int(idx_pos)]
             c_fp_val, m8_fp_cpu = fp_targets[int(idx_pos)]
-            y_q = extract_density_map(q_wrapper.model(x_cpu.to(device))).float()
+            # Include out_quant (STE) in forward pass so calibration directly compensates output truncation bias!
+            y_q = q_wrapper(x_cpu.to(device)).float()
             c_q = y_q.sum()
             m8_q = F.adaptive_avg_pool2d(y_q, (8, 8)) * (y_q.shape[-2] * y_q.shape[-1] / 64.0)
             c_fp_t = torch.tensor(c_fp_val, device=device, dtype=torch.float32)
@@ -685,45 +804,34 @@ def main() -> None:
         _print_row(f"{b_tag} | BRECQ+QDrop (Block-MSE)", res_brecq, t_brecq)
 
         t0 = time.time()
-        m_brecq_aff = run_fullres_boundary_calib(
-            fp32_folded, copy.deepcopy(m_brecq), [last_conv_name], calib_ds, fullres_idx, device,
-            epochs=args.fullres_epochs,
+        m_postsp = reconstruct_density_head_exact(
+            fp32_folded, copy.deepcopy(m_brecq), calib_batches, device,
+            qdrop_prob=args.qdrop_prob, iters=max(args.iters, 600),
         )
-        t_baff = time.time() - t0
-        res_baff = evaluate_dataset_ptq(m_brecq_aff, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
-        all_results[f"{b_tag}_BRECQ_FullResAff8p"] = res_baff
-        _print_row(f"{b_tag} | BRECQ+QDrop + FullRes-Aff8p", res_baff, t_brecq + t_baff)
+        t_postsp = time.time() - t0
+        res_postsp = evaluate_dataset_ptq(m_postsp, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+        all_results[f"{b_tag}_BRECQ_PostSP_Head"] = res_postsp
+        _print_row(f"{b_tag} | + PostSP-Head (Ours)", res_postsp, t_brecq + t_postsp)
 
         t0 = time.time()
-        m_brecq_pyr = run_fullres_boundary_calib(
-            fp32_folded, copy.deepcopy(m_brecq), pyr_targets, calib_ds, fullres_idx, device,
+        m_aff = run_fullres_boundary_calib(
+            fp32_folded, copy.deepcopy(m_postsp), [last_conv_name], calib_ds, fullres_idx, device,
             epochs=args.fullres_epochs,
         )
-        t_bpyr = time.time() - t0
-        res_bpyr = evaluate_dataset_ptq(m_brecq_pyr, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
-        all_results[f"{b_tag}_BRECQ_FullResPyrCalib"] = res_bpyr
-        _print_row(f"{b_tag} | BRECQ+QDrop + FullRes-PyrCalib", res_bpyr, t_brecq + t_bpyr)
+        t_aff = time.time() - t0
+        res_aff = evaluate_dataset_ptq(m_aff, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+        all_results[f"{b_tag}_PostSP_FullResAff8p"] = res_aff
+        _print_row(f"{b_tag} | + PostSP-Head + FullRes-Aff8p", res_aff, t_brecq + t_postsp + t_aff)
 
         t0 = time.time()
-        m_mpq = run_blockwise_reconstruction(
-            fp32_folded, copy.deepcopy(base_q), block_names, calib_batches, device,
-            use_mpq_fp32=True, lambda_int=args.lambda_int, beta_sp=args.beta_sp,
-            qdrop_prob=args.qdrop_prob, iters_per_block=args.iters,
-        )
-        t_mpq = time.time() - t0
-        res_mpq = evaluate_dataset_ptq(m_mpq, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
-        all_results[f"{b_tag}_MPQ_FP32"] = res_mpq
-        _print_row(f"{b_tag} | MPQ-FP32 (Count-Fisher)", res_mpq, t_mpq)
-
-        t0 = time.time()
-        m_mpq_pyr = run_fullres_boundary_calib(
-            fp32_folded, m_mpq, pyr_targets, calib_ds, fullres_idx, device,
+        m_pyr = run_fullres_boundary_calib(
+            fp32_folded, copy.deepcopy(m_postsp), pyr_targets, calib_ds, fullres_idx, device,
             epochs=args.fullres_epochs,
         )
-        t_mpyr = time.time() - t0
-        res_mpyr = evaluate_dataset_ptq(m_mpq_pyr, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
-        all_results[f"{b_tag}_MPQ_FP32_FullResPyrCalib"] = res_mpyr
-        _print_row(f"{b_tag} | MPQ-FP32 + FullRes-PyrCalib", res_mpyr, t_mpq + t_mpyr)
+        t_pyr = time.time() - t0
+        res_pyr = evaluate_dataset_ptq(m_pyr, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+        all_results[f"{b_tag}_PostSP_FullResPyrCalib"] = res_pyr
+        _print_row(f"{b_tag} | + PostSP-Head + FullRes-PyrCalib", res_pyr, t_brecq + t_postsp + t_pyr)
 
     print("=" * len(header))
     if args.output_json:
