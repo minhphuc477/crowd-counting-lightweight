@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""MPQ-Path (v3) — True Block-wise PTQ Benchmark:
+"""MPQ-Path (v4) — True Block-wise PTQ Benchmark with Full-Res Pyramid Boundary Calibration:
   1) FP32 (baseline)
   2) RTN (MSE-W/A, first/last 8-bit)
   3) BRECQ+QDrop (True Block-wise Feature-MSE, first/last 8-bit)
-  4) MPQ-Path (Ours: Block-wise Trapezoidal Path-Integral Fisher O(||dY||^3) + Floor-Protected w_sp in [1, 3])
-  5) MPQ-Path + FullRes-Aff8p (Bit-exact integer-frozen fold on 48 stratified full-res unlabeled images)
+  4) BRECQ+QDrop + FullRes-Aff8p (8 scalars on final out_conv, bit-exact integer-frozen fold)
+  5) BRECQ+QDrop + FullRes-PyrCalib (FPN lateral GN affine + out_conv, ~296 scalars, 0 inference cost)
+  6) MPQ-FP32 + FullRes-PyrCalib (Clean FP32 Count-Fisher w_sp in [1, 2] + FullRes-PyrCalib)
 """
 from __future__ import annotations
 
@@ -204,16 +205,41 @@ def discover_reconstruction_blocks(q_model: nn.Module, sample_x: torch.Tensor) -
     return exec_order
 
 
-def mpq_path_block_loss(
+def find_pyramid_boundary_targets(q_model: nn.Module, ordered_convs: List[str]) -> List[str]:
+    """Locate FPN lateral boundary modules (post-norm GN if present, else Conv) + final out_conv."""
+    mods = dict(q_model.named_modules())
+    targets: List[str] = []
+    for lat_key in ("lat4", "lat8", "lat16", "p4", "p8", "p16"):
+        gn_matches = [
+            n for n, m in mods.items()
+            if f".{lat_key}." in f".{n}." and isinstance(m, (nn.GroupNorm, nn.BatchNorm2d)) and getattr(m, "affine", True)
+        ]
+        if gn_matches:
+            if gn_matches[0] not in targets:
+                targets.append(gn_matches[0])
+            continue
+        conv_matches = [
+            n for n in ordered_convs
+            if f".{lat_key}." in f".{n}." or n.endswith(f".{lat_key}")
+        ]
+        if conv_matches and conv_matches[0] not in targets:
+            targets.append(conv_matches[0])
+    last_conv = ordered_convs[-1]
+    if last_conv not in targets:
+        targets.append(last_conv)
+    return targets
+
+
+def mpq_fp32_block_loss(
     ypred: torch.Tensor,
     ytgt: torch.Tensor,
-    g_path: torch.Tensor,
+    g_fp32: torch.Tensor,
     lambda_int: float = 0.2,
-    beta_sp: float = 0.5,
+    beta_sp: float = 0.25,
 ) -> torch.Tensor:
-    """Floor-protected Spatial Fisher w_sp in [1, 3] + Capped Rank-1 Path-Integral Projection."""
+    """Floor-protected Spatial Fisher w_sp in [1, 2] + Capped Rank-1 Count-Fisher Projection."""
     diff = ypred.float() - ytgt.float()
-    g = g_path.float()
+    g = g_fp32.float()
     bsz = diff.shape[0]
     diff_flat = diff.reshape(bsz, -1)
     g_flat = g.reshape(bsz, -1)
@@ -247,9 +273,9 @@ def run_blockwise_reconstruction(
     block_names: List[str],
     calib_batches: List[torch.Tensor],
     device: torch.device,
-    use_mpq_path: bool = True,
+    use_mpq_fp32: bool = True,
     lambda_int: float = 0.2,
-    beta_sp: float = 0.5,
+    beta_sp: float = 0.25,
     qdrop_prob: float = 0.5,
     iters_per_block: int = 400,
     lr_alpha: float = 2e-2,
@@ -274,28 +300,23 @@ def run_blockwise_reconstruction(
             continue
 
         cached_in_q: List[torch.Tensor] = []
-        cached_out_q: List[torch.Tensor] = []
         cached_in_fp: List[torch.Tensor] = []
         cached_out_fp: List[torch.Tensor] = []
-        cached_g_path: List[torch.Tensor] = []
+        cached_g_fp32: List[torch.Tensor] = []
 
         h_qin = q_blk.register_forward_pre_hook(
             lambda _m, inp: cached_in_q.append(inp[0].detach().clone().to(dtype=torch.float16, device="cpu"))
-        )
-        h_qout = q_blk.register_forward_hook(
-            lambda _m, _inp, out: cached_out_q.append(out.detach().clone().to(dtype=torch.float16, device="cpu"))
         )
         with torch.no_grad():
             for xb in calib_batches:
                 _ = q_wrapper(xb.to(device))
         h_qin.remove()
-        h_qout.remove()
 
-        for idx, xb in enumerate(calib_batches):
+        for xb in calib_batches:
             in_box, out_box = [], []
             hf_in = fp_blk.register_forward_pre_hook(lambda _m, inp: in_box.append(inp[0].detach().clone()))
 
-            if use_mpq_path:
+            if use_mpq_fp32:
                 def _cap_fp(_m, _inp, out):
                     out.retain_grad()
                     out_box.append((out, out.detach().clone()))
@@ -311,18 +332,9 @@ def run_blockwise_reconstruction(
                 hf_out.remove()
                 hf_in.remove()
 
-                yq_var = cached_out_q[idx].to(device=device, dtype=torch.float32).detach().requires_grad_(True)
-                h_inj = fp_blk.register_forward_hook(lambda _m, _inp, _out: yq_var)
-                with torch.enable_grad():
-                    y_hyb = extract_density_map(fp32_folded(xb.to(device)))
-                    c_hyb = y_hyb.float().sum(dim=(1, 2, 3))
-                    scalar_hyb = (2.0 * torch.sqrt(c_hyb.clamp(min=0.0) + 0.375)).sum()
-                    g_hyb = torch.autograd.grad(scalar_hyb, yq_var)[0].detach()
-                h_inj.remove()
-
                 cached_in_fp.append(in_box[0].to(dtype=torch.float16, device="cpu"))
                 cached_out_fp.append(out_fp_clone.to(dtype=torch.float16, device="cpu"))
-                cached_g_path.append((0.5 * (g_fp32 + g_hyb)).to(dtype=torch.float16, device="cpu"))
+                cached_g_fp32.append(g_fp32.to(dtype=torch.float16, device="cpu"))
             else:
                 hf_out = fp_blk.register_forward_hook(lambda _m, _inp, out: out_box.append(out.detach().clone()))
                 with torch.no_grad():
@@ -367,8 +379,8 @@ def run_blockwise_reconstruction(
             opt.zero_grad()
             ypred = q_blk(xin)
             loss_rec = (
-                mpq_path_block_loss(ypred, ytgt, cached_g_path[b_idx].to(device=device, dtype=torch.float32), lambda_int, beta_sp)
-                if use_mpq_path else F.mse_loss(ypred.float(), ytgt.float())
+                mpq_fp32_block_loss(ypred, ytgt, cached_g_fp32[b_idx].to(device=device, dtype=torch.float32), lambda_int, beta_sp)
+                if use_mpq_fp32 else F.mse_loss(ypred.float(), ytgt.float())
             )
 
             if it >= int(0.2 * iters_per_block):
@@ -397,24 +409,23 @@ def run_blockwise_reconstruction(
     return q_wrapper
 
 
-def run_fullres_affine_calib(
+def run_fullres_boundary_calib(
     fp32_folded: nn.Module,
     q_wrapper: QuantModelWrapper,
-    last_conv_name: str,
+    target_names: List[str],
     calib_ds: CrowdManifestDataset,
     fullres_indices: List[int],
     device: torch.device,
-    epochs: int = 4,
+    epochs: int = 6,
     lr: float = 1e-2,
 ) -> QuantModelWrapper:
-    """Calibrate ONLY 8 scalars (scale, bias) on final out_conv over full-res images; bit-exact integer fold."""
+    """Calibrate affine (scale, bias) on pyramid boundary layers + out_conv over full-res images; exact 0-cost fold."""
     q_wrapper.eval()
     q_wrapper.set_soft_round(False)
     for p in q_wrapper.parameters():
         p.requires_grad_(False)
 
-    last_layer: QDropAdaRoundConv2d = dict(q_wrapper.model.named_modules())[last_conv_name]
-    c_out = last_layer.weight_fp32.shape[0]
+    q_mods = dict(q_wrapper.model.named_modules())
 
     full_tensors: List[torch.Tensor] = []
     fp_targets: List[Tuple[float, torch.Tensor]] = []
@@ -427,19 +438,37 @@ def run_fullres_affine_calib(
             full_tensors.append(x)
             fp_targets.append((c_fp, m8_fp.cpu()))
 
-    log_a = nn.Parameter(torch.zeros(c_out, device=device))
-    b_shift = nn.Parameter(torch.zeros(c_out, device=device))
+    target_layers: List[Tuple[str, nn.Module, nn.Parameter, nn.Parameter]] = []
+    hooks = []
+    opt_params: List[nn.Parameter] = []
 
-    def _aff_hook(_m, _inp, out):
-        return out * log_a.exp().view(1, -1, 1, 1) + b_shift.view(1, -1, 1, 1)
+    for name in target_names:
+        layer = q_mods[name]
+        if isinstance(layer, QDropAdaRoundConv2d):
+            c_out = int(layer.weight_fp32.shape[0])
+        elif isinstance(layer, (nn.GroupNorm, nn.BatchNorm2d)):
+            c_out = int(layer.weight.shape[0])
+        else:
+            raise TypeError(f"Unsupported boundary target {name}: {type(layer)}")
 
-    h = last_layer.register_forward_hook(_aff_hook)
-    opt = torch.optim.Adam([log_a, b_shift], lr=lr)
+        log_a = nn.Parameter(torch.zeros(c_out, device=device))
+        b_shift = nn.Parameter(torch.zeros(c_out, device=device))
+        opt_params.extend([log_a, b_shift])
+        target_layers.append((name, layer, log_a, b_shift))
+
+        def _make_hook(la: nn.Parameter, bs: nn.Parameter):
+            def _h(_m, _inp, out):
+                return out * la.exp().view(1, -1, 1, 1) + bs.view(1, -1, 1, 1)
+            return _h
+
+        hooks.append(layer.register_forward_hook(_make_hook(log_a, b_shift)))
+
+    opt = torch.optim.Adam(opt_params, lr=lr)
 
     for _ in range(epochs):
         opt.zero_grad()
         for i, (x_cpu, (c_fp_val, m8_fp_cpu)) in enumerate(zip(full_tensors, fp_targets)):
-            y_q = q_wrapper(x_cpu.to(device)).float()
+            y_q = extract_density_map(q_wrapper.model(x_cpu.to(device))).float()
             c_q = y_q.sum()
             m8_q = F.adaptive_avg_pool2d(y_q, (8, 8)) * (y_q.shape[-2] * y_q.shape[-1] / 64.0)
             c_fp_t = torch.tensor(c_fp_val, device=device, dtype=torch.float32)
@@ -448,27 +477,38 @@ def run_fullres_affine_calib(
                 2.0 * torch.sqrt(m8_q.clamp(min=0.0) + 0.375),
                 2.0 * torch.sqrt(m8_fp_cpu.to(device).clamp(min=0.0) + 0.375),
             )
-            reg = 0.05 * log_a.pow(2).mean() + 0.01 * b_shift.pow(2).mean()
+            reg = sum(0.05 * la.pow(2).mean() + 0.01 * bs.pow(2).mean() for _, _, la, bs in target_layers)
             ((l_cnt + 2.0 * l_sp + reg) / 8.0).backward()
             if (i + 1) % 8 == 0 or (i + 1) == len(full_tensors):
-                torch.nn.utils.clip_grad_norm_([log_a, b_shift], max_norm=2.0)
+                torch.nn.utils.clip_grad_norm_(opt_params, max_norm=2.0)
                 opt.step()
                 opt.zero_grad()
 
+    # Check exact fold equivalence BEFORE out_quant (avoids 1-quantum INT8 boundary flips)
     with torch.no_grad():
         test_x = full_tensors[0].to(device)
-        y_before_fold = q_wrapper(test_x).clone()
-    h.remove()
+        y_before_fold = extract_density_map(q_wrapper.model(test_x)).clone()
+    for h in hooks:
+        h.remove()
 
-    # Bit-exact integer-frozen fold: freeze w_int BEFORE scaling w_scale -> 0 ULP bit-flips!
+    # Bit-exact fold: freeze integer weights for Conv2d, fold directly into weight/bias for GroupNorm
     with torch.no_grad():
-        last_layer.freeze_integer_weights()
-        a_scale = log_a.exp().detach()
-        last_layer.w_scale.mul_(a_scale.view(-1, 1, 1, 1))
-        last_layer.bias.mul_(a_scale).add_(b_shift.detach())
-        y_after_fold = q_wrapper(test_x)
+        for _name, layer, log_a, b_shift in target_layers:
+            a_scale = log_a.exp().detach()
+            b_val = b_shift.detach()
+            if isinstance(layer, QDropAdaRoundConv2d):
+                layer.freeze_integer_weights()
+                layer.w_scale.mul_(a_scale.view(-1, 1, 1, 1))
+                if layer.bias is None:
+                    layer.bias = nn.Parameter(b_val.clone(), requires_grad=False)
+                else:
+                    layer.bias.mul_(a_scale).add_(b_val)
+            else:
+                layer.weight.mul_(a_scale)
+                layer.bias.mul_(a_scale).add_(b_val)
+        y_after_fold = extract_density_map(q_wrapper.model(test_x))
         fold_err = (y_before_fold - y_after_fold).abs().max().item()
-        assert fold_err < 1e-4, f"Exact fold mismatch: {fold_err:.2e}"
+        assert fold_err < 1e-4, f"Exact fold mismatch (pre-out_quant): {fold_err:.2e}"
 
     q_wrapper.verify_all_hard()
     return q_wrapper
@@ -487,13 +527,14 @@ def select_stratified_indices(ds: CrowdManifestDataset, n_select: int, rng: np.r
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="MPQ-Path v3: Block-wise Path-Integral Fisher PTQ Benchmark")
+    parser = argparse.ArgumentParser(description="MPQ-Path v4: Block-wise PTQ + Full-Res Pyramid Boundary Calibration")
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--calib-manifest", required=True)
     parser.add_argument("--test-manifest", required=True)
     parser.add_argument("--calib-samples", type=int, default=128)
     parser.add_argument("--fullres-samples", type=int, default=48)
+    parser.add_argument("--fullres-epochs", type=int, default=6)
     parser.add_argument("--calib-bs", type=int, default=8)
     parser.add_argument("--calib-crop", type=int, default=512)
     parser.add_argument("--max-size", type=int, default=2048)
@@ -502,7 +543,7 @@ def main() -> None:
     parser.add_argument("--iters", type=int, default=400)
     parser.add_argument("--qdrop-prob", type=float, default=0.5)
     parser.add_argument("--lambda-int", type=float, default=0.2)
-    parser.add_argument("--beta-sp", type=float, default=0.5)
+    parser.add_argument("--beta-sp", type=float, default=0.25)
     parser.add_argument("--keep-first-last-8bit", dest="keep_first_last_8bit", action="store_true", default=True)
     parser.add_argument("--all-lowbit", dest="keep_first_last_8bit", action="store_false")
     parser.add_argument("--limit-test", type=int, default=None)
@@ -587,9 +628,14 @@ def main() -> None:
         )
         block_names = discover_reconstruction_blocks(base_q.model, calib_batches[0][:1].to(device))
         last_conv_name = ordered_convs[-1]
+        pyr_targets = find_pyramid_boundary_targets(base_q.model, ordered_convs)
         t_init = time.time() - t0
         if b_tag == [s.strip().upper() for s in args.bits_list.split(",") if s.strip()][0]:
-            print(f"[Info] Discovered {len(block_names)} reconstruction blocks (from {len(ordered_convs)} Conv2d layers).", flush=True)
+            print(
+                f"[Info] Discovered {len(block_names)} blocks (from {len(ordered_convs)} Conv2d). "
+                f"PyrCalib targets ({len(pyr_targets)}): {pyr_targets}",
+                flush=True,
+            )
 
         base_q.set_soft_round(False)
         base_q.verify_all_hard()
@@ -600,7 +646,7 @@ def main() -> None:
         t0 = time.time()
         m_brecq = run_blockwise_reconstruction(
             fp32_folded, copy.deepcopy(base_q), block_names, calib_batches, device,
-            use_mpq_path=False, qdrop_prob=args.qdrop_prob, iters_per_block=args.iters,
+            use_mpq_fp32=False, qdrop_prob=args.qdrop_prob, iters_per_block=args.iters,
         )
         t_brecq = time.time() - t0
         res_brecq = evaluate_dataset_ptq(m_brecq, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
@@ -608,24 +654,41 @@ def main() -> None:
         _print_row(f"{b_tag} | BRECQ+QDrop (Block-MSE)", res_brecq, t_brecq)
 
         t0 = time.time()
+        m_brecq_aff = run_fullres_boundary_calib(
+            fp32_folded, copy.deepcopy(m_brecq), [last_conv_name], calib_ds, fullres_idx, device,
+            epochs=args.fullres_epochs,
+        )
+        t_baff = time.time() - t0
+        res_baff = evaluate_dataset_ptq(m_brecq_aff, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+        all_results[f"{b_tag}_BRECQ_FullResAff8p"] = res_baff
+        _print_row(f"{b_tag} | BRECQ+QDrop + FullRes-Aff8p", res_baff, t_brecq + t_baff)
+
+        t0 = time.time()
+        m_brecq_pyr = run_fullres_boundary_calib(
+            fp32_folded, copy.deepcopy(m_brecq), pyr_targets, calib_ds, fullres_idx, device,
+            epochs=args.fullres_epochs,
+        )
+        t_bpyr = time.time() - t0
+        res_bpyr = evaluate_dataset_ptq(m_brecq_pyr, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+        all_results[f"{b_tag}_BRECQ_FullResPyrCalib"] = res_bpyr
+        _print_row(f"{b_tag} | BRECQ+QDrop + FullRes-PyrCalib", res_bpyr, t_brecq + t_bpyr)
+
+        t0 = time.time()
         m_mpq = run_blockwise_reconstruction(
             fp32_folded, copy.deepcopy(base_q), block_names, calib_batches, device,
-            use_mpq_path=True, lambda_int=args.lambda_int, beta_sp=args.beta_sp,
+            use_mpq_fp32=True, lambda_int=args.lambda_int, beta_sp=args.beta_sp,
             qdrop_prob=args.qdrop_prob, iters_per_block=args.iters,
         )
         t_mpq = time.time() - t0
-        res_mpq = evaluate_dataset_ptq(m_mpq, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
-        all_results[f"{b_tag}_MPQ_Path"] = res_mpq
-        _print_row(f"{b_tag} | MPQ-Path (Ours)", res_mpq, t_mpq)
-
         t0 = time.time()
-        m_mpq_aff = run_fullres_affine_calib(
-            fp32_folded, copy.deepcopy(m_mpq), last_conv_name, calib_ds, fullres_idx, device
+        m_mpq_pyr = run_fullres_boundary_calib(
+            fp32_folded, m_mpq, pyr_targets, calib_ds, fullres_idx, device,
+            epochs=args.fullres_epochs,
         )
-        t_aff = time.time() - t0
-        res_aff = evaluate_dataset_ptq(m_mpq_aff, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
-        all_results[f"{b_tag}_MPQ_Path_FullResAff8p"] = res_aff
-        _print_row(f"{b_tag} | MPQ-Path + FullRes-Aff8p", res_aff, t_mpq + t_aff)
+        t_mpyr = time.time() - t0
+        res_mpyr = evaluate_dataset_ptq(m_mpq_pyr, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+        all_results[f"{b_tag}_MPQ_FP32_FullResPyrCalib"] = res_mpyr
+        _print_row(f"{b_tag} | MPQ-FP32 + FullRes-PyrCalib", res_mpyr, t_mpq + t_mpyr)
 
     print("=" * len(header))
     if args.output_json:
