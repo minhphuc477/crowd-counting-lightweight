@@ -26,7 +26,7 @@ from rmr_core.training import seed_everything, seed_worker  # noqa: E402
 from rmr_v3.checkpoint import EMAManager  # noqa: E402
 from rmr_v3.engine import evaluate_v3, make_loss_cfg  # noqa: E402
 from rmr_v3.eval import load_model_from_ckpt  # noqa: E402
-from rmr_v3.losses import RMRLossV3  # noqa: E402
+from rmr_v3.losses import compute_rmr_v3_losses  # noqa: E402
 from rmr_v3.losses.quant_ready import DualHingeQuantReadyLoss  # noqa: E402
 
 
@@ -98,7 +98,7 @@ def main() -> None:
     save_cfg["output_dir"] = str(out_dir)
     (out_dir / "resolved_config.yaml").write_text(yaml.safe_dump(save_cfg, sort_keys=False))
 
-    criterion = RMRLossV3(make_loss_cfg(cfg, eff_stride)).to(device)
+    loss_cfg = make_loss_cfg(cfg, eff_stride)
     qready_loss = DualHingeQuantReadyLoss(
         model,
         lambda_w=args.lambda_w,
@@ -138,14 +138,17 @@ def main() -> None:
         main_sum, qr_sum, max_crest, max_act, steps = 0.0, 0.0, 0.0, 0.0, 0
 
         for batch in train_loader:
-            images = batch["images"].to(device, non_blocking=True)
-            points = batch["points"]
+            images = batch["image"].to(device, non_blocking=True)
+            targets = batch["target_y"].to(device, non_blocking=True)
+            raw_pts = batch.get("points")
+            points = [p.to(device, non_blocking=True) for p in raw_pts] if (raw_pts is not None and device.type == "cuda") else raw_pts
             qready_loss.clear_state()
             optimizer.zero_grad(set_to_none=True)
 
             with torch.amp.autocast(device_type=device.type, enabled=(device.type == "cuda")):
-                outputs = model(images)
-                l_main, _ = criterion(outputs, points, images.shape[-2:], epoch=epoch)
+                outputs = model(images, uniform_reliability=True, solver_strength=0.0)
+                losses = compute_rmr_v3_losses(outputs, targets, loss_cfg, points=points)
+                l_main = losses["total"]
 
             l_qr, qr_logs = qready_loss(device)
             total_loss = l_main + l_qr
@@ -167,7 +170,7 @@ def main() -> None:
         if epoch == 1 or epoch % args.eval_every == 0 or epoch == args.epochs:
             qready_loss.clear_state()
             eval_model = ema.ema_model if ema.ema_model is not None else model
-            metrics = evaluate_v3(eval_model, val_loader, device, output_stride=eff_stride, use_tiling=False)
+            _, metrics = evaluate_v3(eval_model, val_loader, device, run_tiling=False, uniform_reliability=True)
             mae = float(metrics["MAE"])
             rmse = float(metrics.get("RMSE", float("nan")))
             print(
