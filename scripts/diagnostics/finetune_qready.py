@@ -125,7 +125,7 @@ def main() -> None:
         weight_decay=float(cfg.get("train", {}).get("weight_decay", 1e-4)),
     )
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(args.epochs, 1), eta_min=args.lr * 0.1)
-    ema = EMAManager(model, decay=args.ema_decay, enabled=True)
+    ema = EMAManager(model, decay=args.ema_decay)
     scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
 
     best_mae = float("inf")
@@ -169,8 +169,8 @@ def main() -> None:
         scheduler.step()
         if epoch == 1 or epoch % args.eval_every == 0 or epoch == args.epochs:
             qready_loss.clear_state()
-            eval_model = ema.ema_model if ema.ema_model is not None else model
-            _, metrics = evaluate_v3(eval_model, val_loader, device, run_tiling=False, uniform_reliability=True)
+            with ema.swap_into(model, device):
+                _, metrics = evaluate_v3(model, val_loader, device, run_tiling=False, uniform_reliability=True)
             mae = float(metrics["MAE"])
             rmse = float(metrics.get("RMSE", float("nan")))
             print(
@@ -180,8 +180,9 @@ def main() -> None:
             )
             ckpt = {
                 "epoch": epoch,
-                "model": model.state_dict(),
-                "ema_model": ema.ema_model.state_dict() if ema.ema_model is not None else None,
+                "model": {k: v.detach().cpu() for k, v in model.state_dict().items()},
+                "ema_model": {k: v.detach().cpu() for k, v in ema.state.items()} if ema.state else None,
+                "ema_updates": ema.num_updates,
                 "config": save_cfg,
                 "val_mae": mae,
             }
