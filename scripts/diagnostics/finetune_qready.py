@@ -98,7 +98,7 @@ def main() -> None:
     save_cfg["output_dir"] = str(out_dir)
     (out_dir / "resolved_config.yaml").write_text(yaml.safe_dump(save_cfg, sort_keys=False))
 
-    loss_cfg = make_loss_cfg(cfg, eff_stride)
+    loss_cfg = make_loss_cfg(cfg)
     qready_loss = DualHingeQuantReadyLoss(
         model,
         lambda_w=args.lambda_w,
