@@ -36,14 +36,14 @@ def main() -> None:
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--epochs", type=int, default=80)
-    parser.add_argument("--lr", type=float, default=1e-4)
-    parser.add_argument("--backbone-lr-scale", type=float, default=0.5)
+    parser.add_argument("--lr", type=float, default=2e-4)
+    parser.add_argument("--backbone-lr-scale", type=float, default=1.0)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--workers", type=int, default=2)
-    parser.add_argument("--lambda-w", type=float, default=2.0)
-    parser.add_argument("--lambda-a", type=float, default=1.0)
-    parser.add_argument("--tau-w", type=float, default=2.5)
-    parser.add_argument("--tau-a", type=float, default=2.5)
+    parser.add_argument("--lambda-w", type=float, default=3.0)
+    parser.add_argument("--lambda-a", type=float, default=3.0)
+    parser.add_argument("--tau-w", type=float, default=2.8)
+    parser.add_argument("--tau-a", type=float, default=2.8)
     parser.add_argument("--ema-decay", type=float, default=0.999)
     parser.add_argument("--eval-every", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
@@ -129,6 +129,7 @@ def main() -> None:
     scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
 
     best_mae = float("inf")
+    best_qready_mae = float("inf")
     t0 = time.time()
     print(f"Starting Q-Ready fine-tune: {args.epochs} epochs | lr={args.lr} | lambda_w={args.lambda_w}, lambda_a={args.lambda_a} | tau=({args.tau_w}, {args.tau_a})", flush=True)
 
@@ -191,6 +192,10 @@ def main() -> None:
                 best_mae = mae
                 torch.save(ckpt, out_dir / "best_val_mae.pt")
                 print(f"  -> New best val_MAE={best_mae:.2f} saved to {out_dir / 'best_val_mae.pt'}", flush=True)
+            if max_crest < 4.5 and max_act < 4.5 and mae < best_qready_mae:
+                best_qready_mae = mae
+                torch.save(ckpt, out_dir / "best_qready.pt")
+                print(f"  -> New best_qready val_MAE={best_qready_mae:.2f} (crest={max_crest:.2f}, act={max_act:.2f}x)", flush=True)
 
     qready_loss.remove_hooks()
     print(f"Done. Best val_MAE={best_mae:.2f} | Output: {out_dir}")
