@@ -30,6 +30,13 @@ from .voronoi_poisson import (
 from .radon_ot import radon_sliced_wasserstein_loss
 from .dual_supervision import compute_dual_lattice_losses
 from .orchestration import compute_rmr_v3_losses
+from .quant_ready import (
+    DualHingeQuantReadyLoss,
+    DualHingeQuantReadyLossV2,
+    DualHingeQuantReadyLossV3,
+    FP32MeasureAnchorLoss,
+    KURELoss,
+)
 
 __all__ = [
     "RMRv3LossConfig",
@@ -57,4 +64,9 @@ __all__ = [
     "fidt_loss",
     "sinkhorn_ot_loss",
     "radon_sliced_wasserstein_loss",
+    "DualHingeQuantReadyLoss",
+    "DualHingeQuantReadyLossV2",
+    "DualHingeQuantReadyLossV3",
+    "FP32MeasureAnchorLoss",
+    "KURELoss",
 ]
