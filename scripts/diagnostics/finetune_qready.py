@@ -170,7 +170,7 @@ def main() -> None:
         if epoch == 1 or epoch % args.eval_every == 0 or epoch == args.epochs:
             qready_loss.clear_state()
             with ema.swap_into(model, device):
-                _, metrics = evaluate_v3(model, val_loader, device, run_tiling=False, uniform_reliability=True)
+                metrics = evaluate_v3(model, val_loader, device, run_tiling=False, uniform_reliability=True)
             mae = float(metrics["MAE"])
             rmse = float(metrics.get("RMSE", float("nan")))
             print(
