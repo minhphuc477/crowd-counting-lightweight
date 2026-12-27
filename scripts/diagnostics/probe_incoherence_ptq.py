@@ -546,22 +546,22 @@ def main() -> None:
         data_root=d_cfg.get("data_root"), max_size=args.max_size, norm_mode=norm_mode,
     )
     n_eval = min(len(test_ds), args.limit_test) if args.limit_test is not None else len(test_ds)
-    fp32_res = evaluate_dataset_ptq(fp32_folded, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+    fp32_res, fp32_preds = evaluate_dataset_ptq(
+        fp32_folded, test_ds, n_eval, device, dense_thresh=args.dense_thresh, return_preds=True
+    )
     fp32_mae = fp32_res["MAE"]
     all_results: Dict[str, Dict] = {"FP32": fp32_res}
 
-    header = f"{'Setting / Method':<44} | {'MAE':>7} | {'dMAE':>7} | {'RMSE':>7} | {'NAE':>6} | {'Bias':>8} | {'S0':>7} | {'Dense':>7} | {'Time':>5}"
+    header = f"{'Setting / Method':<44} | {'MAE':>7} | {'dMAE':>7} | {'RMSE':>7} | {'MRR':>6} | {'ZPR%':>6} | {'Bias':>8} | {'Time':>5}"
     print("=" * len(header))
     print(header)
     print("-" * len(header), flush=True)
 
     def _print_row(label: str, res: Dict, sec: float = 0.0):
         delta = res["MAE"] - fp32_mae
-        s0_str = f"{res['S0_MAE']:7.2f}" if not math.isnan(res["S0_MAE"]) else "    n/a"
-        dn_str = f"{res['Dense']:7.2f}" if not math.isnan(res["Dense"]) else "    n/a"
         print(
             f"{label:<44} | {res['MAE']:7.2f} | {delta:+7.2f} | {res['RMSE']:7.2f} | "
-            f"{res['NAE']:6.3f} | {res['Bias']:+8.2f} | {s0_str} | {dn_str} | {sec:4.0f}s",
+            f"{res.get('MRR', 1.0):6.3f} | {res.get('ZPR_pct', 0.0):5.1f}% | {res['Bias']:+8.2f} | {sec:4.0f}s",
             flush=True,
         )
 
@@ -591,7 +591,9 @@ def main() -> None:
                 use_lsq_w_phase=use_lsqw, qdrop_prob=args.qdrop_prob, iters_per_block=args.iters,
             )
             dt = time.time() - t0
-            res = evaluate_dataset_ptq(q_rec, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
+            res = evaluate_dataset_ptq(
+                q_rec, test_ds, n_eval, device, dense_thresh=args.dense_thresh, fp32_preds=fp32_preds
+            )
             all_results[f"{b_tag}_{name}"] = res
             _print_row(f"{b_tag} | {name}", res, dt)
             del q_mod, q_rec

@@ -345,9 +345,12 @@ def evaluate_dataset_ptq(
     n_eval: int,
     device: torch.device,
     dense_thresh: float = 500.0,
-) -> Dict[str, float]:
+    fp32_preds: Optional[np.ndarray] = None,
+    return_preds: bool = False,
+):
     errs, signed_errs, naes = [], [], []
     s0_errs, sparse_errs, mod_errs, dense_errs = [], [], [], []
+    preds_list, gts_list = [], []
 
     for i in range(n_eval):
         s = dataset[i]
@@ -355,7 +358,10 @@ def evaluate_dataset_ptq(
         x = s["image"].unsqueeze(0).to(device)
         dmap = extract_density_map(model_fn(x))
         pred = float(dmap.float().sum().item())
+        del x, dmap
 
+        preds_list.append(pred)
+        gts_list.append(gt)
         err = abs(pred - gt)
         errs.append(err)
         signed_errs.append(pred - gt)
@@ -370,7 +376,9 @@ def evaluate_dataset_ptq(
         else:
             dense_errs.append(err)
 
-    return {
+    preds_arr = np.asarray(preds_list, dtype=np.float64)
+    gts_arr = np.asarray(gts_list, dtype=np.float64)
+    res: Dict[str, float] = {
         "MAE": float(np.mean(errs)),
         "RMSE": float(np.sqrt(np.mean(np.square(errs)))),
         "NAE": float(np.mean(naes)) if naes else 0.0,
@@ -382,6 +390,19 @@ def evaluate_dataset_ptq(
         "Dense": float(np.mean(dense_errs)) if dense_errs else float("nan"),
         "Dense_n": len(dense_errs),
     }
+    if fp32_preds is not None:
+        mrr = float(preds_arr.sum() / max(float(fp32_preds.sum()), 1e-6))
+        pos = gts_arr > 0
+        zpr = float(np.mean(preds_arr[pos] < 0.1 * fp32_preds[pos]) * 100.0) if np.any(pos) else 0.0
+        res["MRR"] = round(mrr, 4)
+        res["ZPR_pct"] = round(zpr, 2)
+    else:
+        res["MRR"] = 1.0
+        res["ZPR_pct"] = 0.0
+
+    if return_preds:
+        return res, preds_arr
+    return res
 
 
 def main() -> None:
