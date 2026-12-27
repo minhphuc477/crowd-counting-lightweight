@@ -228,7 +228,7 @@ def main() -> None:
         for b_idx, batch in enumerate(train_loader):
             if b_idx >= 16:
                 break
-            _ = model(batch["images"].to(device))
+            _ = model(batch["image"].to(device), uniform_reliability=True, solver_strength=0.0)
     init_q_res = evaluate_lsq(model, test_ds, device, fp32_preds=fp32_preds)
     print(
         f"[Init W{args.w_bits}A{args.a_bits}] layers={len(wrapped)} | MAE={init_q_res['MAE']:.2f} | "
@@ -250,11 +250,16 @@ def main() -> None:
         total_loss = 0.0
         n_batches = 0
         for batch in train_loader:
-            imgs = batch["images"].to(device, non_blocking=True)
-            pts = [p.to(device, non_blocking=True) for p in batch["points"]]
+            imgs = batch["image"].to(device, non_blocking=True)
+            targets = batch["target_y"].to(device, non_blocking=True)
+            raw_pts = batch.get("points")
+            pts = (
+                [p.to(device, non_blocking=True) for p in raw_pts]
+                if (raw_pts is not None and device.type == "cuda") else raw_pts
+            )
             optimizer.zero_grad(set_to_none=True)
-            out = model(imgs)
-            loss_dict = compute_rmr_v3_losses(out, pts, imgs.shape[-2:], stride, loss_cfg)
+            out = model(imgs, uniform_reliability=True, solver_strength=0.0)
+            loss_dict = compute_rmr_v3_losses(out, targets, loss_cfg, points=pts)
             loss = loss_dict["total"]
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
