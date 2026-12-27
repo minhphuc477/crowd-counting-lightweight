@@ -235,6 +235,11 @@ def eval_checkpoint(
 
 
 def main() -> None:
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", nargs="*", default=None)
+    args = parser.parse_args()
+
     repo = Path(__file__).resolve().parents[2]
     data_root = repo / "data"
     ext_root = repo / "pretrained_external"
@@ -245,21 +250,25 @@ def main() -> None:
         ("dmcount_shb", "dmcount", ext_root / "DM-Count/dmcount_shb.pth", data_root / "shb_test.jsonl", 316, None, None, 7.4, 11.8),
         ("dmcount_qnrf", "dmcount", ext_root / "DM-Count/dmcount_qnrf.pth", data_root / "qnrf_test.jsonl", 334, 512, 2048, 85.6, 148.3),
         ("dmcount_nwpu", "dmcount", ext_root / "DM-Count/dmcount_nwpu.pth", data_root / "nwpu_val.jsonl", 500, 384, 1920, 70.5, 357.6),
-        ("csrnet_shb", "csrnet", ext_root / "CSRNet/csrnet_shb.pth", data_root / "shb_test.jsonl", 316, None, None, 10.6, 16.0),
+        ("csrnet_sha_off", "csrnet", ext_root / "CSRNet/csrnet_sha_official.pth.tar", data_root / "sha_a_test.jsonl", 182, None, None, 66.4, 115.0),
+        ("csrnet_shb_off", "csrnet", ext_root / "CSRNet/csrnet_shb_official.pth.tar", data_root / "shb_test.jsonl", 316, None, None, 10.6, 16.0),
         ("bay_qnrf", "bayesian", ext_root / "Bay_QNRF.pth", data_root / "qnrf_test.jsonl", 334, 512, 2048, 88.7, 154.8),
     ]
 
     results = []
     for spec in specs:
+        if args.only and spec[0] not in args.only:
+            continue
         ckpt_path = spec[2]
         if not ckpt_path.exists():
             print(f"[MISSING] {spec[0]}: {ckpt_path}", flush=True)
             continue
         results.append(eval_checkpoint(*spec, data_root=data_root, device=device))
 
-    out_path = ext_root / "verified_fp32_manifest.json"
-    out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
-    print(f"Saved {len(results)} verified entries to {out_path}")
+    if not args.only:
+        out_path = ext_root / "verified_fp32_manifest.json"
+        out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+        print(f"Saved {len(results)} verified entries to {out_path}")
 
 
 if __name__ == "__main__":
