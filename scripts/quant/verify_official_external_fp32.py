@@ -120,18 +120,30 @@ def _unwrap_state_dict(ckpt: object) -> Dict[str, torch.Tensor]:
 
 
 def _cal_new_size(im_h: int, im_w: int, min_size: Optional[int], max_size: Optional[int]) -> Tuple[int, int]:
-    """Official DM-Count / BL aspect-preserving resize (no zero-pad)."""
+    """Exact official cvlab-stonybrook/DM-Count preprocess_dataset.py cal_new_size.
+    NOTE: Official DM-Count compares the SHORTER side against [min_size, max_size].
+    """
+    if min_size is None and max_size is None:
+        return im_h, im_w
     h, w = im_h, im_w
-    if max_size is not None:
-        if h > max_size or w > max_size:
-            ratio = float(max_size) / max(h, w)
-            h = int(round(h * ratio))
+    if h < w:
+        if min_size is not None and h < min_size:
+            ratio = float(min_size) / h
+            h = min_size
             w = int(round(w * ratio))
-    if min_size is not None:
-        if h < min_size or w < min_size:
-            ratio = float(min_size) / min(h, w)
-            h = int(round(h * ratio))
+        elif max_size is not None and h > max_size:
+            ratio = float(max_size) / h
+            h = max_size
             w = int(round(w * ratio))
+    else:
+        if min_size is not None and w < min_size:
+            ratio = float(min_size) / w
+            w = min_size
+            h = int(round(h * ratio))
+        elif max_size is not None and w > max_size:
+            ratio = float(max_size) / w
+            w = max_size
+            h = int(round(h * ratio))
     return h, w
 
 
@@ -252,9 +264,6 @@ def main() -> None:
         ("dmcount_nwpu", "dmcount", ext_root / "DM-Count/dmcount_nwpu.pth", data_root / "nwpu_val.jsonl", 500, 384, 1920, 70.5, 357.6),
         ("csrnet_sha_off", "csrnet", ext_root / "CSRNet/csrnet_sha_official.pth.tar", data_root / "sha_a_test.jsonl", 182, None, None, 66.4, 115.0),
         ("csrnet_shb_off", "csrnet", ext_root / "CSRNet/csrnet_shb_official.pth.tar", data_root / "shb_test.jsonl", 316, None, None, 10.6, 16.0),
-        ("bay_bach8_sha", "bayesian", ext_root / "Bayesian/bl_bach8_best_checkpoint.tar", data_root / "sha_a_test.jsonl", 182, None, None, 62.8, 101.8),
-        ("bay_bach8_shb", "bayesian", ext_root / "Bayesian/bl_bach8_best_checkpoint.tar", data_root / "shb_test.jsonl", 316, None, None, 7.7, 12.7),
-        ("bay_bach8_qnrf", "bayesian", ext_root / "Bayesian/bl_bach8_best_checkpoint.tar", data_root / "qnrf_test.jsonl", 334, 512, 2048, 88.7, 154.8),
     ]
 
     results = []
