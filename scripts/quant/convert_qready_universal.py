@@ -422,7 +422,6 @@ def main():
     ema_model = copy.deepcopy(model).eval()
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs, eta_min=args.lr * 0.05)
     distill_fn = FP32MeasureDistillLoss()
-    scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
 
     t0 = time.time()
     for ep in range(1, args.epochs + 1):
@@ -432,10 +431,10 @@ def main():
             xb = xb.to(device, non_blocking=True)
             opt.zero_grad(set_to_none=True)
 
-            with torch.no_grad(), torch.amp.autocast(device_type=device.type, enabled=(device.type == "cuda")):
+            with torch.no_grad(), torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
                 y_orig = extract_density_map(orig_fp32(xb))
 
-            with torch.amp.autocast(device_type=device.type, enabled=(device.type == "cuda")):
+            with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
                 y_cur = extract_density_map(model(xb))
 
             l_dist, dlog = distill_fn(y_cur, y_orig)
@@ -447,11 +446,9 @@ def main():
             else:
                 loss = l_dist
 
-            scaler.scale(loss).backward()
-            scaler.unscale_(opt)
+            loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-            scaler.step(opt)
-            scaler.update()
+            opt.step()
 
             update_ema(ema_model, model, decay=args.ema_decay)
             tot_d += dlog["distill"]
