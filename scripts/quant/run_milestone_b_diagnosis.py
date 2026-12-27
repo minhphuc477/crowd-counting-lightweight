@@ -341,7 +341,7 @@ def main() -> None:
 
             if tag in ("W4A8", "W4A4"):
                 fp32_dev = copy.deepcopy(fp32_model).to(device).eval()
-                q_mod = build_quant_model_first_last(fp32_dev, calib_batches, wb, ab, 8, True, device)
+                q_mod, _ = build_quant_model_first_last(fp32_dev, calib_batches, wb, ab, 8, True, device)
                 blocks = discover_reconstruction_blocks(q_mod.model, calib_batches[0][:1].to(device))
                 q_rec = run_blockwise_reconstruction(
                     fp32_dev, q_mod, blocks, calib_batches, device,
