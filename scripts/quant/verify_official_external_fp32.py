@@ -258,6 +258,9 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     specs = [
+        ("bl_qnrf_off", "bayesian", ext_root / "Bayesian/bl_qnrf_official.pth", data_root / "qnrf_test.jsonl", 334, 512, 2048, 88.7, 154.8),
+        ("bl_sha_off", "bayesian", ext_root / "Bayesian/bl_sha_official.pth", data_root / "sha_a_test.jsonl", 182, None, None, 62.8, 101.8),
+        ("bl_shb_off", "bayesian", ext_root / "Bayesian/bl_shb_official.pth", data_root / "shb_test.jsonl", 316, None, None, 7.7, 12.7),
         ("dmcount_sha", "dmcount", ext_root / "DM-Count/dmcount_sha.pth", data_root / "sha_a_test.jsonl", 182, None, None, 59.7, 95.7),
         ("dmcount_shb", "dmcount", ext_root / "DM-Count/dmcount_shb.pth", data_root / "shb_test.jsonl", 316, None, None, 7.4, 11.8),
         ("dmcount_qnrf", "dmcount", ext_root / "DM-Count/dmcount_qnrf.pth", data_root / "qnrf_test.jsonl", 334, 512, 2048, 85.6, 148.3),
