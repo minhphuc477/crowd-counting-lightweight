@@ -148,12 +148,14 @@ class DualHingeGoldilocksV2(nn.Module):
 
         all_convs = [(n, m) for n, m in model.named_modules() if isinstance(m, nn.Conv2d)]
         self.target_convs = all_convs[1:-1] if (skip_first_last and len(all_convs) > 2) else all_convs
+        # For activation hooks, skip ONLY all_convs[0] (3-ch RGB input) so output_layer outliers (CSRNet) are regularized!
+        self.act_convs = all_convs[1:] if len(all_convs) > 1 else all_convs
 
         self._act_terms: List[torch.Tensor] = []
         self._act_ratios: List[float] = []
         self._hooks = []
         if lambda_a > 0.0:
-            for _, conv in self.target_convs:
+            for _, conv in self.act_convs:
                 if conv.in_channels >= 16:
                     self._hooks.append(conv.register_forward_pre_hook(self._act_hook))
 
@@ -171,8 +173,8 @@ class DualHingeGoldilocksV2(nn.Module):
         n_pix = (rel_pix > 0).float().sum()
 
         if n_ch > 0 and n_pix > 0:
-            l_ch = F.smooth_l1_loss(ch_ex, torch.zeros_like(ch_ex), reduction="sum", beta=2.0) / n_ch
-            l_pix = F.smooth_l1_loss(rel_pix, torch.zeros_like(rel_pix), reduction="sum", beta=2.0) / n_pix
+            l_ch = F.smooth_l1_loss(ch_ex, torch.zeros_like(ch_ex), reduction="sum", beta=1.0) / n_ch
+            l_pix = F.smooth_l1_loss(rel_pix, torch.zeros_like(rel_pix), reduction="sum", beta=1.0) / n_pix
             self._act_terms.append(0.5 * l_ch + 0.5 * l_pix)
 
     def clear(self) -> None:
@@ -425,6 +427,8 @@ def main():
     distill_fn = FP32MeasureDistillLoss()
 
     t0 = time.time()
+    best_distill = float("inf")
+    init_crest = None
     for ep in range(1, args.epochs + 1):
         model.train()
         tot_d, tot_q, last_c, last_a = 0.0, 0.0, 0.0, 0.0
@@ -456,11 +460,17 @@ def main():
             tot_d += dlog["distill"]
 
         sched.step()
+        n_st = max(len(loader), 1)
+        avg_d = tot_d / n_st
+        if init_crest is None and last_c > 0:
+            init_crest = last_c
+        if ep >= 15 and avg_d < best_distill and (init_crest is None or last_c <= init_crest):
+            best_distill = avg_d
+            torch.save({"ema_model": ema_model.state_dict(), "epoch": ep, "distill": avg_d, "args": vars(args)}, out_dir / "best_distill.pt")
         if ep == 1 or ep % 5 == 0 or ep == args.epochs:
-            n_st = max(len(loader), 1)
             print(
                 f"Ep {ep:02d}/{args.epochs} [{args.arch}|{args.mode}] | "
-                f"distill={tot_d/n_st:.3f} | qr={tot_q/n_st:.3f} | crest={last_c:.2f} | act={last_a:.2f}x | {time.time()-t0:.0f}s",
+                f"distill={avg_d:.3f} | qr={tot_q/n_st:.3f} | crest={last_c:.2f} | act={last_a:.2f}x | {time.time()-t0:.0f}s",
                 flush=True,
             )
 
