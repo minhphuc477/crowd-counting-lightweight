@@ -176,7 +176,8 @@ def eval_checkpoint(
 
     with torch.inference_mode():
         for it in items:
-            img_path = data_root / it["image"]
+            rel = it["image"]
+            img_path = (data_root.parent / rel) if rel.startswith("data/") else (data_root / rel)
             img = Image.open(img_path).convert("RGB")
             w, h = img.size
             nh, nw = _cal_new_size(h, w, min_size, max_size)
