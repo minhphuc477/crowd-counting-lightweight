@@ -171,8 +171,8 @@ class DualHingeGoldilocksV2(nn.Module):
         n_pix = (rel_pix > 0).float().sum()
 
         if n_ch > 0 and n_pix > 0:
-            l_ch = ch_ex.pow(2).sum() / n_ch
-            l_pix = rel_pix.pow(2).sum() / n_pix
+            l_ch = F.smooth_l1_loss(ch_ex, torch.zeros_like(ch_ex), reduction="sum", beta=2.0) / n_ch
+            l_pix = F.smooth_l1_loss(rel_pix, torch.zeros_like(rel_pix), reduction="sum", beta=2.0) / n_pix
             self._act_terms.append(0.5 * l_ch + 0.5 * l_pix)
 
     def clear(self) -> None:
@@ -192,12 +192,13 @@ class DualHingeGoldilocksV2(nn.Module):
                 wf = conv.weight.float().reshape(conv.weight.shape[0], -1)
                 if wf.shape[1] < 4:
                     continue
-                crest = wf.abs().amax(dim=1) / wf.pow(2).mean(dim=1).sqrt().clamp(min=1e-6)
+                rms = (wf.pow(2).mean(dim=1) + 1e-6).sqrt()
+                crest = wf.abs().amax(dim=1) / rms
                 max_crest = max(max_crest, float(crest.detach().max().item()))
                 ex = F.relu(crest - self.tau_w)
                 nv = (ex > 0).float().sum()
                 if nv > 0:
-                    w_terms.append(ex.pow(2).sum() / nv + 0.1 * ex.max().pow(2))
+                    w_terms.append(F.smooth_l1_loss(ex, torch.zeros_like(ex), reduction="sum", beta=2.0) / nv)
 
             l_w = torch.stack(w_terms).mean() if w_terms else torch.zeros((), device=device)
             l_a = torch.stack(self._act_terms).mean() if self._act_terms else torch.zeros((), device=device)
@@ -447,6 +448,7 @@ def main():
                 loss = l_dist
 
             loss.backward()
+            assert torch.isfinite(loss), f"Non-finite loss at ep {ep}: distill={dlog}, loss={loss.item()}"
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
             opt.step()
 
