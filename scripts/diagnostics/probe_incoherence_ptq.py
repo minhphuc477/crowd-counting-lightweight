@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import gc
 import json
 import math
 import sys
@@ -496,6 +497,7 @@ def main() -> None:
     parser.add_argument("--qdrop-prob", type=float, default=0.5)
     parser.add_argument("--limit-test", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--skip-hadamard", action="store_true")
     parser.add_argument("--output-json", type=str, default=None)
     args = parser.parse_args()
 
@@ -564,7 +566,7 @@ def main() -> None:
         )
 
     _print_row("FP32 (baseline)", fp32_res, 0.0)
-    bit_map = {"W8A8": (8, 8, 8), "W4A8": (4, 8, 8), "W4A4": (4, 4, 8)}
+    bit_map = {"W8A8": (8, 8, 8), "W6A6": (6, 6, 8), "W4A8": (4, 8, 8), "W4A4": (4, 4, 8), "W3A8": (3, 8, 8)}
 
     for b_tag in [s.strip().upper() for s in args.bits_list.split(",") if s.strip()]:
         w_bits, a_bits, out_bits = bit_map[b_tag]
@@ -574,8 +576,9 @@ def main() -> None:
             ("BRECQ+QDrop (old alpha>=0.65)",     fp32_folded, 0.65, False, False),
             ("+ WideClip[0.15] + LSQ-W (0 FLOP)", fp32_folded, 0.15, True,  False),
             ("+ ReLU-CLE + LSQ-W (0 FLOP)",       fp32_cle,    0.15, True,  False),
-            ("+ ReLU-CLE + Hadamard + LSQ-W",     fp32_cle,    0.15, True,  True),
         ]
+        if not args.skip_hadamard:
+            variants.append(("+ ReLU-CLE + Hadamard + LSQ-W", fp32_cle, 0.15, True, True))
 
         for name, base_fp, amin, use_lsqw, use_had in variants:
             t0 = time.time()
@@ -591,6 +594,9 @@ def main() -> None:
             res = evaluate_dataset_ptq(q_rec, test_ds, n_eval, device, dense_thresh=args.dense_thresh)
             all_results[f"{b_tag}_{name}"] = res
             _print_row(f"{b_tag} | {name}", res, dt)
+            del q_mod, q_rec
+            gc.collect()
+            torch.cuda.empty_cache()
 
     print("=" * len(header))
     if args.output_json:
