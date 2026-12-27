@@ -252,7 +252,9 @@ def main() -> None:
         ("dmcount_nwpu", "dmcount", ext_root / "DM-Count/dmcount_nwpu.pth", data_root / "nwpu_val.jsonl", 500, 384, 1920, 70.5, 357.6),
         ("csrnet_sha_off", "csrnet", ext_root / "CSRNet/csrnet_sha_official.pth.tar", data_root / "sha_a_test.jsonl", 182, None, None, 66.4, 115.0),
         ("csrnet_shb_off", "csrnet", ext_root / "CSRNet/csrnet_shb_official.pth.tar", data_root / "shb_test.jsonl", 316, None, None, 10.6, 16.0),
-        ("bay_qnrf", "bayesian", ext_root / "Bay_QNRF.pth", data_root / "qnrf_test.jsonl", 334, 512, 2048, 88.7, 154.8),
+        ("bay_bach8_sha", "bayesian", ext_root / "Bayesian/bl_bach8_best_checkpoint.tar", data_root / "sha_a_test.jsonl", 182, None, None, 62.8, 101.8),
+        ("bay_bach8_shb", "bayesian", ext_root / "Bayesian/bl_bach8_best_checkpoint.tar", data_root / "shb_test.jsonl", 316, None, None, 7.7, 12.7),
+        ("bay_bach8_qnrf", "bayesian", ext_root / "Bayesian/bl_bach8_best_checkpoint.tar", data_root / "qnrf_test.jsonl", 334, 512, 2048, 88.7, 154.8),
     ]
 
     results = []
