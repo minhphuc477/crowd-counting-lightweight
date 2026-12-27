@@ -325,20 +325,19 @@ def main() -> None:
         scheduler.step()
 
         if epoch % args.eval_every == 0 or epoch == args.epochs:
-            ema.swap_into(model)
-            q_res = evaluate_lsq(model, val_ds, device, fp32_preds=fp32_val_preds)
-            dt = time.time() - t0
-            print(
-                f"Ep {epoch:2d}/{args.epochs} (EMA) | loss={total_loss/max(n_batches,1):6.2f} | "
-                f"val MAE={q_res['MAE']:6.2f} (dMAE={q_res['MAE']-fp32_val_res['MAE']:+6.2f}) | "
-                f"RMSE={q_res['RMSE']:6.2f} | MRR={q_res['MRR']:.4f} | ZPR={q_res['ZPR_pct']:4.1f}% | {dt:5.0f}s",
-                flush=True,
-            )
-            if q_res["MAE"] < best_val_mae:
-                best_val_mae = q_res["MAE"]
-                best_val_res = q_res
-                torch.save({"model": model.state_dict(), "epoch": epoch, "metrics": q_res}, out_dir / "best_val_mae.pt")
-            ema.restore(model)
+            with ema.swap_into(model, device):
+                q_res = evaluate_lsq(model, val_ds, device, fp32_preds=fp32_val_preds)
+                dt = time.time() - t0
+                print(
+                    f"Ep {epoch:2d}/{args.epochs} (EMA) | loss={total_loss/max(n_batches,1):6.2f} | "
+                    f"val MAE={q_res['MAE']:6.2f} (dMAE={q_res['MAE']-fp32_val_res['MAE']:+6.2f}) | "
+                    f"RMSE={q_res['RMSE']:6.2f} | MRR={q_res['MRR']:.4f} | ZPR={q_res['ZPR_pct']:4.1f}% | {dt:5.0f}s",
+                    flush=True,
+                )
+                if q_res["MAE"] < best_val_mae:
+                    best_val_mae = q_res["MAE"]
+                    best_val_res = q_res
+                    torch.save({"model": model.state_dict(), "epoch": epoch, "metrics": q_res}, out_dir / "best_val_mae.pt")
             gc.collect()
             torch.cuda.empty_cache()
 
