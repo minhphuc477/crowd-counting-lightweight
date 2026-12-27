@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""30-Epoch Fast LSQ-QAT (W4A4) for Crowd Counting (Esser et al., ICLR 2020).
+
+Compares:
+  - Direct LSQ-QAT (from standard FP32 checkpoint)
+  - Q-Ready -> LSQ-QAT (from Q-Ready v3 checkpoint)
+
+Enforces all repo quantization invariants:
+  - disable_inplace_activations(model) before wrapping
+  - fold_conv_bn_in_place(model) before LSQ wrapping
+  - keep_first_last_8bit (standard 8-bit first/last conv)
+  - exact LSQ gradient scaling 1 / sqrt(N * qmax)
+  - full-split evaluation with MRR and ZPR%
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import gc
+import json
+import math
+import sys
+import time
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.data import DataLoader
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DIAG_DIR = REPO_ROOT / "scripts" / "diagnostics"
+for p in (str(REPO_ROOT), str(DIAG_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+from rmr_core.data import CrowdManifestDataset, collate_train  # noqa: E402
+from rmr_core.training import seed_everything, seed_worker  # noqa: E402
+from rmr_v3.engine import make_loss_cfg  # noqa: E402
+from rmr_v3.eval import load_model_from_ckpt  # noqa: E402
+from rmr_v3.losses import compute_rmr_v3_losses  # noqa: E402
+from probe_quantization import extract_density_map, fold_conv_bn_in_place  # noqa: E402
+from probe_mpq_path import disable_inplace_activations  # noqa: E402
+
+
+def _grad_scale(x: torch.Tensor, scale: float) -> torch.Tensor:
+    y_out = x
+    y_grad = x * scale
+    return (y_out - y_grad).detach() + y_grad
+
+
+def _round_pass(x: torch.Tensor) -> torch.Tensor:
+    return (x.round() - x).detach() + x
+
+
+class LSQConv2d(nn.Module):
+    """Learned Step Size Quantization (LSQ) wrapper for Conv2d."""
+
+    def __init__(self, conv: nn.Conv2d, w_bits: int = 4, a_bits: int = 4) -> None:
+        super().__init__()
+        self.conv = conv
+        self.w_bits = w_bits
+        self.a_bits = a_bits
+        self.w_qmin = -(1 << (w_bits - 1))
+        self.w_qmax = (1 << (w_bits - 1)) - 1
+        self.a_qmin = -(1 << (a_bits - 1))
+        self.a_qmax = (1 << (a_bits - 1)) - 1
+
+        # Per-channel weight step size
+        w = conv.weight.detach().float()
+        w_abs_max = w.abs().amax(dim=(1, 2, 3), keepdim=True).clamp(min=1e-6)
+        w_init = (w_abs_max / float(self.w_qmax)).clamp(min=1e-6)
+        self.w_scale = nn.Parameter(w_init)
+
+        # Per-tensor activation step size (calibrated on first pass)
+        self.a_scale = nn.Parameter(torch.ones(1, dtype=torch.float32))
+        self.register_buffer("a_inited", torch.tensor(False))
+
+    @torch.no_grad()
+    def init_act_scale(self, x: torch.Tensor) -> None:
+        x_abs_max = float(x.detach().float().abs().max().item())
+        s = max(x_abs_max / float(self.a_qmax), 1e-6)
+        if not bool(self.a_inited.item()):
+            self.a_scale.fill_(s)
+            self.a_inited.fill_(True)
+        else:
+            self.a_scale.fill_(max(float(self.a_scale.item()), s))
+
+    def _quant_w(self, w: torch.Tensor) -> torch.Tensor:
+        g = 1.0 / math.sqrt(max(w.numel() * self.w_qmax, 1))
+        s = _grad_scale(self.w_scale.abs().clamp(min=1e-6), g)
+        w_q = _round_pass((w / s).clamp(self.w_qmin, self.w_qmax)) * s
+        return w_q
+
+    def _quant_a(self, x: torch.Tensor) -> torch.Tensor:
+        g = 1.0 / math.sqrt(max(x.numel() * self.a_qmax, 1))
+        s = _grad_scale(self.a_scale.abs().clamp(min=1e-6), g)
+        x_q = _round_pass((x / s).clamp(self.a_qmin, self.a_qmax)) * s
+        return x_q
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if not bool(self.a_inited.item()):
+            self.init_act_scale(x)
+        x_q = self._quant_a(x)
+        w_q = self._quant_w(self.conv.weight)
+        return F.conv2d(
+            x_q, w_q, self.conv.bias,
+            stride=self.conv.stride,
+            padding=self.conv.padding,
+            dilation=self.conv.dilation,
+            groups=self.conv.groups,
+        )
+
+
+def wrap_model_lsq(model: nn.Module, w_bits: int, a_bits: int, keep_first_last_8bit: bool = True) -> List[str]:
+    conv_names = [n for n, m in model.named_modules() if isinstance(m, nn.Conv2d)]
+    first_name = conv_names[0]
+    last_name = conv_names[-1]
+    wrapped: List[str] = []
+
+    for name in conv_names:
+        parts = name.split(".")
+        parent = model
+        for p in parts[:-1]:
+            parent = getattr(parent, p)
+        conv = getattr(parent, parts[-1])
+        wb = 8 if (keep_first_last_8bit and name in (first_name, last_name)) else w_bits
+        ab = 8 if (keep_first_last_8bit and name in (first_name, last_name)) else a_bits
+        setattr(parent, parts[-1], LSQConv2d(conv, w_bits=wb, a_bits=ab))
+        wrapped.append(f"{name}(W{wb}A{ab})")
+    return wrapped
+
+
+@torch.no_grad()
+def evaluate_lsq(
+    model: nn.Module,
+    test_ds: CrowdManifestDataset,
+    device: torch.device,
+    fp32_preds: Optional[np.ndarray] = None,
+) -> Dict[str, float]:
+    model.eval()
+    preds: List[float] = []
+    gts: List[float] = []
+    for i in range(len(test_ds)):
+        item = test_ds[i]
+        x = item["image"].unsqueeze(0).to(device)
+        out = extract_density_map(model(x))
+        preds.append(float(out.sum().item()))
+        gts.append(float(len(item["points"])))
+        del x, out
+    preds_arr = np.asarray(preds, dtype=np.float64)
+    gts_arr = np.asarray(gts, dtype=np.float64)
+    mae = float(np.mean(np.abs(preds_arr - gts_arr)))
+    rmse = float(np.sqrt(np.mean((preds_arr - gts_arr) ** 2)))
+    bias = float(np.mean(preds_arr - gts_arr))
+    res = {"MAE": round(mae, 2), "RMSE": round(rmse, 2), "Bias": round(bias, 2), "mean_pred": round(float(preds_arr.mean()), 2)}
+    if fp32_preds is not None:
+        mrr = float(preds_arr.sum() / max(fp32_preds.sum(), 1e-6))
+        pos = gts_arr > 0
+        zpr = float(np.mean(preds_arr[pos] < 0.1 * fp32_preds[pos]) * 100.0) if np.any(pos) else 0.0
+        res["MRR"] = round(mrr, 4)
+        res["ZPR_pct"] = round(zpr, 2)
+    return res
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="30-ep Fast LSQ-QAT (W4A4)")
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--w-bits", type=int, default=4)
+    parser.add_argument("--a-bits", type=int, default=4)
+    parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--lr", type=float, default=1e-4)
+    parser.add_argument("--min-lr", type=float, default=1e-5)
+    parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--eval-every", type=int, default=5)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    seed_everything(args.seed, deterministic=False)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    out_dir = Path(args.output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    model, _, cfg, _ = load_model_from_ckpt(Path(args.checkpoint), device, use_ema=True, config_path=args.config)
+    model.eval()
+    mc = model.cfg
+    stride = 2 if (getattr(mc, "subpixel_stride2", False) or getattr(mc, "subpixel_dm", False)) else int(mc.output_stride)
+    d_cfg = cfg["data"]
+    norm_mode = CrowdManifestDataset.resolve_norm(mc.backbone_name, d_cfg.get("norm_mode", "auto"))
+
+    train_ds = CrowdManifestDataset(
+        Path(d_cfg["train_manifest"]), train=True, crop_size=int(d_cfg.get("crop_size", 512)),
+        output_stride=stride, data_root=d_cfg.get("data_root"), max_size=int(d_cfg.get("max_size", 2048)),
+        norm_mode=norm_mode,
+    )
+    test_ds = CrowdManifestDataset(
+        Path(d_cfg["val_manifest"]), train=False, output_stride=stride,
+        data_root=d_cfg.get("data_root"), max_size=int(d_cfg.get("max_size", 2048)),
+        norm_mode=norm_mode,
+    )
+    train_loader = DataLoader(
+        train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.workers,
+        collate_fn=collate_train, pin_memory=True, drop_last=True, worker_init_fn=seed_worker,
+    )
+
+    # 1. Measure FP32 reference predictions for MRR/ZPR%
+    disable_inplace_activations(model)
+    n_fused = fold_conv_bn_in_place(model)
+    fp32_preds_list = []
+    with torch.no_grad():
+        for i in range(len(test_ds)):
+            x = test_ds[i]["image"].unsqueeze(0).to(device)
+            fp32_preds_list.append(float(extract_density_map(model(x)).sum().item()))
+            del x
+    fp32_preds = np.asarray(fp32_preds_list, dtype=np.float64)
+    fp32_res = evaluate_lsq(model, test_ds, device, fp32_preds=fp32_preds)
+    print(f"[Init FP32] fused={n_fused} | MAE={fp32_res['MAE']:.2f} | RMSE={fp32_res['RMSE']:.2f}", flush=True)
+
+    # 2. Wrap with LSQ and calibrate activation scales on 16 train batches
+    wrapped = wrap_model_lsq(model, w_bits=args.w_bits, a_bits=args.a_bits, keep_first_last_8bit=True)
+    model.to(device).eval()
+    with torch.no_grad():
+        for b_idx, batch in enumerate(train_loader):
+            if b_idx >= 16:
+                break
+            _ = model(batch["images"].to(device))
+    init_q_res = evaluate_lsq(model, test_ds, device, fp32_preds=fp32_preds)
+    print(
+        f"[Init W{args.w_bits}A{args.a_bits}] layers={len(wrapped)} | MAE={init_q_res['MAE']:.2f} | "
+        f"MRR={init_q_res['MRR']:.4f} | ZPR={init_q_res['ZPR_pct']:.1f}%",
+        flush=True,
+    )
+
+    # 3. 30-epoch LSQ-QAT
+    loss_cfg = make_loss_cfg(cfg)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs, eta_min=args.min_lr)
+
+    best_mae = float("inf")
+    best_res: Dict[str, float] = {}
+    t0 = time.time()
+
+    for epoch in range(1, args.epochs + 1):
+        model.train()
+        total_loss = 0.0
+        n_batches = 0
+        for batch in train_loader:
+            imgs = batch["images"].to(device, non_blocking=True)
+            pts = [p.to(device, non_blocking=True) for p in batch["points"]]
+            optimizer.zero_grad(set_to_none=True)
+            out = model(imgs)
+            loss_dict = compute_rmr_v3_losses(out, pts, imgs.shape[-2:], stride, loss_cfg)
+            loss = loss_dict["total"]
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            optimizer.step()
+            total_loss += float(loss.item())
+            n_batches += 1
+        scheduler.step()
+
+        if epoch % args.eval_every == 0 or epoch == args.epochs:
+            q_res = evaluate_lsq(model, test_ds, device, fp32_preds=fp32_preds)
+            dt = time.time() - t0
+            print(
+                f"Ep {epoch:2d}/{args.epochs} | loss={total_loss/max(n_batches,1):6.2f} | "
+                f"MAE={q_res['MAE']:6.2f} (dMAE={q_res['MAE']-fp32_res['MAE']:+6.2f}) | "
+                f"RMSE={q_res['RMSE']:6.2f} | MRR={q_res['MRR']:.4f} | ZPR={q_res['ZPR_pct']:4.1f}% | {dt:5.0f}s",
+                flush=True,
+            )
+            if q_res["MAE"] < best_mae:
+                best_mae = q_res["MAE"]
+                best_res = q_res
+                torch.save({"model": model.state_dict(), "epoch": epoch, "metrics": q_res}, out_dir / "best_lsq.pt")
+            gc.collect()
+            torch.cuda.empty_cache()
+
+    torch.save({"model": model.state_dict(), "epoch": args.epochs, "metrics": q_res}, out_dir / "last_lsq.pt")
+    summary = {
+        "checkpoint": args.checkpoint,
+        "w_bits": args.w_bits,
+        "a_bits": args.a_bits,
+        "epochs": args.epochs,
+        "fp32": fp32_res,
+        "init_q": init_q_res,
+        "best_q": best_res,
+        "last_q": q_res,
+    }
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"Saved LSQ-QAT summary to {out_dir / 'summary.json'}")
+
+
+if __name__ == "__main__":
+    main()
