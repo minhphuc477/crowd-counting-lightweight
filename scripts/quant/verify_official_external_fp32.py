@@ -140,12 +140,12 @@ def eval_checkpoint(
     arch: str,
     ckpt_path: Path,
     manifest_path: Path,
-    data_root: Path,
     expected_n: int,
     min_size: Optional[int],
     max_size: Optional[int],
     published_mae: float,
     published_rmse: float,
+    data_root: Path,
     device: torch.device,
 ) -> Dict:
     if arch == "dmcount":
