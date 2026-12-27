@@ -68,25 +68,32 @@ class LSQConv2d(nn.Module):
         self.a_qmin = -(1 << (a_bits - 1))
         self.a_qmax = (1 << (a_bits - 1)) - 1
 
-        # Per-channel weight step size
+        # Per-channel weight step size (official Esser et al. LSQ init: 2*mean(|w|)/sqrt(qmax))
         w = conv.weight.detach().float()
-        w_abs_max = w.abs().amax(dim=(1, 2, 3), keepdim=True).clamp(min=1e-6)
-        w_init = (w_abs_max / float(self.w_qmax)).clamp(min=1e-6)
+        w_init = (2.0 * w.abs().mean(dim=(1, 2, 3), keepdim=True) / math.sqrt(float(self.w_qmax))).clamp(min=1e-6)
         self.w_scale = nn.Parameter(w_init)
 
-        # Per-tensor activation step size (calibrated on first pass)
+        # Per-tensor activation step size (calibrated on first pass; auto unsigned [0, 2^b-1] for ReLU)
         self.a_scale = nn.Parameter(torch.ones(1, dtype=torch.float32))
         self.register_buffer("a_inited", torch.tensor(False))
+        self.register_buffer("a_unsigned", torch.tensor(False))
+        self._calib_sum = 0.0
+        self._calib_cnt = 0
 
     @torch.no_grad()
     def init_act_scale(self, x: torch.Tensor) -> None:
-        x_abs_max = float(x.detach().float().abs().max().item())
-        s = max(x_abs_max / float(self.a_qmax), 1e-6)
+        xf = x.detach().float()
+        is_nonneg = bool(xf.min().item() >= -1e-6)
         if not bool(self.a_inited.item()):
-            self.a_scale.fill_(s)
+            self.a_unsigned.fill_(is_nonneg)
             self.a_inited.fill_(True)
-        else:
-            self.a_scale.fill_(max(float(self.a_scale.item()), s))
+        elif not is_nonneg:
+            self.a_unsigned.fill_(False)
+        qmax = float((1 << self.a_bits) - 1) if bool(self.a_unsigned.item()) else float(self.a_qmax)
+        s = max(2.0 * float(xf.abs().mean().item()) / math.sqrt(qmax), 1e-6)
+        self._calib_sum += s
+        self._calib_cnt += 1
+        self.a_scale.fill_(self._calib_sum / self._calib_cnt)
 
     def _quant_w(self, w: torch.Tensor) -> torch.Tensor:
         g = 1.0 / math.sqrt(max(w.numel() * self.w_qmax, 1))
@@ -95,9 +102,13 @@ class LSQConv2d(nn.Module):
         return w_q
 
     def _quant_a(self, x: torch.Tensor) -> torch.Tensor:
-        g = 1.0 / math.sqrt(max(x.numel() * self.a_qmax, 1))
+        if bool(self.a_unsigned.item()):
+            qmin, qmax = 0, (1 << self.a_bits) - 1
+        else:
+            qmin, qmax = self.a_qmin, self.a_qmax
+        g = 1.0 / math.sqrt(max(x.numel() * qmax, 1))
         s = _grad_scale(self.a_scale.abs().clamp(min=1e-6), g)
-        x_q = _round_pass((x / s).clamp(self.a_qmin, self.a_qmax)) * s
+        x_q = _round_pass((x / s).clamp(qmin, qmax)) * s
         return x_q
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -236,9 +247,16 @@ def main() -> None:
         flush=True,
     )
 
-    # 3. 30-epoch LSQ-QAT
+    # 3. 30-epoch LSQ-QAT (0 weight decay on step sizes!)
     loss_cfg = make_loss_cfg(cfg)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    scale_params = [p for n, p in model.named_parameters() if n.endswith(("w_scale", "a_scale"))]
+    weight_params = [p for n, p in model.named_parameters() if not n.endswith(("w_scale", "a_scale"))]
+    optimizer = torch.optim.AdamW(
+        [
+            {"params": weight_params, "lr": args.lr, "weight_decay": 1e-4},
+            {"params": scale_params, "lr": args.lr * 5.0, "weight_decay": 0.0},
+        ]
+    )
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs, eta_min=args.min_lr)
 
     best_mae = float("inf")
