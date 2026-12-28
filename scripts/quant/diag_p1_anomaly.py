@@ -17,18 +17,21 @@ for p in (str(REPO_ROOT), str(DIAG_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from rmr_core.data import CrowdManifestDataset  # noqa: E402
+from rmr_v3.eval import load_model_from_ckpt  # noqa: E402
+from probe_quantization import (  # noqa: E402
+    _center_crop,
+    evaluate_dataset_ptq,
+    fold_conv_bn_in_place,
+)
+from probe_mpq_vs_brecq import QuantModelWrapper  # noqa: E402
 from probe_mpq_path import (  # noqa: E402
     disable_inplace_activations,
-    eval_model,
-    fold_conv_bn_in_place,
-    load_calib_batch,
-    load_rmr_model,
-    load_test_items,
-    quantize_rtn_model,
+    select_stratified_indices,
 )
 
 
-def measure_folded_crest_and_act(model: nn.Module, calib_x: torch.Tensor):
+def measure_folded_crest_and_act(model: nn.Module, calib_batches):
     m = copy.deepcopy(model).eval()
     disable_inplace_activations(m)
     fold_conv_bn_in_place(m)
@@ -55,8 +58,8 @@ def measure_folded_crest_and_act(model: nn.Module, calib_x: torch.Tensor):
             hooks.append(mod.register_forward_pre_hook(_mk(n)))
 
     with torch.inference_mode():
-        for i in range(0, calib_x.shape[0], 8):
-            _ = m(calib_x[i : i + 8])
+        for xb in calib_batches:
+            _ = m(xb)
     for h in hooks:
         h.remove()
 
@@ -67,8 +70,14 @@ def measure_folded_crest_and_act(model: nn.Module, calib_x: torch.Tensor):
 def main():
     dev = torch.device("cuda")
     cfg = "configs/benchmarks/dsimr_matrix/m1_jhu_plainfpn_std_s42.yaml"
-    calib_x = load_calib_batch("data/manifests/jhu_train.jsonl", n_imgs=32, crop_size=512, device=dev)
-    items = load_test_items("data/manifests/jhu_test.jsonl", max_imgs=200)
+    train_ds = CrowdManifestDataset("data/manifests/jhu_train.jsonl", max_size=2048)
+    calib_idx = select_stratified_indices(train_ds, 32, seed=42)
+    calib_imgs = [_center_crop(train_ds[i]["image"], 512) for i in calib_idx]
+    calib_batches = [torch.stack(calib_imgs[i : i + 8]).to(dev) for i in range(0, len(calib_imgs), 8)]
+
+    test_ds = CrowdManifestDataset("data/manifests/jhu_test.jsonl", max_size=2048)
+    eval_idx = select_stratified_indices(test_ds, 200, seed=42)
+    sub_ds = torch.utils.data.Subset(test_ds, eval_idx)
 
     ckpts = [
         ("orig", "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_jhu_plainfpn_std_s42/best_val_mae.pt"),
@@ -85,13 +94,18 @@ def main():
     print(f"{'Name':14s} | {'CrestMax':>8s} | {'ActMax/Med':>10s} | {'FP32(200)':>9s} | {'W4A4_RTN':>9s} | {'MRR':>6s} | {'ZPR%':>6s}")
     print("-" * 82)
     for name, p in ckpts:
-        m = load_rmr_model(cfg, p, dev)
-        crest, top_w, act, top_a = measure_folded_crest_and_act(m, calib_x)
-        fp32_res = eval_model(m, items, dev, max_size=2048)
-        fp32_preds = fp32_res.get("preds")
+        m = load_model_from_ckpt(cfg, p, dev)
+        crest, top_w, act, top_a = measure_folded_crest_and_act(m, calib_batches)
+        fp32_res, fp32_preds = evaluate_dataset_ptq(m, sub_ds, dev, return_preds=True)
 
-        mq = quantize_rtn_model(m, calib_x, w_bits=4, a_bits=4, keep_first_last_8bit=True)
-        q_res = eval_model(mq, items, dev, max_size=2048, fp32_preds=fp32_preds)
+        mq = copy.deepcopy(m).eval()
+        disable_inplace_activations(mq)
+        fold_conv_bn_in_place(mq)
+        wrapper = QuantModelWrapper(
+            mq, w_bits=4, a_bits=4, per_channel=True, keep_first_last_8bit=True, act_method="mse"
+        ).to(dev)
+        wrapper.calibrate(calib_batches)
+        q_res = evaluate_dataset_ptq(wrapper, sub_ds, dev, fp32_preds=fp32_preds)
 
         print(
             f"{name:14s} | {crest:8.2f} | {act:9.2f}x | {fp32_res['MAE']:9.2f} | "
@@ -107,7 +121,7 @@ def main():
             "w4a4_rtn_mrr": round(q_res.get("MRR", 0.0), 4),
             "w4a4_rtn_zpr_pct": round(q_res.get("ZPR_pct", 0.0), 2),
         }
-        del m, mq
+        del m, mq, wrapper
         gc.collect()
         torch.cuda.empty_cache()
 
