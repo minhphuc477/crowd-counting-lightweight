@@ -279,10 +279,15 @@ def main() -> None:
             input_names=["input"], output_names=["density"],
             dynamic_axes={"input": {2: "h", 3: "w"}, "density": {2: "oh", 3: "ow"}},
         )
-        calib_samples = [np.random.randn(1, 3, 512, 512).astype(np.float32) for _ in range(16)]
+        if name == "mv4_jhu_qready":
+            cal_ds = CrowdManifestDataset(REPO_ROOT / "data/jhu_train.jsonl", train=False, output_stride=2, max_size=2048, norm_mode="imagenet")
+            calib_samples = [_center_crop(cal_ds[i]["image"], 512).unsqueeze(0).numpy().astype(np.float32) for i in range(16)]
+        else:
+            calib_samples = [np.random.randn(1, 3, 512, 512).astype(np.float32) for _ in range(16)]
         quantize_static(
             str(fp32_onnx), str(int8_onnx), CalibReader("input", calib_samples),
             quant_format=QuantFormat.QDQ, per_channel=True,
+            op_types_to_quantize=["Conv"],
             weight_type=QuantType.QInt8, activation_type=QuantType.QUInt8,
         )
 
