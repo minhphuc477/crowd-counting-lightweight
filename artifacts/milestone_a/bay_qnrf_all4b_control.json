@@ -1,0 +1,22 @@
+{
+  "FP32": {
+    "MAE": 87.04,
+    "RMSE": 152.02,
+    "mean_pred": 699.94
+  },
+  "reg_layer_2_crest": 2.89,
+  "W4A8_all4b_RTN": {
+    "MAE": 102.91,
+    "RMSE": 161.42,
+    "mean_pred": 723.01,
+    "MRR": 1.033,
+    "ZPR_pct": 0.0
+  },
+  "W4A4_all4b_RTN": {
+    "MAE": 338.63,
+    "RMSE": 494.39,
+    "mean_pred": 990.68,
+    "MRR": 1.4154,
+    "ZPR_pct": 0.0
+  }
+}

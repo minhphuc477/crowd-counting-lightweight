@@ -1,0 +1,200 @@
+[
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "MobileNetV4-S",
+    "res": "512x512",
+    "prec": "FP16",
+    "lat_ms": 3.38,
+    "fps": 295.9,
+    "peak_mb": 156.71,
+    "npu_pct": 100.0,
+    "job_id": "jp1028kk5"
+  },
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "MobileNetV4-S",
+    "res": "512x512",
+    "prec": "W8A8",
+    "lat_ms": 1.31,
+    "fps": 763.4,
+    "peak_mb": 142.58,
+    "npu_pct": 100.0,
+    "job_id": "jgdwnree5"
+  },
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "MobileNetV4-S",
+    "res": "512x512",
+    "prec": "W4A8",
+    "lat_ms": 1.32,
+    "fps": 757.6,
+    "peak_mb": 137.46,
+    "npu_pct": 100.0,
+    "job_id": "jgze2xnxg"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "MobileNetV4-S",
+    "res": "512x512",
+    "prec": "FP16",
+    "lat_ms": 4.88,
+    "fps": 204.9,
+    "peak_mb": 136.12,
+    "npu_pct": 100.0,
+    "job_id": "jgoyze6d5"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "MobileNetV4-S",
+    "res": "512x512",
+    "prec": "W8A8",
+    "lat_ms": 1.89,
+    "fps": 529.1,
+    "peak_mb": 99.6,
+    "npu_pct": 100.0,
+    "job_id": "jgdwn73z5"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "MobileNetV4-S",
+    "res": "512x512",
+    "prec": "W4A8",
+    "lat_ms": 1.91,
+    "fps": 523.6,
+    "peak_mb": 100.11,
+    "npu_pct": 100.0,
+    "job_id": "jgoyzex45"
+  },
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "ResNet18",
+    "res": "512x512",
+    "prec": "FP16",
+    "lat_ms": 4.87,
+    "fps": 205.3,
+    "peak_mb": 185.75,
+    "npu_pct": 100.0,
+    "job_id": "jgdwn0ve5"
+  },
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "ResNet18",
+    "res": "512x512",
+    "prec": "W8A8",
+    "lat_ms": 1.51,
+    "fps": 662.3,
+    "peak_mb": 159.12,
+    "npu_pct": 100.0,
+    "job_id": "jp28xjvqp"
+  },
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "ResNet18",
+    "res": "512x512",
+    "prec": "W4A8",
+    "lat_ms": 1.43,
+    "fps": 699.3,
+    "peak_mb": 160.94,
+    "npu_pct": 100.0,
+    "job_id": "jg9v086q5"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "ResNet18",
+    "res": "512x512",
+    "prec": "FP16",
+    "lat_ms": 6.84,
+    "fps": 146.2,
+    "peak_mb": 102.88,
+    "npu_pct": 100.0,
+    "job_id": "j5q80wo75"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "ResNet18",
+    "res": "512x512",
+    "prec": "W8A8",
+    "lat_ms": 2.14,
+    "fps": 467.3,
+    "peak_mb": 105.08,
+    "npu_pct": 100.0,
+    "job_id": "j5wow8wjp"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "ResNet18",
+    "res": "512x512",
+    "prec": "W4A8",
+    "lat_ms": 2.07,
+    "fps": 483.1,
+    "peak_mb": 104.43,
+    "npu_pct": 100.0,
+    "job_id": "jgn20orkg"
+  },
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "CSRNet",
+    "res": "512x512",
+    "prec": "FP16",
+    "lat_ms": 14.76,
+    "fps": 67.8,
+    "peak_mb": 238.1,
+    "npu_pct": 100.0,
+    "job_id": "jp8o261og"
+  },
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "CSRNet",
+    "res": "512x512",
+    "prec": "W8A8",
+    "lat_ms": 4.99,
+    "fps": 200.4,
+    "peak_mb": 312.01,
+    "npu_pct": 100.0,
+    "job_id": "jg9v0k285"
+  },
+  {
+    "device": "Samsung Galaxy S24 (Family)",
+    "model": "CSRNet",
+    "res": "512x512",
+    "prec": "W4A8",
+    "lat_ms": 4.09,
+    "fps": 244.5,
+    "peak_mb": 294.65,
+    "npu_pct": 100.0,
+    "job_id": "jg9v0kvq5"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "CSRNet",
+    "res": "512x512",
+    "prec": "FP16",
+    "lat_ms": 19.96,
+    "fps": 50.1,
+    "peak_mb": 80.5,
+    "npu_pct": 100.0,
+    "job_id": "jgn2073rg"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "CSRNet",
+    "res": "512x512",
+    "prec": "W8A8",
+    "lat_ms": 6.59,
+    "fps": 151.7,
+    "peak_mb": 104.56,
+    "npu_pct": 100.0,
+    "job_id": "j5662dw65"
+  },
+  {
+    "device": "QCS8550 (Proxy)",
+    "model": "CSRNet",
+    "res": "512x512",
+    "prec": "W4A8",
+    "lat_ms": 5.4,
+    "fps": 185.2,
+    "peak_mb": 100.26,
+    "npu_pct": 100.0,
+    "job_id": "jp8o24dqg"
+  }
+]

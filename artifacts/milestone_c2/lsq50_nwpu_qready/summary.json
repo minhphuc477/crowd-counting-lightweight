@@ -1,0 +1,51 @@
+{
+  "checkpoint": "runs_c2/nwpu_mv4_qready_v2/last.pt",
+  "w_bits": 4,
+  "a_bits": 4,
+  "epochs": 50,
+  "ema_decay": 0.995,
+  "lambda_anchor": 0.5,
+  "fp32_val": {
+    "n_imgs": 500,
+    "MAE": 82.01,
+    "RMSE": 596.58,
+    "Bias": -56.71,
+    "mean_pred": 335.77
+  },
+  "fp32_test": {
+    "n_imgs": 500,
+    "MAE": 82.01,
+    "RMSE": 596.58,
+    "Bias": -56.71,
+    "mean_pred": 335.77
+  },
+  "init_q_val": {
+    "n_imgs": 500,
+    "MAE": 392.47,
+    "RMSE": 1055.02,
+    "Bias": -392.47,
+    "mean_pred": 0.01,
+    "MRR": 0.0,
+    "ZPR_pct": 100.0
+  },
+  "best_q_val": {
+    "n_imgs": 500,
+    "MAE": 87.2,
+    "RMSE": 594.13,
+    "Bias": -58.47,
+    "mean_pred": 334.01,
+    "MRR": 0.9947,
+    "ZPR_pct": 0.0
+  },
+  "best_epoch": 30,
+  "final_test": {
+    "n_imgs": 500,
+    "MAE": 87.2,
+    "RMSE": 594.13,
+    "Bias": -58.47,
+    "mean_pred": 334.01,
+    "MRR": 0.9947,
+    "ZPR_pct": 0.0,
+    "dMAE": 5.19
+  }
+}

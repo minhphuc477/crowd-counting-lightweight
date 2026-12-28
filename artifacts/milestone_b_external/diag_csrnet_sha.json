@@ -1,0 +1,127 @@
+{
+  "key": "csrnet_sha",
+  "arch": "csrnet",
+  "xray": {
+    "top3_weight": [
+      {
+        "layer": "frontend.17",
+        "crest_max": 29.52,
+        "crest_avg": 7.39,
+        "inter_ch": 4.35
+      },
+      {
+        "layer": "frontend.10",
+        "crest_max": 24.51,
+        "crest_avg": 6.84,
+        "inter_ch": 4.02
+      },
+      {
+        "layer": "frontend.14",
+        "crest_max": 24.05,
+        "crest_avg": 7.7,
+        "inter_ch": 4.57
+      }
+    ],
+    "top3_act": [
+      {
+        "layer": "output_layer",
+        "max_med": 11.83,
+        "ch_max": 2.86,
+        "ch_med": 0.24
+      },
+      {
+        "layer": "frontend.2",
+        "max_med": 3.47,
+        "ch_max": 20.92,
+        "ch_med": 6.04
+      },
+      {
+        "layer": "backend.0",
+        "max_med": 3.29,
+        "ch_max": 465.0,
+        "ch_med": 141.38
+      }
+    ]
+  },
+  "FP32": {
+    "MAE": 66.95,
+    "RMSE": 107.18,
+    "mean_pred": 414.08
+  },
+  "sweep": {
+    "W8A8_RTN": {
+      "MAE": 67.29,
+      "RMSE": 105.92,
+      "mean_pred": 422.16,
+      "dMAE": 0.35,
+      "dMAE_pct": 0.52,
+      "MRR": 1.0195,
+      "ZPR_pct": 0.0
+    },
+    "W6A6_RTN": {
+      "MAE": 68.54,
+      "RMSE": 106.87,
+      "mean_pred": 423.42,
+      "dMAE": 1.59,
+      "dMAE_pct": 2.37,
+      "MRR": 1.0226,
+      "ZPR_pct": 0.0
+    },
+    "W4A8_RTN": {
+      "MAE": 82.49,
+      "RMSE": 122.0,
+      "mean_pred": 456.79,
+      "dMAE": 15.54,
+      "dMAE_pct": 23.21,
+      "MRR": 1.1031,
+      "ZPR_pct": 0.0
+    },
+    "W4A8_BRECQ": {
+      "MAE": 70.17,
+      "RMSE": 110.61,
+      "mean_pred": 410.33,
+      "dMAE": 3.22,
+      "dMAE_pct": 4.81,
+      "MRR": 0.9909,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_RTN": {
+      "MAE": 131.49,
+      "RMSE": 187.71,
+      "mean_pred": 531.64,
+      "dMAE": 64.54,
+      "dMAE_pct": 96.4,
+      "MRR": 1.2839,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_BRECQ": {
+      "MAE": 80.48,
+      "RMSE": 119.31,
+      "mean_pred": 429.42,
+      "dMAE": 13.54,
+      "dMAE_pct": 20.22,
+      "MRR": 1.0371,
+      "ZPR_pct": 0.0
+    }
+  },
+  "all4b_control": {
+    "W4A8_all4b": {
+      "MAE": 117.18,
+      "RMSE": 150.62,
+      "mean_pred": 517.36,
+      "dMAE": 50.23,
+      "dMAE_pct": 75.03,
+      "MRR": 1.2494,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_all4b": {
+      "MAE": 189.7,
+      "RMSE": 240.61,
+      "mean_pred": 603.05,
+      "dMAE": 122.75,
+      "dMAE_pct": 183.34,
+      "MRR": 1.4564,
+      "ZPR_pct": 0.0
+    }
+  }
+}

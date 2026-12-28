@@ -1,0 +1,358 @@
+{
+  "cpu_model": "Intel(R) Core(TM) i7-14700",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "models": {
+    "mv4_jhu_qready": {
+      "params": 223204,
+      "resolutions": {
+        "512x512": {
+          "GMACs": 0.736,
+          "GBOPs": {
+            "FP32": 753.7,
+            "W8A8": 47.1,
+            "W4A8": 23.6,
+            "W4A4": 11.8
+          },
+          "ORT_FP32": {
+            "disk_kb": 339.4,
+            "lat_ms": 4.44,
+            "std_ms": 0.03,
+            "fps": 225.5,
+            "rss_mb": 1991.3,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "ORT_INT8": {
+            "disk_kb": 631.7,
+            "lat_ms": 11.41,
+            "std_ms": 0.45,
+            "fps": 87.7,
+            "rss_mb": 1996.9,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "GPU_FP32": {
+            "lat_ms": 0.81,
+            "fps": 1232.5,
+            "vram_mb": 29.0,
+            "avg_w": 39.3,
+            "energy_mj": 31.86
+          },
+          "GPU_FP16": {
+            "lat_ms": 0.96,
+            "fps": 1040.7,
+            "vram_mb": 16.4,
+            "avg_w": 50.4,
+            "energy_mj": 48.4
+          }
+        },
+        "1024x1024": {
+          "GMACs": 2.946,
+          "GBOPs": {
+            "FP32": 3016.7,
+            "W8A8": 188.5,
+            "W4A8": 94.3,
+            "W4A4": 47.1
+          },
+          "ORT_FP32": {
+            "disk_kb": 339.4,
+            "lat_ms": 18.28,
+            "std_ms": 0.29,
+            "fps": 54.7,
+            "rss_mb": 2527.7,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "ORT_INT8": {
+            "disk_kb": 631.7,
+            "lat_ms": 44.06,
+            "std_ms": 1.23,
+            "fps": 22.7,
+            "rss_mb": 2539.9,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "GPU_FP32": {
+            "lat_ms": 1.92,
+            "fps": 519.8,
+            "vram_mb": 110.7,
+            "avg_w": 39.9,
+            "energy_mj": 76.73
+          },
+          "GPU_FP16": {
+            "lat_ms": 1.56,
+            "fps": 641.7,
+            "vram_mb": 61.8,
+            "avg_w": 64.1,
+            "energy_mj": 99.82
+          }
+        }
+      },
+      "packed_w4a4": {
+        "packed_kb": 118.12,
+        "max_unpack_err": 0.0
+      },
+      "real_ort_int8_check": {
+        "n_eval": 200,
+        "ORT_INT8_MAE": 55.33
+      }
+    },
+    "resnet18_jhu_qready": {
+      "params": 2815780,
+      "resolutions": {
+        "512x512": {
+          "GMACs": 7.548,
+          "GBOPs": {
+            "FP32": 7729.2,
+            "W8A8": 483.1,
+            "W4A8": 241.5,
+            "W4A4": 120.8
+          },
+          "ORT_FP32": {
+            "disk_kb": 324.2,
+            "lat_ms": 20.39,
+            "std_ms": 0.37,
+            "fps": 49.0,
+            "rss_mb": 3107.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "ORT_INT8": {
+            "disk_kb": 3142.6,
+            "lat_ms": 19.28,
+            "std_ms": 0.63,
+            "fps": 51.9,
+            "rss_mb": 3107.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "GPU_FP32": {
+            "lat_ms": 1.3,
+            "fps": 769.5,
+            "vram_mb": 59.8,
+            "avg_w": 43.2,
+            "energy_mj": 56.11
+          },
+          "GPU_FP16": {
+            "lat_ms": 1.07,
+            "fps": 934.1,
+            "vram_mb": 35.8,
+            "avg_w": 46.4,
+            "energy_mj": 49.71
+          }
+        },
+        "1024x1024": {
+          "GMACs": 30.19,
+          "GBOPs": {
+            "FP32": 30914.6,
+            "W8A8": 1932.2,
+            "W4A8": 966.1,
+            "W4A4": 483.0
+          },
+          "ORT_FP32": {
+            "disk_kb": 324.2,
+            "lat_ms": 84.6,
+            "std_ms": 0.87,
+            "fps": 11.8,
+            "rss_mb": 3107.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "ORT_INT8": {
+            "disk_kb": 3142.6,
+            "lat_ms": 71.55,
+            "std_ms": 2.04,
+            "fps": 14.0,
+            "rss_mb": 3107.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "GPU_FP32": {
+            "lat_ms": 4.12,
+            "fps": 242.7,
+            "vram_mb": 174.5,
+            "avg_w": 55.1,
+            "energy_mj": 226.87
+          },
+          "GPU_FP16": {
+            "lat_ms": 2.67,
+            "fps": 374.3,
+            "vram_mb": 94.6,
+            "avg_w": 109.4,
+            "energy_mj": 292.15
+          }
+        }
+      },
+      "packed_w4a4": {
+        "packed_kb": 1388.73,
+        "max_unpack_err": 0.0
+      }
+    },
+    "csrnet_sha_qready": {
+      "params": 16263489,
+      "resolutions": {
+        "512x512": {
+          "GMACs": 108.264,
+          "GBOPs": {
+            "FP32": 110862.3,
+            "W8A8": 6928.9,
+            "W4A8": 3464.4,
+            "W4A4": 1732.2
+          },
+          "ORT_FP32": {
+            "disk_kb": 59.2,
+            "lat_ms": 223.82,
+            "std_ms": 0.57,
+            "fps": 4.5,
+            "rss_mb": 3703.0,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "ORT_INT8": {
+            "disk_kb": 16033.9,
+            "lat_ms": 81.16,
+            "std_ms": 0.54,
+            "fps": 12.3,
+            "rss_mb": 3703.0,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "GPU_FP32": {
+            "lat_ms": 7.57,
+            "fps": 132.1,
+            "vram_mb": 383.2,
+            "avg_w": 66.0,
+            "energy_mj": 499.96
+          },
+          "GPU_FP16": {
+            "lat_ms": 3.92,
+            "fps": 255.3,
+            "vram_mb": 222.6,
+            "avg_w": 168.7,
+            "energy_mj": 660.71
+          }
+        },
+        "1024x1024": {
+          "GMACs": 433.055,
+          "GBOPs": {
+            "FP32": 443448.3,
+            "W8A8": 27715.5,
+            "W4A8": 13857.8,
+            "W4A4": 6928.9
+          },
+          "ORT_FP32": {
+            "disk_kb": 59.2,
+            "lat_ms": 884.28,
+            "std_ms": 1.29,
+            "fps": 1.1,
+            "rss_mb": 3818.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "ORT_INT8": {
+            "disk_kb": 16033.9,
+            "lat_ms": 337.37,
+            "std_ms": 1.09,
+            "fps": 3.0,
+            "rss_mb": 3818.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "GPU_FP32": {
+            "lat_ms": 30.2,
+            "fps": 33.1,
+            "vram_mb": 1160.3,
+            "avg_w": 155.7,
+            "energy_mj": 4701.94
+          },
+          "GPU_FP16": {
+            "lat_ms": 16.23,
+            "fps": 61.6,
+            "vram_mb": 611.2,
+            "avg_w": 187.5,
+            "energy_mj": 3042.95
+          }
+        }
+      },
+      "packed_w4a4": {
+        "packed_kb": 7958.14,
+        "max_unpack_err": 0.0
+      }
+    },
+    "dmcount_qnrf_qready": {
+      "params": 21499457,
+      "resolutions": {
+        "512x512": {
+          "GMACs": 107.962,
+          "GBOPs": {
+            "FP32": 110553.1,
+            "W8A8": 6909.6,
+            "W4A8": 3454.8,
+            "W4A4": 1727.4
+          },
+          "ORT_FP32": {
+            "disk_kb": 71.1,
+            "lat_ms": 224.17,
+            "std_ms": 0.54,
+            "fps": 4.5,
+            "rss_mb": 4093.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "ORT_INT8": {
+            "disk_kb": 21180.7,
+            "lat_ms": 78.19,
+            "std_ms": 0.31,
+            "fps": 12.8,
+            "rss_mb": 4093.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "GPU_FP32": {
+            "lat_ms": 7.71,
+            "fps": 129.6,
+            "vram_mb": 423.2,
+            "avg_w": 74.5,
+            "energy_mj": 574.61
+          },
+          "GPU_FP16": {
+            "lat_ms": 4.15,
+            "fps": 241.2,
+            "vram_mb": 252.6,
+            "avg_w": 172.7,
+            "energy_mj": 716.02
+          }
+        },
+        "1024x1024": {
+          "GMACs": 431.848,
+          "GBOPs": {
+            "FP32": 442212.4,
+            "W8A8": 27638.3,
+            "W4A8": 13819.1,
+            "W4A4": 6909.6
+          },
+          "ORT_FP32": {
+            "disk_kb": 71.1,
+            "lat_ms": 897.59,
+            "std_ms": 1.19,
+            "fps": 1.1,
+            "rss_mb": 4093.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "ORT_INT8": {
+            "disk_kb": 21180.7,
+            "lat_ms": 340.93,
+            "std_ms": 0.93,
+            "fps": 2.9,
+            "rss_mb": 4093.8,
+            "energy_mj": "N/A (RAPL requires root)"
+          },
+          "GPU_FP32": {
+            "lat_ms": 30.62,
+            "fps": 32.7,
+            "vram_mb": 1200.2,
+            "avg_w": 159.5,
+            "energy_mj": 4884.46
+          },
+          "GPU_FP16": {
+            "lat_ms": 16.54,
+            "fps": 60.5,
+            "vram_mb": 641.1,
+            "avg_w": 191.9,
+            "energy_mj": 3172.94
+          }
+        }
+      },
+      "packed_w4a4": {
+        "packed_kb": 10518.96,
+        "max_unpack_err": 0.0
+      }
+    }
+  }
+}

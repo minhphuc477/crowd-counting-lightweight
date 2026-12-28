@@ -1,0 +1,51 @@
+{
+  "checkpoint": "runs_fixed/diagnostics/qready_v2/jhu_mv4_s42/last.pt",
+  "w_bits": 4,
+  "a_bits": 4,
+  "epochs": 50,
+  "ema_decay": 0.995,
+  "lambda_anchor": 0.5,
+  "fp32_val": {
+    "n_imgs": 500,
+    "MAE": 64.56,
+    "RMSE": 244.89,
+    "Bias": -26.21,
+    "mean_pred": 270.65
+  },
+  "fp32_test": {
+    "n_imgs": 1600,
+    "MAE": 71.84,
+    "RMSE": 300.89,
+    "Bias": -37.8,
+    "mean_pred": 288.26
+  },
+  "init_q_val": {
+    "n_imgs": 500,
+    "MAE": 296.63,
+    "RMSE": 734.47,
+    "Bias": -296.63,
+    "mean_pred": 0.23,
+    "MRR": 0.0009,
+    "ZPR_pct": 99.2
+  },
+  "best_q_val": {
+    "n_imgs": 500,
+    "MAE": 66.38,
+    "RMSE": 237.52,
+    "Bias": -31.16,
+    "mean_pred": 265.7,
+    "MRR": 0.9817,
+    "ZPR_pct": 0.0
+  },
+  "best_epoch": 25,
+  "final_test": {
+    "n_imgs": 1600,
+    "MAE": 77.48,
+    "RMSE": 312.43,
+    "Bias": -38.76,
+    "mean_pred": 287.3,
+    "MRR": 0.9967,
+    "ZPR_pct": 0.0,
+    "dMAE": 5.64
+  }
+}

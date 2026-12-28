@@ -1,0 +1,282 @@
+{
+  "c2_ptq": {
+    "bl_qnrf_qready_v2_best": {
+      "xray": {
+        "top3_weight": [
+          {
+            "layer": "features.34",
+            "crest_max": 148.28,
+            "crest_avg": 6.63,
+            "inter_ch": 2.73
+          },
+          {
+            "layer": "reg_layer.2",
+            "crest_max": 58.22,
+            "crest_avg": 5.38,
+            "inter_ch": 3.28
+          },
+          {
+            "layer": "features.10",
+            "crest_max": 28.51,
+            "crest_avg": 6.5,
+            "inter_ch": 4.75
+          }
+        ],
+        "top3_act": [
+          {
+            "layer": "reg_layer.0",
+            "max_med": 15.77,
+            "ch_max": 2.26,
+            "ch_med": 0.14
+          },
+          {
+            "layer": "reg_layer.4",
+            "max_med": 14.07,
+            "ch_max": 0.57,
+            "ch_med": 0.04
+          },
+          {
+            "layer": "reg_layer.2",
+            "max_med": 9.04,
+            "ch_max": 0.67,
+            "ch_med": 0.07
+          }
+        ]
+      },
+      "FP32": {
+        "MAE": 89.81,
+        "RMSE": 155.26,
+        "mean_pred": 695.6
+      },
+      "sweep": {
+        "W8A8_RTN": {
+          "MAE": 89.61,
+          "RMSE": 154.89,
+          "mean_pred": 696.35,
+          "dMAE": -0.19,
+          "dMAE_pct": -0.22,
+          "MRR": 1.0011,
+          "ZPR_pct": 0.0
+        },
+        "W4A8_RTN": {
+          "MAE": 91.76,
+          "RMSE": 159.32,
+          "mean_pred": 720.69,
+          "dMAE": 1.95,
+          "dMAE_pct": 2.17,
+          "MRR": 1.0361,
+          "ZPR_pct": 0.0
+        },
+        "W4A8_BRECQ": {
+          "MAE": 148.3,
+          "RMSE": 226.55,
+          "mean_pred": 759.29,
+          "dMAE": 58.5,
+          "dMAE_pct": 65.13,
+          "MRR": 1.0915,
+          "ZPR_pct": 0.0
+        },
+        "W4A4_RTN": {
+          "MAE": 152.56,
+          "RMSE": 241.52,
+          "mean_pred": 816.41,
+          "dMAE": 62.75,
+          "dMAE_pct": 69.87,
+          "MRR": 1.1737,
+          "ZPR_pct": 0.0
+        },
+        "W4A4_BRECQ": {
+          "MAE": 323.38,
+          "RMSE": 392.72,
+          "mean_pred": 1000.4,
+          "dMAE": 233.57,
+          "dMAE_pct": 260.09,
+          "MRR": 1.4382,
+          "ZPR_pct": 0.0
+        }
+      }
+    },
+    "csrnet_sha_qready_v2": {
+      "xray": {
+        "top3_weight": [
+          {
+            "layer": "frontend.17",
+            "crest_max": 26.5,
+            "crest_avg": 6.31,
+            "inter_ch": 4.82
+          },
+          {
+            "layer": "frontend.10",
+            "crest_max": 24.36,
+            "crest_avg": 6.4,
+            "inter_ch": 4.25
+          },
+          {
+            "layer": "frontend.14",
+            "crest_max": 23.2,
+            "crest_avg": 6.89,
+            "inter_ch": 5.03
+          }
+        ],
+        "top3_act": [
+          {
+            "layer": "frontend.2",
+            "max_med": 3.44,
+            "ch_max": 20.72,
+            "ch_med": 6.03
+          },
+          {
+            "layer": "frontend.14",
+            "max_med": 2.87,
+            "ch_max": 129.38,
+            "ch_med": 45.06
+          },
+          {
+            "layer": "frontend.5",
+            "max_med": 2.78,
+            "ch_max": 51.38,
+            "ch_med": 18.45
+          }
+        ]
+      },
+      "FP32": {
+        "MAE": 69.26,
+        "RMSE": 111.44,
+        "mean_pred": 414.65
+      },
+      "sweep": {
+        "W8A8_RTN": {
+          "MAE": 69.31,
+          "RMSE": 110.95,
+          "mean_pred": 416.24,
+          "dMAE": 0.05,
+          "dMAE_pct": 0.07,
+          "MRR": 1.0038,
+          "ZPR_pct": 0.0
+        },
+        "W4A8_RTN": {
+          "MAE": 77.27,
+          "RMSE": 117.97,
+          "mean_pred": 398.0,
+          "dMAE": 8.0,
+          "dMAE_pct": 11.56,
+          "MRR": 0.9598,
+          "ZPR_pct": 0.0
+        },
+        "W4A8_BRECQ": {
+          "MAE": 73.31,
+          "RMSE": 118.2,
+          "mean_pred": 416.64,
+          "dMAE": 4.05,
+          "dMAE_pct": 5.84,
+          "MRR": 1.0048,
+          "ZPR_pct": 0.0
+        },
+        "W4A4_RTN": {
+          "MAE": 81.77,
+          "RMSE": 121.69,
+          "mean_pred": 413.13,
+          "dMAE": 12.51,
+          "dMAE_pct": 18.06,
+          "MRR": 0.9963,
+          "ZPR_pct": 0.0
+        },
+        "W4A4_BRECQ": {
+          "MAE": 74.1,
+          "RMSE": 119.04,
+          "mean_pred": 417.7,
+          "dMAE": 4.84,
+          "dMAE_pct": 6.98,
+          "MRR": 1.0074,
+          "ZPR_pct": 0.0
+        }
+      }
+    }
+  },
+  "c2_lsq": {
+    "dmcount_direct": {
+      "FP32": {
+        "MAE": 84.71,
+        "RMSE": 145.99,
+        "mean_pred": 718.55
+      },
+      "W4A4_LSQ30": {
+        "MAE": 406.54,
+        "RMSE": 675.1,
+        "mean_pred": 319.01,
+        "dMAE": 321.83,
+        "dMAE_pct": 379.91,
+        "MRR": 0.444,
+        "ZPR_pct": 11.98
+      }
+    },
+    "dmcount_qready": {
+      "FP32": {
+        "MAE": 84.71,
+        "RMSE": 145.99,
+        "mean_pred": 718.55
+      },
+      "W4A4_LSQ30": {
+        "MAE": 404.39,
+        "RMSE": 678.65,
+        "mean_pred": 325.69,
+        "dMAE": 319.68,
+        "dMAE_pct": 377.38,
+        "MRR": 0.4533,
+        "ZPR_pct": 11.38
+      }
+    },
+    "bl_direct": {
+      "FP32": {
+        "MAE": 87.04,
+        "RMSE": 152.02,
+        "mean_pred": 699.94
+      },
+      "W4A4_LSQ30": {
+        "MAE": 430.78,
+        "RMSE": 700.52,
+        "mean_pred": 296.91,
+        "dMAE": 343.74,
+        "dMAE_pct": 394.92,
+        "MRR": 0.4242,
+        "ZPR_pct": 9.58
+      }
+    },
+    "bl_qready": {
+      "FP32": {
+        "MAE": 87.04,
+        "RMSE": 152.02,
+        "mean_pred": 699.94
+      },
+      "W4A4_LSQ30": {
+        "MAE": 401.24,
+        "RMSE": 667.24,
+        "mean_pred": 328.54,
+        "dMAE": 314.2,
+        "dMAE_pct": 360.99,
+        "MRR": 0.4694,
+        "ZPR_pct": 8.08
+      }
+    }
+  },
+  "mixed_415b": {
+    "jhu_mv4_qready_v2": {
+      "FP32": 71.84,
+      "avg_bits": 4.14,
+      "pct_8bit_params": 3.61,
+      "MAE": 181.07,
+      "dMAE": 109.23,
+      "MRR": 0.6593,
+      "ZPR_pct": 0.13
+    },
+    "qnrf_mv4_qready_v2": {
+      "FP32": 96.45,
+      "avg_bits": 4.14,
+      "pct_8bit_params": 3.55,
+      "MAE": 174.77,
+      "dMAE": 78.32,
+      "MRR": 0.9747,
+      "ZPR_pct": 0.0
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "per_tensor_vs_per_channel": {
+    "jhu_mv4_FP32": 56.18844540476799,
+    "jhu_mv4_per_channel_W4A8": {
+      "MAE": 247.96,
+      "MRR": 0.0264,
+      "ZPR_pct": 84.34
+    },
+    "jhu_mv4_per_channel_W4A4": {
+      "MAE": 223.85,
+      "MRR": 0.4077,
+      "ZPR_pct": 16.67
+    },
+    "jhu_mv4_per_tensor_W4A8": {
+      "MAE": 591.78,
+      "MRR": 3.2623,
+      "ZPR_pct": 0.0
+    },
+    "jhu_mv4_per_tensor_W4A4": {
+      "MAE": 244.08,
+      "MRR": 0.679,
+      "ZPR_pct": 14.14
+    },
+    "bl_qnrf_FP32": 87.04,
+    "bl_qnrf_per_channel_W4A8": {
+      "MAE": 88.84,
+      "MRR": 0.9978,
+      "ZPR_pct": 0.0
+    },
+    "bl_qnrf_per_channel_W4A4": {
+      "MAE": 290.39,
+      "MRR": 1.3785,
+      "ZPR_pct": 0.0
+    },
+    "bl_qnrf_per_tensor_W4A8": {
+      "MAE": 324.88,
+      "MRR": 1.4265,
+      "ZPR_pct": 0.0
+    },
+    "bl_qnrf_per_tensor_W4A4": {
+      "MAE": 691.06,
+      "MRR": 1.9843,
+      "ZPR_pct": 0.0
+    }
+  },
+  "calib_size_sweep_jhu_mv4": {
+    "16": {
+      "MAE": 83.91,
+      "MRR": 1.0017,
+      "ZPR_pct": 0.0
+    },
+    "32": {
+      "MAE": 91.28,
+      "MRR": 0.9535,
+      "ZPR_pct": 1.01
+    },
+    "64": {
+      "MAE": 90.76,
+      "MRR": 0.9179,
+      "ZPR_pct": 0.0
+    },
+    "128": {
+      "MAE": 105.55,
+      "MRR": 0.973,
+      "ZPR_pct": 0.0
+    },
+    "256": {
+      "MAE": 113.95,
+      "MRR": 0.8961,
+      "ZPR_pct": 0.0
+    }
+  }
+}

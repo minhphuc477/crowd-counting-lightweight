@@ -1,0 +1,51 @@
+{
+  "checkpoint": "runs_fixed/diagnostics/qready_v2/qnrf_mv4_s42/best_val_mae.pt",
+  "w_bits": 4,
+  "a_bits": 4,
+  "epochs": 50,
+  "ema_decay": 0.995,
+  "lambda_anchor": 0.5,
+  "fp32_val": {
+    "n_imgs": 334,
+    "MAE": 96.45,
+    "RMSE": 173.11,
+    "Bias": -27.87,
+    "mean_pred": 690.91
+  },
+  "fp32_test": {
+    "n_imgs": 334,
+    "MAE": 96.45,
+    "RMSE": 173.11,
+    "Bias": -27.87,
+    "mean_pred": 690.91
+  },
+  "init_q_val": {
+    "n_imgs": 334,
+    "MAE": 718.76,
+    "RMSE": 1036.34,
+    "Bias": -718.76,
+    "mean_pred": 0.02,
+    "MRR": 0.0,
+    "ZPR_pct": 100.0
+  },
+  "best_q_val": {
+    "n_imgs": 334,
+    "MAE": 108.84,
+    "RMSE": 196.37,
+    "Bias": -53.46,
+    "mean_pred": 665.31,
+    "MRR": 0.963,
+    "ZPR_pct": 0.0
+  },
+  "best_epoch": 45,
+  "final_test": {
+    "n_imgs": 334,
+    "MAE": 108.84,
+    "RMSE": 196.37,
+    "Bias": -53.46,
+    "mean_pred": 665.31,
+    "MRR": 0.963,
+    "ZPR_pct": 0.0,
+    "dMAE": 12.39
+  }
+}

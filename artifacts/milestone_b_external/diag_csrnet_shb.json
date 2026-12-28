@@ -1,0 +1,107 @@
+{
+  "key": "csrnet_shb",
+  "arch": "csrnet",
+  "xray": {
+    "top3_weight": [
+      {
+        "layer": "frontend.17",
+        "crest_max": 29.54,
+        "crest_avg": 7.37,
+        "inter_ch": 4.37
+      },
+      {
+        "layer": "frontend.10",
+        "crest_max": 24.21,
+        "crest_avg": 6.82,
+        "inter_ch": 3.98
+      },
+      {
+        "layer": "frontend.14",
+        "crest_max": 23.97,
+        "crest_avg": 7.67,
+        "inter_ch": 4.58
+      }
+    ],
+    "top3_act": [
+      {
+        "layer": "output_layer",
+        "max_med": 9.35,
+        "ch_max": 1.76,
+        "ch_med": 0.19
+      },
+      {
+        "layer": "backend.10",
+        "max_med": 3.96,
+        "ch_max": 2.2,
+        "ch_med": 0.55
+      },
+      {
+        "layer": "backend.0",
+        "max_med": 3.46,
+        "ch_max": 173.88,
+        "ch_med": 50.19
+      }
+    ]
+  },
+  "FP32": {
+    "MAE": 9.86,
+    "RMSE": 16.0,
+    "mean_pred": 120.84
+  },
+  "sweep": {
+    "W8A8_RTN": {
+      "MAE": 9.79,
+      "RMSE": 15.81,
+      "mean_pred": 121.44,
+      "dMAE": -0.07,
+      "dMAE_pct": -0.66,
+      "MRR": 1.005,
+      "ZPR_pct": 0.0
+    },
+    "W6A6_RTN": {
+      "MAE": 12.02,
+      "RMSE": 19.1,
+      "mean_pred": 115.16,
+      "dMAE": 2.17,
+      "dMAE_pct": 21.99,
+      "MRR": 0.9531,
+      "ZPR_pct": 0.0
+    },
+    "W4A8_RTN": {
+      "MAE": 12.29,
+      "RMSE": 18.1,
+      "mean_pred": 121.42,
+      "dMAE": 2.44,
+      "dMAE_pct": 24.75,
+      "MRR": 1.0048,
+      "ZPR_pct": 0.0
+    },
+    "W4A8_BRECQ": {
+      "MAE": 11.36,
+      "RMSE": 19.72,
+      "mean_pred": 119.01,
+      "dMAE": 1.51,
+      "dMAE_pct": 15.31,
+      "MRR": 0.9849,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_RTN": {
+      "MAE": 16.99,
+      "RMSE": 24.84,
+      "mean_pred": 131.56,
+      "dMAE": 7.13,
+      "dMAE_pct": 72.37,
+      "MRR": 1.0887,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_BRECQ": {
+      "MAE": 13.36,
+      "RMSE": 26.93,
+      "mean_pred": 118.05,
+      "dMAE": 3.5,
+      "dMAE_pct": 35.55,
+      "MRR": 0.9769,
+      "ZPR_pct": 0.0
+    }
+  }
+}
