@@ -175,7 +175,7 @@ class FixedLSQQuantConv2d(nn.Module):
 
         self.w_scale = nn.Parameter(init_w_scale.detach().clone().float().clamp(min=1e-6))
         self.a_scale = nn.Parameter(torch.tensor(max(float(init_a_scale), 1e-6), dtype=torch.float32))
-        self.a_zp = nn.Parameter(torch.tensor(float(init_a_zp), dtype=torch.float32))
+        self.register_buffer("a_zp", torch.tensor(float(init_a_zp), dtype=torch.float32))
 
     def get_quantized_weight(self) -> torch.Tensor:
         w = self.conv.weight.float()
