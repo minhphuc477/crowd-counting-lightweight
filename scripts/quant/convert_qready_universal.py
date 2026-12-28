@@ -355,6 +355,9 @@ def main():
     t0 = time.time()
     for ep in range(1, args.epochs + 1):
         model.train()
+        for _m in model.modules():
+            if isinstance(_m, nn.BatchNorm2d):
+                _m.eval()
         tot_d, tot_q, last_c, last_a = 0.0, 0.0, 0.0, 0.0
         for xb in loader:
             xb = xb.to(device, non_blocking=True)

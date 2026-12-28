@@ -66,6 +66,11 @@ class DualHingeAblationLoss(nn.Module):
         all_convs = [(n, m) for n, m in model.named_modules() if isinstance(m, nn.Conv2d)]
         self.w_convs = all_convs[1:-1] if len(all_convs) > 2 else all_convs
         self.a_convs = all_convs[1:] if len(all_convs) > 1 else all_convs
+        self._conv_bn: Dict[str, nn.BatchNorm2d] = {}
+        mods = list(model.named_modules())
+        for i, (n, m) in enumerate(mods):
+            if isinstance(m, nn.Conv2d) and i + 1 < len(mods) and isinstance(mods[i + 1][1], nn.BatchNorm2d):
+                self._conv_bn[n] = mods[i + 1][1]
 
         self._act_terms: List[torch.Tensor] = []
         self._act_ratios: List[float] = []
@@ -108,8 +113,14 @@ class DualHingeAblationLoss(nn.Module):
         with torch.amp.autocast(device_type=device.type, enabled=False):
             w_terms = []
             max_crest = 0.0
-            for _, conv in self.w_convs:
-                wf = conv.weight.float().reshape(conv.weight.shape[0], -1)
+            for cname, conv in self.w_convs:
+                w = conv.weight.float()
+                bn = self._conv_bn.get(cname)
+                if bn is not None:
+                    std = torch.sqrt(bn.running_var.detach().float() + bn.eps)
+                    gamma = bn.weight.float() if bn.weight is not None else torch.ones_like(std)
+                    w = w * (gamma / std).view(-1, 1, 1, 1)
+                wf = w.reshape(w.shape[0], -1)
                 if wf.shape[1] < 4:
                     continue
                 rms = (wf.pow(2).mean(dim=1) + 1e-6).sqrt()
@@ -142,6 +153,11 @@ class TWEODirectActSuppressionLoss(nn.Module):
         all_convs = [(n, m) for n, m in model.named_modules() if isinstance(m, nn.Conv2d)]
         self.a_convs = all_convs[1:] if len(all_convs) > 1 else all_convs
         self.w_convs = all_convs[1:-1] if len(all_convs) > 2 else all_convs
+        self._conv_bn: Dict[str, nn.BatchNorm2d] = {}
+        mods = list(model.named_modules())
+        for i, (n, m) in enumerate(mods):
+            if isinstance(m, nn.Conv2d) and i + 1 < len(mods) and isinstance(mods[i + 1][1], nn.BatchNorm2d):
+                self._conv_bn[n] = mods[i + 1][1]
 
         self._terms: List[torch.Tensor] = []
         self._ratios: List[float] = []
@@ -173,8 +189,14 @@ class TWEODirectActSuppressionLoss(nn.Module):
     def forward(self, device: torch.device) -> Tuple[torch.Tensor, Dict[str, float]]:
         with torch.amp.autocast(device_type=device.type, enabled=False):
             max_crest = 0.0
-            for _, conv in self.w_convs:
-                wf = conv.weight.float().reshape(conv.weight.shape[0], -1)
+            for cname, conv in self.w_convs:
+                w = conv.weight.float()
+                bn = self._conv_bn.get(cname)
+                if bn is not None:
+                    std = torch.sqrt(bn.running_var.detach().float() + bn.eps)
+                    gamma = bn.weight.float() if bn.weight is not None else torch.ones_like(std)
+                    w = w * (gamma / std).view(-1, 1, 1, 1)
+                wf = w.reshape(w.shape[0], -1)
                 if wf.shape[1] >= 4:
                     rms = (wf.pow(2).mean(dim=1) + 1e-6).sqrt()
                     max_crest = max(max_crest, float((wf.abs().amax(dim=1) / rms).detach().max().item()))
