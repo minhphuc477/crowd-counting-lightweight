@@ -112,6 +112,9 @@ def main() -> None:
             wrapped, torch.randn(1, 3, sz, sz), str(onnx_p),
             opset_version=17, input_names=["image"], output_names=["density"],
         )
+        import onnx
+        m_onnx = onnx.load(str(onnx_p), load_external_data=True)
+        onnx.save_model(m_onnx, str(onnx_p), save_as_external_data=False)
 
         for dev in devices:
             for prec in ("FP16", "W8A8", "W4A8"):
