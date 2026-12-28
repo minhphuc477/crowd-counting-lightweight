@@ -1,0 +1,82 @@
+{
+  "orig": {
+    "folded_crest_max": 10.015,
+    "top_w_layer": "encoder.backbone.blocks.1.0.conv",
+    "act_max_med": 12.491,
+    "top_a_layer": "encoder.backbone.blocks.2.2.dw_mid.conv",
+    "fp32_200_mae": 73.06,
+    "w4a4_rtn_200_mae": 341.849,
+    "w4a4_rtn_mrr": 0.0019,
+    "w4a4_rtn_zpr_pct": 97.49
+  },
+  "c2_v2": {
+    "folded_crest_max": 4.863,
+    "top_w_layer": "encoder.backbone.blocks.2.0.dw_start.conv",
+    "act_max_med": 6.701,
+    "top_a_layer": "fusion.ref4.pw",
+    "fp32_200_mae": 78.512,
+    "w4a4_rtn_200_mae": 339.279,
+    "w4a4_rtn_mrr": 0.01,
+    "w4a4_rtn_zpr_pct": 92.46
+  },
+  "distill_only": {
+    "folded_crest_max": 9.998,
+    "top_w_layer": "encoder.backbone.blocks.1.0.conv",
+    "act_max_med": 11.173,
+    "top_a_layer": "encoder.backbone.blocks.2.2.dw_mid.conv",
+    "fp32_200_mae": 72.94,
+    "w4a4_rtn_200_mae": 336.955,
+    "w4a4_rtn_mrr": 0.0199,
+    "w4a4_rtn_zpr_pct": 79.4
+  },
+  "weight_only": {
+    "folded_crest_max": 7.42,
+    "top_w_layer": "encoder.backbone.blocks.1.0.conv",
+    "act_max_med": 10.789,
+    "top_a_layer": "encoder.backbone.blocks.2.2.dw_mid.conv",
+    "fp32_200_mae": 73.129,
+    "w4a4_rtn_200_mae": 307.718,
+    "w4a4_rtn_mrr": 0.1815,
+    "w4a4_rtn_zpr_pct": 38.19
+  },
+  "act_only": {
+    "folded_crest_max": 9.861,
+    "top_w_layer": "encoder.backbone.blocks.1.0.conv",
+    "act_max_med": 5.086,
+    "top_a_layer": "fine_head.body.1.0",
+    "fp32_200_mae": 78.313,
+    "w4a4_rtn_200_mae": 342.444,
+    "w4a4_rtn_mrr": 0.0,
+    "w4a4_rtn_zpr_pct": 100.0
+  },
+  "kure": {
+    "folded_crest_max": 7.472,
+    "top_w_layer": "encoder.backbone.blocks.1.0.conv",
+    "act_max_med": 11.214,
+    "top_a_layer": "encoder.backbone.blocks.2.2.dw_mid.conv",
+    "fp32_200_mae": 79.365,
+    "w4a4_rtn_200_mae": 342.359,
+    "w4a4_rtn_mrr": 0.0003,
+    "w4a4_rtn_zpr_pct": 100.0
+  },
+  "tweo": {
+    "folded_crest_max": 9.892,
+    "top_w_layer": "encoder.backbone.blocks.1.0.conv",
+    "act_max_med": 12.632,
+    "top_a_layer": "encoder.backbone.blocks.2.0.pw_exp.conv",
+    "fp32_200_mae": 81.169,
+    "w4a4_rtn_200_mae": 342.457,
+    "w4a4_rtn_mrr": 0.0,
+    "w4a4_rtn_zpr_pct": 100.0
+  },
+  "qready": {
+    "folded_crest_max": 7.515,
+    "top_w_layer": "encoder.backbone.blocks.1.0.conv",
+    "act_max_med": 4.806,
+    "top_a_layer": "fine_head.body.1.0",
+    "fp32_200_mae": 79.555,
+    "w4a4_rtn_200_mae": 340.302,
+    "w4a4_rtn_mrr": 0.007,
+    "w4a4_rtn_zpr_pct": 94.47
+  }
+}
