@@ -75,7 +75,7 @@ def main() -> None:
         for tag, wb, ab in [("W4A8", 4, 8), ("W4A4", 4, 4)]:
             mq = copy.deepcopy(fp32_m).to(dev).eval()
             disable_inplace_activations(mq)
-            apply_rtn_inplace(mq, calib_batches, w_bits=wb, a_bits=ab, keep_first_last_8bit=True, device=dev)
+            apply_rtn_inplace(mq, w_bits=wb, a_bits=ab, keep_first_last_8bit=True)
             q_res, _ = eval_ext(mq, test_items, data_root, 512, 2048, dev, fp32_preds=fp32_p)
             entry["RTN"][tag] = q_res
             del mq
