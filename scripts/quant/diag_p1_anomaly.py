@@ -22,10 +22,11 @@ from rmr_core.data import CrowdManifestDataset  # noqa: E402
 from rmr_v3.eval import load_model_from_ckpt  # noqa: E402
 from probe_quantization import (  # noqa: E402
     _center_crop,
+    calibrate_ptq,
     evaluate_dataset_ptq,
     fold_conv_bn_in_place,
+    wrap_model_for_ptq,
 )
-from probe_mpq_vs_brecq import QuantModelWrapper  # noqa: E402
 from probe_mpq_path import (  # noqa: E402
     disable_inplace_activations,
     select_stratified_indices,
@@ -98,16 +99,14 @@ def main():
     for name, p in ckpts:
         m = load_model_from_ckpt(p, dev, config_path=cfg)[0]
         crest, top_w, act, top_a = measure_folded_crest_and_act(m, calib_batches)
-        fp32_res = evaluate_dataset_ptq(m, sub_ds, dev)
+        fp32_res, fp32_preds = evaluate_dataset_ptq(m, sub_ds, len(sub_ds), dev, return_preds=True)
 
         mq = copy.deepcopy(m).eval()
         disable_inplace_activations(mq)
         fold_conv_bn_in_place(mq)
-        wrapper = QuantModelWrapper(
-            mq, w_bits=4, a_bits=4, per_channel=True, keep_first_last_8bit=True, act_method="mse"
-        ).to(dev)
-        wrapper.calibrate(calib_batches)
-        q_res = evaluate_dataset_ptq(wrapper, sub_ds, dev, fp32_model=m)
+        wrapper = wrap_model_for_ptq(mq, w_bits=4, a_bits=4, method="mse", keep_first_last_8bit=True).to(dev)
+        calibrate_ptq(wrapper, calib_batches, dev)
+        q_res = evaluate_dataset_ptq(wrapper, sub_ds, len(sub_ds), dev, fp32_preds=fp32_preds)
 
         print(
             f"{name:14s} | {crest:8.2f} | {act:9.2f}x | {fp32_res['MAE']:9.2f} | "
