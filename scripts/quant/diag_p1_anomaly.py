@@ -8,6 +8,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn as nn
 
@@ -70,13 +71,14 @@ def measure_folded_crest_and_act(model: nn.Module, calib_batches):
 def main():
     dev = torch.device("cuda")
     cfg = "configs/benchmarks/dsimr_matrix/m1_jhu_plainfpn_std_s42.yaml"
+    rng = np.random.default_rng(42)
     train_ds = CrowdManifestDataset("data/manifests/jhu_train.jsonl", train=False, max_size=2048)
-    calib_idx = select_stratified_indices(train_ds, 32)
+    calib_idx = select_stratified_indices(train_ds, 32, rng)
     calib_imgs = [_center_crop(train_ds[i]["image"], 512) for i in calib_idx]
     calib_batches = [torch.stack(calib_imgs[i : i + 8]).to(dev) for i in range(0, len(calib_imgs), 8)]
 
     test_ds = CrowdManifestDataset("data/manifests/jhu_test.jsonl", train=False, max_size=2048)
-    eval_idx = select_stratified_indices(test_ds, 200)
+    eval_idx = select_stratified_indices(test_ds, 200, rng)
     sub_ds = torch.utils.data.Subset(test_ds, eval_idx)
 
     ckpts = [
