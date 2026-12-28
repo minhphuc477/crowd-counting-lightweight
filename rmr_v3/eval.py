@@ -100,13 +100,16 @@ def load_model_from_ckpt(
         # Fill any missing keys from live checkpoint (shouldn't happen)
         for k in live_sd:
             if k not in cast_sd:
-                cast_sd[k] = ckpt["model"][k]
+                cast_sd[k] = ckpt["model"][k] if "model" in ckpt else live_sd[k]
         model.load_state_dict(cast_sd)
         print("Loaded EMA weights from checkpoint (ema_model key found).")
-    else:
+    elif "model" in ckpt:
         model.load_state_dict(ckpt["model"])
         if not use_ema and "ema_model" in ckpt:
             print("Loaded live weights from checkpoint (--use-live-weights specified).")
+    else:
+        model.load_state_dict(ckpt)
+        print("Loaded raw state_dict from checkpoint.")
 
     model.switch_to_deploy()
     enable_solver = bool(m_cfg.get("enable_solver", True))
