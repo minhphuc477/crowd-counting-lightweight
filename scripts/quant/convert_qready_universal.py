@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 """
-Milestone C1.1: Universal Label-Free Conversion (0 GT dot labels!) for External VGG Models
-(BL, DM-Count, CSRNet) — supports 3 modes on the exact same unlabeled 512x512 train crops:
-  - --mode qready  : Goldilocks v2 Dual-Hinge (Weight Crest + Channel/Pixel Act) + FP32 Measure Distill
-  - --mode kure    : KURE (NeurIPS'20, Kurtosis -> 1.8) + FP32 Measure Distill
-  - --mode lsq_qat : 30-ep Label-Free LSQ-QAT (W4A4, first/last 8-bit, EMA, FP32 Measure Distill)
+Milestone D+1: Universal Label-Free Converter (0 GT dot labels!) for ALL architectures
+(rmr / MobileNetV4-S, bl, dmcount, csrnet) and ALL 7 modes:
+  - distill_only, weight_only, act_only, kure, tweo, qready, lsq_qat (FixedLSQQuantConv2d)
 """
 from __future__ import annotations
 
 import argparse
 import copy
+import gc
 import json
 import math
 import random
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image
@@ -27,15 +26,19 @@ from torch.utils.data import DataLoader, Dataset
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DIAG_DIR = REPO_ROOT / "scripts" / "diagnostics"
-for p in (str(REPO_ROOT), str(DIAG_DIR)):
+QUANT_DIR = REPO_ROOT / "scripts" / "quant"
+for p in (str(REPO_ROOT), str(DIAG_DIR), str(QUANT_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from probe_mpq_path import (  # noqa: E402
-    disable_inplace_activations,
-    fold_conv_bn_in_place,
+from rmr_v3.eval import load_model_from_ckpt  # noqa: E402
+from rmr_v3.losses.quant_ablation_losses import (  # noqa: E402
+    DualHingeAblationLoss,
+    FP32MeasureDistillLoss,
+    TWEODirectActSuppressionLoss,
 )
-from probe_quantization import extract_density_map  # noqa: E402
+from probe_mpq_path import disable_inplace_activations, fold_conv_bn_in_place  # noqa: E402
+from probe_quantization import ActivationObserver, extract_density_map  # noqa: E402
 
 IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
 IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
@@ -69,7 +72,6 @@ class UnlabeledCrowdCropDataset(Dataset):
     def __getitem__(self, idx: int) -> torch.Tensor:
         img = Image.open(self.paths[idx]).convert("RGB")
         w, h = img.size
-
         if self.max_size > 0 and max(h, w) > self.max_size:
             sc = self.max_size / float(max(h, w))
             w, h = max(1, int(round(w * sc))), max(1, int(round(h * sc)))
@@ -93,122 +95,6 @@ class UnlabeledCrowdCropDataset(Dataset):
         if ch < cs or cw < cs:
             t = F.pad(t, (0, max(0, cs - cw), 0, max(0, cs - ch)), value=0.0)
         return t
-
-
-class FP32MeasureDistillLoss(nn.Module):
-    """Label-free measure-preserving distillation: AnscombeL2(C) + AnscombeL2(M16) + Norm-MSE."""
-
-    @staticmethod
-    def _anscombe_l2(p: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
-        ap = 2.0 * torch.sqrt(p.float().clamp(min=0.0) + 0.375)
-        at = 2.0 * torch.sqrt(t.float().clamp(min=0.0) + 0.375)
-        return F.mse_loss(ap, at)
-
-    def forward(self, y_cur: torch.Tensor, y_orig: torch.Tensor) -> Tuple[torch.Tensor, Dict[str, float]]:
-        with torch.amp.autocast(device_type=y_cur.device.type, enabled=False):
-            yc = y_cur.float()
-            yo = y_orig.detach().float()
-            _, _, h, w = yc.shape
-
-            l_cnt = self._anscombe_l2(yc.sum(dim=(1, 2, 3)), yo.sum(dim=(1, 2, 3)))
-            gh, gw = min(16, h), min(16, w)
-            scale_area = float(h * w) / float(gh * gw)
-            m_c = F.adaptive_avg_pool2d(yc, (gh, gw)) * scale_area
-            m_o = F.adaptive_avg_pool2d(yo, (gh, gw)) * scale_area
-            l_sp = self._anscombe_l2(m_c, m_o)
-
-            var_o = yo.var().clamp(min=1e-5)
-            l_pix = F.mse_loss(yc, yo) / var_o
-
-            total = 0.5 * l_cnt + 1.0 * l_sp + 1.0 * l_pix
-            return total, {
-                "distill": float(total.detach().item()),
-                "l_cnt": float(l_cnt.detach().item()),
-                "l_sp": float(l_sp.detach().item()),
-            }
-
-
-class DualHingeGoldilocksV2(nn.Module):
-    """Goldilocks v2: mean over violating channels/pixels per layer, mean across layers."""
-
-    def __init__(
-        self,
-        model: nn.Module,
-        lambda_w: float = 1.5,
-        lambda_a: float = 1.5,
-        tau_w: float = 3.0,
-        tau_a: float = 3.0,
-        skip_first_last: bool = True,
-    ):
-        super().__init__()
-        self.lambda_w = lambda_w
-        self.lambda_a = lambda_a
-        self.tau_w = tau_w
-        self.tau_a = tau_a
-
-        all_convs = [(n, m) for n, m in model.named_modules() if isinstance(m, nn.Conv2d)]
-        self.target_convs = all_convs[1:-1] if (skip_first_last and len(all_convs) > 2) else all_convs
-        # For activation hooks, skip ONLY all_convs[0] (3-ch RGB input) so output_layer outliers (CSRNet) are regularized!
-        self.act_convs = all_convs[1:] if len(all_convs) > 1 else all_convs
-
-        self._act_terms: List[torch.Tensor] = []
-        self._act_ratios: List[float] = []
-        self._hooks = []
-        if lambda_a > 0.0:
-            for _, conv in self.act_convs:
-                if conv.in_channels >= 16:
-                    self._hooks.append(conv.register_forward_pre_hook(self._act_hook))
-
-    def _act_hook(self, _m: nn.Module, inp) -> None:
-        if not torch.is_grad_enabled():
-            return
-        x = inp[0].float()
-        ch_max = x.abs().amax(dim=(0, 2, 3))
-        ch_med = ch_max.detach().median().clamp(min=1e-3)
-        self._act_ratios.append(float((ch_max.detach().max() / ch_med).item()))
-
-        ch_ex = F.relu(ch_max / ch_med - self.tau_a)
-        n_ch = (ch_ex > 0).float().sum()
-        rel_pix = F.relu(x.abs() / (self.tau_a * ch_med) - 1.0)
-        n_pix = (rel_pix > 0).float().sum()
-
-        if n_ch > 0 and n_pix > 0:
-            l_ch = F.smooth_l1_loss(ch_ex, torch.zeros_like(ch_ex), reduction="sum", beta=1.0) / n_ch
-            l_pix = F.smooth_l1_loss(rel_pix, torch.zeros_like(rel_pix), reduction="sum", beta=1.0) / n_pix
-            self._act_terms.append(0.5 * l_ch + 0.5 * l_pix)
-
-    def clear(self) -> None:
-        self._act_terms.clear()
-        self._act_ratios.clear()
-
-    def remove_hooks(self) -> None:
-        for h in self._hooks:
-            h.remove()
-        self._hooks.clear()
-
-    def forward(self, device: torch.device) -> Tuple[torch.Tensor, Dict[str, float]]:
-        with torch.amp.autocast(device_type=device.type, enabled=False):
-            w_terms = []
-            max_crest = 0.0
-            for _, conv in self.target_convs:
-                wf = conv.weight.float().reshape(conv.weight.shape[0], -1)
-                if wf.shape[1] < 4:
-                    continue
-                rms = (wf.pow(2).mean(dim=1) + 1e-6).sqrt()
-                crest = wf.abs().amax(dim=1) / rms
-                max_crest = max(max_crest, float(crest.detach().max().item()))
-                ex = F.relu(crest - self.tau_w)
-                nv = (ex > 0).float().sum()
-                if nv > 0:
-                    w_terms.append(F.smooth_l1_loss(ex, torch.zeros_like(ex), reduction="sum", beta=2.0) / nv)
-
-            l_w = torch.stack(w_terms).mean() if w_terms else torch.zeros((), device=device)
-            l_a = torch.stack(self._act_terms).mean() if self._act_terms else torch.zeros((), device=device)
-            max_act = max(self._act_ratios) if self._act_ratios else 0.0
-            self.clear()
-
-            total = self.lambda_w * l_w + self.lambda_a * l_a
-            return total, {"qr": float(total.detach().item()), "crest": max_crest, "act": max_act}
 
 
 class KURELoss(nn.Module):
@@ -239,10 +125,8 @@ class KURELoss(nn.Module):
                 var = c.pow(2).mean(dim=1).clamp(min=1e-6)
                 kurt = (c.pow(4).mean(dim=1) / var.pow(2)).clamp(max=100.0)
                 terms.append((kurt - self.target_kurt).abs().mean())
-                max_crest = max(
-                    max_crest,
-                    float((wf.abs().amax(dim=1) / wf.pow(2).mean(dim=1).sqrt().clamp(min=1e-6)).detach().max().item()),
-                )
+                rms = (wf.pow(2).mean(dim=1) + 1e-6).sqrt()
+                max_crest = max(max_crest, float((wf.abs().amax(dim=1) / rms).detach().max().item()))
             l_k = torch.stack(terms).mean() if terms else torch.zeros((), device=device)
             tot = self.lambda_kure * l_k
             return tot, {"qr": float(tot.detach().item()), "crest": max_crest, "act": 0.0}
@@ -258,29 +142,45 @@ def _round_ste(x: torch.Tensor) -> torch.Tensor:
     return (x.round() - x).detach() + x
 
 
-class LSQQuantConv2d(nn.Module):
-    """Per-channel symmetric LSQ-W + Per-tensor unsigned/signed LSQ-Act."""
+@torch.no_grad()
+def compute_wide_mse_weight_scale(w: torch.Tensor, bits: int, alpha_min: float = 0.15, steps: int = 25) -> torch.Tensor:
+    wf = w.detach().float()
+    qmax = (1 << (bits - 1)) - 1
+    qmin = -(1 << (bits - 1))
+    w_max = wf.abs().amax(dim=(1, 2, 3), keepdim=True).clamp(min=1e-6)
+    best_s = w_max / float(qmax)
+    best_err = torch.full((wf.shape[0], 1, 1, 1), float("inf"), device=wf.device)
+    for alpha in np.linspace(alpha_min, 1.0, steps):
+        s = (w_max * float(alpha)) / float(qmax)
+        q = torch.clamp(torch.round(wf / s), qmin, qmax) * s
+        err = (wf - q).pow(2).mean(dim=(1, 2, 3), keepdim=True)
+        mask = err < best_err
+        best_err = torch.where(mask, err, best_err)
+        best_s = torch.where(mask, s, best_s)
+    return best_s.clamp(min=1e-6)
 
-    def __init__(self, conv: nn.Conv2d, w_bits: int, a_bits: int, act_unsigned: bool, init_a_scale: float):
+
+class FixedLSQQuantConv2d(nn.Module):
+    """Fixed LSQ-QAT for VGG19/MV4: wide-MSE per-channel weight init + MSE act init + per-channel grad_scale."""
+
+    def __init__(self, conv: nn.Conv2d, w_bits: int, a_bits: int, init_w_scale: torch.Tensor, init_a_scale: float, init_a_zp: float):
         super().__init__()
         self.conv = conv
         self.w_bits = w_bits
         self.a_bits = a_bits
-        self.act_unsigned = act_unsigned
-
         self.w_qmin = -(1 << (w_bits - 1))
         self.w_qmax = (1 << (w_bits - 1)) - 1
-        self.a_qmin = 0 if act_unsigned else -(1 << (a_bits - 1))
-        self.a_qmax = ((1 << a_bits) - 1) if act_unsigned else ((1 << (a_bits - 1)) - 1)
+        self.a_qmin = 0
+        self.a_qmax = (1 << a_bits) - 1
 
-        w_abs_mean = conv.weight.detach().float().abs().mean(dim=(1, 2, 3), keepdim=True).clamp(min=1e-5)
-        init_ws = (2.0 * w_abs_mean / math.sqrt(float(self.w_qmax))).clamp(min=1e-5)
-        self.w_scale = nn.Parameter(init_ws)
-        self.a_scale = nn.Parameter(torch.tensor(max(init_a_scale, 1e-5), dtype=torch.float32))
+        self.w_scale = nn.Parameter(init_w_scale.detach().clone().float().clamp(min=1e-6))
+        self.a_scale = nn.Parameter(torch.tensor(max(float(init_a_scale), 1e-6), dtype=torch.float32))
+        self.a_zp = nn.Parameter(torch.tensor(float(init_a_zp), dtype=torch.float32))
 
     def get_quantized_weight(self) -> torch.Tensor:
         w = self.conv.weight.float()
-        g = 1.0 / math.sqrt(float(w.numel() * self.w_qmax))
+        k_per_ch = float(w[0].numel())
+        g = 1.0 / math.sqrt(max(k_per_ch * self.w_qmax, 1.0))
         s = _grad_scale(self.w_scale.float().abs().clamp(min=1e-6), g)
         w_int = torch.clamp(_round_ste(w / s), self.w_qmin, self.w_qmax)
         return (w_int * s).to(self.conv.weight.dtype)
@@ -288,54 +188,60 @@ class LSQQuantConv2d(nn.Module):
     def verify_hard(self) -> None:
         with torch.no_grad():
             s = self.w_scale.float().abs().clamp(min=1e-6)
-            wq = self.get_quantized_weight().float()
-            q = wq / s
+            q = self.get_quantized_weight().float() / s
             assert (q - q.round()).abs().max().item() < 1e-4
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         xf = x.float()
-        ga = 1.0 / math.sqrt(float(max(xf.numel(), 1) * self.a_qmax))
+        ga = 1.0 / math.sqrt(max(float(xf.numel()) * self.a_qmax, 1.0))
         sa = _grad_scale(self.a_scale.float().abs().clamp(min=1e-6), ga)
-        xq = (torch.clamp(_round_ste(xf / sa), self.a_qmin, self.a_qmax) * sa).to(x.dtype)
+        zp = torch.clamp(_round_ste(self.a_zp.float()), float(self.a_qmin), float(self.a_qmax))
+        xq = ((torch.clamp(_round_ste(xf / sa) + zp, float(self.a_qmin), float(self.a_qmax)) - zp) * sa).to(x.dtype)
         wq = self.get_quantized_weight()
         return F.conv2d(xq, wq, self.conv.bias, self.conv.stride, self.conv.padding, self.conv.dilation, self.conv.groups)
 
 
 @torch.no_grad()
-def wrap_model_for_lsq_qat(model: nn.Module, calib_x: torch.Tensor, w_bits: int = 4, a_bits: int = 4) -> nn.Module:
+def wrap_model_for_fixed_lsq(model: nn.Module, calib_batches: List[torch.Tensor], w_bits: int = 4, a_bits: int = 4) -> nn.Module:
     model = copy.deepcopy(model).eval()
     disable_inplace_activations(model)
     fold_conv_bn_in_place(model)
 
-    ordered, stats = [], {}
+    ordered: List[str] = []
+    observers: Dict[str, ActivationObserver] = {}
     hooks = []
+    conv_names = [n for n, m in model.named_modules() if isinstance(m, nn.Conv2d)]
+    first_n, last_n = conv_names[0], conv_names[-1]
+
     for n, m in model.named_modules():
         if isinstance(m, nn.Conv2d):
-            def _mk(name: str):
+            ab = 8 if n in (first_n, last_n) else a_bits
+            obs = ActivationObserver(bits=ab, method="mse")
+            observers[n] = obs
+            def _mk(name: str, ob: ActivationObserver):
                 def _h(_mod, inp):
-                    x = inp[0].detach().float()
                     if name not in ordered:
                         ordered.append(name)
-                    is_unsigned = bool(x.min().item() >= -1e-4)
-                    mean_abs = float(x.abs().mean().item())
-                    stats[name] = (is_unsigned, mean_abs)
+                    ob.observe(inp[0].detach().float())
                 return _h
-            hooks.append(m.register_forward_pre_hook(_mk(n)))
-    _ = model(calib_x)
+            hooks.append(m.register_forward_pre_hook(_mk(n, obs)))
+
+    for xb in calib_batches:
+        _ = model(xb)
     for h in hooks:
         h.remove()
-
-    first_n, last_n = ordered[0], ordered[-1]
 
     def _replace(parent: nn.Module, prefix: str = ""):
         for cname, child in list(parent.named_children()):
             full = f"{prefix}.{cname}" if prefix else cname
-            if isinstance(child, nn.Conv2d) and full in stats:
+            if isinstance(child, nn.Conv2d) and full in observers:
                 wb, ab = (8, 8) if full in (first_n, last_n) else (w_bits, a_bits)
-                uns, m_abs = stats[full]
-                qmax = ((1 << ab) - 1) if uns else ((1 << (ab - 1)) - 1)
-                init_as = 2.0 * max(m_abs, 1e-4) / math.sqrt(float(qmax))
-                setattr(parent, cname, LSQQuantConv2d(child, wb, ab, uns, init_as))
+                init_ws = compute_wide_mse_weight_scale(child.weight, wb, alpha_min=0.15)
+                ob = observers[full]
+                ob.finalize()
+                a_s = float(ob.scale) if ob.scale is not None else 0.1
+                a_z = float(ob.zero_point) if ob.zero_point is not None else 0.0
+                setattr(parent, cname, FixedLSQQuantConv2d(child, wb, ab, init_ws, a_s, a_z))
             else:
                 _replace(child, full)
 
@@ -354,23 +260,28 @@ def update_ema(ema_model: nn.Module, src_model: nn.Module, decay: float = 0.995)
             be.copy_(bs)
 
 
-def load_external_verified_model(arch: str, ckpt_path: str, device: torch.device) -> nn.Module:
-    from scripts.external_models.loaders import build_and_load_strict
-
-    model = build_and_load_strict(arch=arch, ckpt_path=ckpt_path, device=device)
+def load_verified_model(arch: str, ckpt_path: str, device: torch.device, config_path: Optional[str] = None) -> nn.Module:
+    if arch == "rmr":
+        assert config_path is not None, "--config required for --arch rmr"
+        model, _, _, _ = load_model_from_ckpt(Path(ckpt_path), device, use_ema=True, config_path=config_path)
+    else:
+        from scripts.external_models.loaders import build_and_load_strict
+        model = build_and_load_strict(arch=arch, ckpt_path=ckpt_path, device=device)
     disable_inplace_activations(model)
-    return model
+    return model.to(device).eval()
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Universal Label-Free Q-Ready / KURE / LSQ-QAT Converter")
-    parser.add_argument("--arch", required=True, choices=["bl", "dmcount", "csrnet"])
+    parser = argparse.ArgumentParser(description="Milestone D+1 Universal Label-Free Converter")
+    parser.add_argument("--arch", required=True, choices=["rmr", "bl", "dmcount", "csrnet"])
+    parser.add_argument("--config", default=None, help="Required for --arch rmr")
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--train-manifest", required=True)
-    parser.add_argument("--mode", required=True, choices=["qready", "kure", "lsq_qat"])
+    parser.add_argument("--mode", required=True, choices=["distill_only", "weight_only", "act_only", "kure", "tweo", "qready", "lsq_qat"])
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--bs", type=int, default=8)
     parser.add_argument("--lr", type=float, default=1e-4)
+    parser.add_argument("--lr-scale", type=float, default=2e-3)
     parser.add_argument("--min-size", type=int, default=512)
     parser.add_argument("--max-size", type=int, default=2048)
     parser.add_argument("--lambda-w", type=float, default=1.5)
@@ -378,6 +289,8 @@ def main():
     parser.add_argument("--tau-w", type=float, default=3.0)
     parser.add_argument("--tau-a", type=float, default=3.0)
     parser.add_argument("--lambda-kure", type=float, default=1.0)
+    parser.add_argument("--lambda-tweo", type=float, default=1.5)
+    parser.add_argument("--tau-abs", type=float, default=6.0)
     parser.add_argument("--ema-decay", type=float, default=0.995)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", required=True)
@@ -391,7 +304,7 @@ def main():
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    orig_fp32 = load_external_verified_model(args.arch, args.checkpoint, device).eval()
+    orig_fp32 = load_verified_model(args.arch, args.checkpoint, device, config_path=args.config).eval()
     for p in orig_fp32.parameters():
         p.requires_grad_(False)
 
@@ -399,27 +312,40 @@ def main():
     loader = DataLoader(ds, batch_size=args.bs, shuffle=True, num_workers=4, pin_memory=True, drop_last=True)
 
     if args.mode == "lsq_qat":
-        calib_x = next(iter(loader)).to(device)
-        model = wrap_model_for_lsq_qat(orig_fp32, calib_x, w_bits=4, a_bits=4).to(device)
+        calib_batches = []
+        for idx, xb in enumerate(loader):
+            calib_batches.append(xb.to(device))
+            if idx >= 1:  # 16 images (2 batches of 8)
+                break
+        model = wrap_model_for_fixed_lsq(orig_fp32, calib_batches, w_bits=4, a_bits=4).to(device)
         reg_loss = None
         scale_params, main_params = [], []
         for n, p in model.named_parameters():
-            (scale_params if ("w_scale" in n or "a_scale" in n) else main_params).append(p)
+            (scale_params if any(k in n for k in ("w_scale", "a_scale", "a_zp")) else main_params).append(p)
         opt = torch.optim.AdamW(
             [
                 {"params": main_params, "lr": args.lr, "weight_decay": 1e-4},
-                {"params": scale_params, "lr": args.lr * 5.0, "weight_decay": 0.0},
+                {"params": scale_params, "lr": args.lr_scale, "weight_decay": 0.0},
             ]
         )
     else:
         model = copy.deepcopy(orig_fp32).to(device)
         for p in model.parameters():
             p.requires_grad_(True)
-        reg_loss = (
-            DualHingeGoldilocksV2(model, args.lambda_w, args.lambda_a, args.tau_w, args.tau_a)
-            if args.mode == "qready"
-            else KURELoss(model, args.lambda_kure)
-        )
+        if args.mode == "distill_only":
+            reg_loss = DualHingeAblationLoss(model, enable_w=False, enable_a=False)
+        elif args.mode == "weight_only":
+            reg_loss = DualHingeAblationLoss(model, enable_w=True, enable_a=False, lambda_w=args.lambda_w, tau_w=args.tau_w)
+        elif args.mode == "act_only":
+            reg_loss = DualHingeAblationLoss(model, enable_w=False, enable_a=True, lambda_a=args.lambda_a, tau_a=args.tau_a)
+        elif args.mode == "qready":
+            reg_loss = DualHingeAblationLoss(model, enable_w=True, enable_a=True, lambda_w=args.lambda_w, lambda_a=args.lambda_a, tau_w=args.tau_w, tau_a=args.tau_a)
+        elif args.mode == "kure":
+            reg_loss = KURELoss(model, args.lambda_kure)
+        elif args.mode == "tweo":
+            reg_loss = TWEODirectActSuppressionLoss(model, args.lambda_tweo, args.tau_abs)
+        else:
+            raise ValueError(args.mode)
         opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
 
     ema_model = copy.deepcopy(model).eval()
@@ -427,8 +353,6 @@ def main():
     distill_fn = FP32MeasureDistillLoss()
 
     t0 = time.time()
-    best_distill = float("inf")
-    init_crest = None
     for ep in range(1, args.epochs + 1):
         model.train()
         tot_d, tot_q, last_c, last_a = 0.0, 0.0, 0.0, 0.0
@@ -438,7 +362,6 @@ def main():
 
             with torch.no_grad(), torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
                 y_orig = extract_density_map(orig_fp32(xb))
-
             with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
                 y_cur = extract_density_map(model(xb))
 
@@ -455,22 +378,15 @@ def main():
             assert torch.isfinite(loss), f"Non-finite loss at ep {ep}: distill={dlog}, loss={loss.item()}"
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
             opt.step()
-
             update_ema(ema_model, model, decay=args.ema_decay)
             tot_d += dlog["distill"]
 
         sched.step()
         n_st = max(len(loader), 1)
-        avg_d = tot_d / n_st
-        if init_crest is None and last_c > 0:
-            init_crest = last_c
-        if ep >= 15 and avg_d < best_distill and (init_crest is None or last_c <= init_crest):
-            best_distill = avg_d
-            torch.save({"ema_model": ema_model.state_dict(), "epoch": ep, "distill": avg_d, "args": vars(args)}, out_dir / "best_distill.pt")
         if ep == 1 or ep % 5 == 0 or ep == args.epochs:
             print(
                 f"Ep {ep:02d}/{args.epochs} [{args.arch}|{args.mode}] | "
-                f"distill={avg_d:.3f} | qr={tot_q/n_st:.3f} | crest={last_c:.2f} | act={last_a:.2f}x | {time.time()-t0:.0f}s",
+                f"distill={tot_d/n_st:.3f} | qr={tot_q/n_st:.3f} | crest={last_c:.2f} | act={last_a:.2f}x | {time.time()-t0:.0f}s",
                 flush=True,
             )
 
@@ -478,7 +394,7 @@ def main():
         reg_loss.remove_hooks()
     if args.mode == "lsq_qat":
         for m in ema_model.modules():
-            if isinstance(m, LSQQuantConv2d):
+            if isinstance(m, FixedLSQQuantConv2d):
                 m.verify_hard()
 
     save_path = out_dir / "last.pt"
