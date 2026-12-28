@@ -96,15 +96,25 @@ def main():
     out = {}
     print(f"{'Name':14s} | {'CrestMax':>8s} | {'ActMax/Med':>10s} | {'FP32(200)':>9s} | {'W4A4_RTN':>9s} | {'MRR':>6s} | {'ZPR%':>6s}")
     print("-" * 82)
+    base_m = load_model_from_ckpt(ckpts[0][1], dev, config_path=cfg)[0]
+
     for name, p in ckpts:
-        m = load_model_from_ckpt(p, dev, config_path=cfg)[0]
+        sd = torch.load(p, map_location="cpu", weights_only=True)
+        if isinstance(sd, dict) and ("ema_model" in sd or "model" in sd):
+            m = load_model_from_ckpt(p, dev, config_path=cfg)[0]
+        else:
+            m = copy.deepcopy(base_m).to(dev)
+            m.load_state_dict(sd, strict=True)
+            m.eval()
         crest, top_w, act, top_a = measure_folded_crest_and_act(m, calib_batches)
         fp32_res, fp32_preds = evaluate_dataset_ptq(m, sub_ds, len(sub_ds), dev, return_preds=True)
 
         mq = copy.deepcopy(m).eval()
         disable_inplace_activations(mq)
         fold_conv_bn_in_place(mq)
-        wrapper = wrap_model_for_ptq(mq, w_bits=4, a_bits=4, method="mse").to(dev)
+        all_convs = [n for n, mod in mq.named_modules() if isinstance(mod, nn.Conv2d)]
+        skip_fl = (all_convs[0], all_convs[-1]) if len(all_convs) > 2 else ()
+        wrapper = wrap_model_for_ptq(mq, w_bits=4, a_bits=4, method="mse", skip_prefixes=skip_fl).to(dev)
         calibrate_model(wrapper, calib_batches, dev)
         q_res = evaluate_dataset_ptq(wrapper, sub_ds, len(sub_ds), dev, fp32_preds=fp32_preds)
 
