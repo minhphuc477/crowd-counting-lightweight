@@ -100,11 +100,12 @@ def main():
 
     for name, p in ckpts:
         sd = torch.load(p, map_location="cpu", weights_only=True)
-        if isinstance(sd, dict) and ("ema_model" in sd or "model" in sd):
+        if isinstance(sd, dict) and "model" in sd:
             m = load_model_from_ckpt(p, dev, config_path=cfg)[0]
         else:
             m = copy.deepcopy(base_m).to(dev)
-            m.load_state_dict(sd, strict=True)
+            state = sd["ema_model"] if (isinstance(sd, dict) and "ema_model" in sd) else sd
+            m.load_state_dict(state, strict=True)
             m.eval()
         crest, top_w, act, top_a = measure_folded_crest_and_act(m, calib_batches)
         fp32_res, fp32_preds = evaluate_dataset_ptq(m, sub_ds, len(sub_ds), dev, return_preds=True)
