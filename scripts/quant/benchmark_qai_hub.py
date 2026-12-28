@@ -107,16 +107,20 @@ def main() -> None:
         disable_inplace_activations(raw_m)
         fold_conv_bn_in_place(raw_m)
         wrapped = DensityWrapper(raw_m).eval()
-        traced = torch.jit.trace(wrapped, torch.randn(1, 3, sz, sz))
+        onnx_p = out_dir / f"qai_{m_name.lower()}_{sz}.onnx"
+        torch.onnx.export(
+            wrapped, torch.randn(1, 3, sz, sz), str(onnx_p),
+            opset_version=17, input_names=["image"], output_names=["density"],
+        )
 
         for dev in devices:
             for prec in ("FP16", "W8A8", "W4A8"):
                 try:
-                    results.append(profile_one(m_name, traced, dev, sz, sz, prec))
+                    results.append(profile_one(m_name, str(onnx_p), dev, sz, sz, prec))
                 except Exception as e:
                     print(f"  [WARN] {dev} | {m_name} {prec}: {e}", flush=True)
                     results.append({"device": dev, "model": m_name, "res": f"{sz}x{sz}", "prec": prec, "error": str(e)})
-        del raw_m, wrapped, traced
+        del raw_m, wrapped
         gc.collect()
 
     (out_dir / "d2_qai_hub_npu.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
