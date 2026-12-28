@@ -22,7 +22,7 @@ from rmr_core.data import CrowdManifestDataset  # noqa: E402
 from rmr_v3.eval import load_model_from_ckpt  # noqa: E402
 from probe_quantization import (  # noqa: E402
     _center_crop,
-    calibrate_ptq,
+    calibrate_model,
     evaluate_dataset_ptq,
     fold_conv_bn_in_place,
     wrap_model_for_ptq,
@@ -105,7 +105,7 @@ def main():
         disable_inplace_activations(mq)
         fold_conv_bn_in_place(mq)
         wrapper = wrap_model_for_ptq(mq, w_bits=4, a_bits=4, method="mse", keep_first_last_8bit=True).to(dev)
-        calibrate_ptq(wrapper, calib_batches, dev)
+        calibrate_model(wrapper, calib_batches, dev)
         q_res = evaluate_dataset_ptq(wrapper, sub_ds, len(sub_ds), dev, fp32_preds=fp32_preds)
 
         print(
