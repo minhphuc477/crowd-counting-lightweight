@@ -96,9 +96,9 @@ def main():
     print(f"{'Name':14s} | {'CrestMax':>8s} | {'ActMax/Med':>10s} | {'FP32(200)':>9s} | {'W4A4_RTN':>9s} | {'MRR':>6s} | {'ZPR%':>6s}")
     print("-" * 82)
     for name, p in ckpts:
-        m = load_model_from_ckpt(cfg, p, dev)
+        m, _ = load_model_from_ckpt(p, dev, config_path=cfg)
         crest, top_w, act, top_a = measure_folded_crest_and_act(m, calib_batches)
-        fp32_res, fp32_preds = evaluate_dataset_ptq(m, sub_ds, dev, return_preds=True)
+        fp32_res = evaluate_dataset_ptq(m, sub_ds, dev)
 
         mq = copy.deepcopy(m).eval()
         disable_inplace_activations(mq)
@@ -107,7 +107,7 @@ def main():
             mq, w_bits=4, a_bits=4, per_channel=True, keep_first_last_8bit=True, act_method="mse"
         ).to(dev)
         wrapper.calibrate(calib_batches)
-        q_res = evaluate_dataset_ptq(wrapper, sub_ds, dev, fp32_preds=fp32_preds)
+        q_res = evaluate_dataset_ptq(wrapper, sub_ds, dev, fp32_model=m)
 
         print(
             f"{name:14s} | {crest:8.2f} | {act:9.2f}x | {fp32_res['MAE']:9.2f} | "
