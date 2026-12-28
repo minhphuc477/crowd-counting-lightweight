@@ -96,7 +96,7 @@ def main():
     print(f"{'Name':14s} | {'CrestMax':>8s} | {'ActMax/Med':>10s} | {'FP32(200)':>9s} | {'W4A4_RTN':>9s} | {'MRR':>6s} | {'ZPR%':>6s}")
     print("-" * 82)
     for name, p in ckpts:
-        m, _ = load_model_from_ckpt(p, dev, config_path=cfg)
+        m = load_model_from_ckpt(p, dev, config_path=cfg)[0]
         crest, top_w, act, top_a = measure_folded_crest_and_act(m, calib_batches)
         fp32_res = evaluate_dataset_ptq(m, sub_ds, dev)
 
