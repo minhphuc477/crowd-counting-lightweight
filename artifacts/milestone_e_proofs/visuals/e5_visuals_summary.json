@@ -1,0 +1,16 @@
+{
+  "annihilation": {
+    "idx": 3,
+    "gt": 299.0,
+    "fp32": 264.1,
+    "w4a4_rtn": 0.1,
+    "qready": 249.6
+  },
+  "explosion": {
+    "idx": 14,
+    "gt": 413.0,
+    "fp32": 417.8,
+    "w4a4_rtn": 740.1,
+    "w4a4_qready_rtn": 449.8
+  }
+}

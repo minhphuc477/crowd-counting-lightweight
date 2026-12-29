@@ -1,0 +1,86 @@
+{
+  "orig_FP32": {
+    "n_imgs": 500,
+    "MAE": 43.64
+  },
+  "orig_P999_RTN": {
+    "W4A8": {
+      "n_imgs": 500,
+      "MAE": 97.86,
+      "dMAE": 54.21,
+      "MRR": 0.7964,
+      "ZPR_pct": 0.0
+    },
+    "W4A4": {
+      "n_imgs": 500,
+      "MAE": 364.5,
+      "dMAE": 320.85,
+      "MRR": 0.0809,
+      "ZPR_pct": 31.4
+    }
+  },
+  "qready_kl_xray": {
+    "top3_weight": [
+      {
+        "layer": "image_encoder.transformer.resblocks.6.mlp.c_proj",
+        "type": "Linear",
+        "crest_max": 31.08
+      },
+      {
+        "layer": "image_encoder.transformer.resblocks.2.mlp.c_proj",
+        "type": "Linear",
+        "crest_max": 28.44
+      },
+      {
+        "layer": "image_encoder.transformer.resblocks.4.mlp.c_proj",
+        "type": "Linear",
+        "crest_max": 27.54
+      }
+    ],
+    "top3_act": [
+      {
+        "layer": "image_encoder.transformer.resblocks.9.mlp.c_proj",
+        "max_med": 27.54,
+        "ch_max": 7.53
+      },
+      {
+        "layer": "image_encoder.transformer.resblocks.11.mlp.c_proj",
+        "max_med": 26.1,
+        "ch_max": 4.28
+      },
+      {
+        "layer": "image_encoder.transformer.resblocks.10.mlp.c_proj",
+        "max_med": 22.04,
+        "ch_max": 8.44
+      }
+    ]
+  },
+  "qready_kl_FP32": {
+    "n_imgs": 500,
+    "MAE": 52.55,
+    "RMSE": 186.37,
+    "mean_pred": 381.1
+  },
+  "qready_kl_RTN": {
+    "W4A8": {
+      "n_imgs": 500,
+      "MAE": 80.92,
+      "RMSE": 313.0,
+      "mean_pred": 334.35,
+      "dMAE": 28.37,
+      "dMAE_pct": 53.99,
+      "MRR": 0.8773,
+      "ZPR_pct": 0.0
+    },
+    "W4A4": {
+      "n_imgs": 500,
+      "MAE": 385.96,
+      "RMSE": 1052.06,
+      "mean_pred": 11.51,
+      "dMAE": 333.41,
+      "dMAE_pct": 634.43,
+      "MRR": 0.0302,
+      "ZPR_pct": 78.49
+    }
+  }
+}

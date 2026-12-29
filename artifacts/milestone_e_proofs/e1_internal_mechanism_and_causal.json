@@ -1,0 +1,92 @@
+{
+  "mv4_jhu_internal": {
+    "orig": {
+      "pct_zeroed_w4": 28.95,
+      "mean_pre_softplus_fp32": -12.5552,
+      "mean_pre_softplus_w4a4": -10.7519,
+      "delta_z_w4a4_minus_fp32": 1.8032
+    },
+    "qready_v2": {
+      "pct_zeroed_w4": 19.47,
+      "mean_pre_softplus_fp32": -12.755,
+      "mean_pre_softplus_w4a4": -13.4312,
+      "delta_z_w4a4_minus_fp32": -0.6762
+    }
+  },
+  "vgg_qnrf_bg_bias": {
+    "dmcount_qnrf": {
+      "orig": {
+        "pct_zeroed_w4": 27.94,
+        "mean_bg_pixel_bias": 0.001714,
+        "mean_count_bias_w4a4_minus_fp32": 82.77
+      },
+      "qready": {
+        "pct_zeroed_w4": 20.91,
+        "mean_bg_pixel_bias": 0.001138,
+        "mean_count_bias_w4a4_minus_fp32": 32.17
+      }
+    },
+    "bl_qnrf": {
+      "orig": {
+        "pct_zeroed_w4": 29.08,
+        "mean_bg_pixel_bias": 0.005165,
+        "mean_count_bias_w4a4_minus_fp32": 267.37
+      },
+      "qready": {
+        "pct_zeroed_w4": 25.53,
+        "mean_bg_pixel_bias": 0.002741,
+        "mean_count_bias_w4a4_minus_fp32": 140.52
+      }
+    }
+  },
+  "causal_bl_qnrf": [
+    {
+      "alpha": 1.0,
+      "FP32_MAE": 89.81,
+      "dFP32": 0.0,
+      "W4A4_RTN_MAE": 154.51,
+      "MRR": 1.1748,
+      "ZPR_pct": 0.0
+    },
+    {
+      "alpha": 3.0,
+      "FP32_MAE": 89.81,
+      "dFP32": 0.0,
+      "W4A4_RTN_MAE": 155.27,
+      "MRR": 1.1766,
+      "ZPR_pct": 0.0
+    },
+    {
+      "alpha": 5.0,
+      "FP32_MAE": 89.81,
+      "dFP32": 0.0,
+      "W4A4_RTN_MAE": 195.66,
+      "MRR": 1.2393,
+      "ZPR_pct": 0.0
+    },
+    {
+      "alpha": 10.0,
+      "FP32_MAE": 89.81,
+      "dFP32": 0.0,
+      "W4A4_RTN_MAE": 345.29,
+      "MRR": 1.4785,
+      "ZPR_pct": 0.0
+    },
+    {
+      "alpha": 15.0,
+      "FP32_MAE": 89.81,
+      "dFP32": 0.0,
+      "W4A4_RTN_MAE": 326.43,
+      "MRR": 1.443,
+      "ZPR_pct": 0.0
+    },
+    {
+      "alpha": 25.0,
+      "FP32_MAE": 89.81,
+      "dFP32": 0.0,
+      "W4A4_RTN_MAE": 294.01,
+      "MRR": 1.3478,
+      "ZPR_pct": 0.0
+    }
+  ]
+}
