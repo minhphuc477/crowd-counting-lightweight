@@ -346,7 +346,7 @@ def main():
             reg_loss = TWEODirectActSuppressionLoss(model, args.lambda_tweo, args.tau_abs)
         else:
             raise ValueError(args.mode)
-        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0)
 
     ema_model = copy.deepcopy(model).eval()
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs, eta_min=args.lr * 0.05)

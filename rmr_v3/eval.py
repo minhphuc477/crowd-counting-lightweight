@@ -96,12 +96,15 @@ def load_model_from_ckpt(
         # EMA state is float32; cast to model dtype (may be fp16 on GPU)
         ema_sd = ckpt["ema_model"]
         live_sd = model.state_dict()
+        if any(k not in ema_sd for k in live_sd) and "model" not in ckpt:
+            model.switch_to_deploy()
+            live_sd = model.state_dict()
         cast_sd = {k: ema_sd[k].to(dtype=live_sd[k].dtype) for k in live_sd if k in ema_sd}
         # Fill any missing keys from live checkpoint (shouldn't happen)
         for k in live_sd:
             if k not in cast_sd:
                 cast_sd[k] = ckpt["model"][k] if "model" in ckpt else live_sd[k]
-        model.load_state_dict(cast_sd)
+        model.load_state_dict(cast_sd, strict=True)
         print("Loaded EMA weights from checkpoint (ema_model key found).")
     elif "model" in ckpt:
         model.load_state_dict(ckpt["model"])
