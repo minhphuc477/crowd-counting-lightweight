@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1E293B"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arr-novel" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arr-loss" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DB2777"/>
+    </marker>
+    <filter id="card-shadow" x="-5%" y="-5%" width="112%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- LAYER 1: BACKGROUND PANELS -->
+  <g id="layer-backgrounds">
+    <rect x="0" y="0" width="1120" height="560" fill="#FFFFFF"/>
+
+    <!-- Training-Only Dashed Container -->
+    <rect x="170" y="24" width="665" height="295" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <text x="188" y="46" font-size="11.5" font-weight="700" fill="#475569" letter-spacing="0.4">TRAINING / CONDITIONING ONLY (0 EXTRA INFERENCE COST)</text>
+
+    <!-- Deployment Panel -->
+    <rect x="860" y="24" width="236" height="295" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+    <text x="878" y="46" font-size="11.5" font-weight="700" fill="#166534" letter-spacing="0.4">EDGE DEPLOYMENT</text>
+
+    <!-- Zoom-In Callout Panel: Dual-Hinge Conditioning -->
+    <rect x="170" y="352" width="926" height="186" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.6"/>
+    <text x="188" y="375" font-size="12" font-weight="700" fill="#C2410C">ZOOM-IN: Q-READY DUAL-HINGE CONDITIONING (NOVELTY)</text>
+  </g>
+
+  <!-- LAYER 2: CONNECTORS (Orthogonal Paths with Q Rounded Corners) -->
+  <g id="layer-connectors" fill="none" stroke-width="1.6">
+    <!-- Input to Frozen Teacher -->
+    <path d="M 122 172 L 146 172 Q 154 172 154 164 L 154 114 Q 154 106 162 106 L 196 106" stroke="#64748B" marker-end="url(#arr-muted)"/>
+    <!-- Input to Trainable Student -->
+    <path d="M 122 172 L 146 172 Q 154 172 154 180 L 154 228 Q 154 236 162 236 L 196 236" stroke="#1E293B" marker-end="url(#arr-dark)"/>
+
+    <!-- Frozen Teacher: Encoder -> Decoder -> Output Y0 -->
+    <path d="M 310 106 L 352 106" stroke="#64748B" marker-end="url(#arr-muted)"/>
+    <path d="M 454 106 L 496 106" stroke="#64748B" marker-end="url(#arr-muted)"/>
+    <!-- Y0 to Measure Anchor Loss -->
+    <path d="M 556 106 L 620 106" stroke="#DB2777" stroke-dasharray="4,3" marker-end="url(#arr-loss)"/>
+
+    <!-- Student: Encoder -> Decoder -> Output Y -->
+    <path d="M 310 236 L 352 236" stroke="#1E293B" marker-end="url(#arr-dark)"/>
+    <path d="M 454 236 L 496 236" stroke="#1E293B" marker-end="url(#arr-dark)"/>
+    <!-- Y up to Measure Anchor Loss -->
+    <path d="M 526 206 L 526 174 Q 526 166 534 166 L 678 166 Q 686 166 686 158 L 686 146" stroke="#DB2777" stroke-dasharray="4,3" marker-end="url(#arr-loss)"/>
+
+    <!-- Student to Dual-Hinge Compact Node -->
+    <path d="M 255 272 L 255 292 Q 255 298 263 298 L 620 298 Q 628 298 628 290 L 628 268" stroke="#EA580C" stroke-dasharray="4,3" marker-end="url(#arr-novel)"/>
+    <path d="M 403 272 L 403 290 Q 403 298 411 298" stroke="#EA580C" stroke-dasharray="4,3"/>
+
+    <!-- Losses to Total Add Node -->
+    <path d="M 754 106 L 780 106 Q 788 106 788 114 L 788 156" stroke="#DB2777" marker-end="url(#arr-loss)"/>
+    <path d="M 754 236 L 780 236 Q 788 236 788 228 L 788 192" stroke="#EA580C" marker-end="url(#arr-novel)"/>
+
+    <!-- Conditioned Checkpoint Export to Deployment -->
+    <path d="M 806 174 L 882 174" stroke="#16A34A" stroke-width="2.0" marker-end="url(#arr-dark)"/>
+
+    <!-- Deployment branches -->
+    <path d="M 978 130 L 978 102" stroke="#16A34A" marker-end="url(#arr-dark)"/>
+    <path d="M 978 218 L 978 244" stroke="#16A34A" marker-end="url(#arr-dark)"/>
+
+    <!-- Zoom-In Diverging Dashed Lines from Dual-Hinge Node -->
+    <path d="M 624 268 L 172 352" stroke="#EA580C" stroke-width="1.3" stroke-dasharray="5,4"/>
+    <path d="M 754 268 L 1094 352" stroke="#EA580C" stroke-width="1.3" stroke-dasharray="5,4"/>
+
+    <!-- Inside Zoom-In: Weight Branch -->
+    <path d="M 326 426 L 368 426" stroke="#EA580C" marker-end="url(#arr-novel)"/>
+    <path d="M 526 426 L 568 426" stroke="#EA580C" marker-end="url(#arr-novel)"/>
+    <path d="M 728 426 L 774 426 Q 782 426 782 434 L 782 444" stroke="#EA580C" marker-end="url(#arr-novel)"/>
+
+    <!-- Inside Zoom-In: Activation Branch -->
+    <path d="M 326 496 L 368 496" stroke="#EA580C" marker-end="url(#arr-novel)"/>
+    <path d="M 526 496 L 568 496" stroke="#EA580C" marker-end="url(#arr-novel)"/>
+    <path d="M 728 496 L 774 496 Q 782 496 782 488 L 782 478" stroke="#EA580C" marker-end="url(#arr-novel)"/>
+
+    <!-- Zoom-In Combined to Output -->
+    <path d="M 800 461 L 842 461" stroke="#EA580C" stroke-width="1.8" marker-end="url(#arr-novel)"/>
+  </g>
+
+  <!-- LAYER 3: NODES (Trapezoids, Rounded Rects, Tensor Grids, Math Ops) -->
+  <g id="layer-nodes">
+    <!-- Input Image Tensor Slab -->
+    <rect x="24" y="132" width="98" height="80" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" filter="url(#card-shadow)"/>
+    <!-- Mini 3x3 grid icon inside input -->
+    <g stroke="#93C5FD" stroke-width="0.9" fill="none">
+      <rect x="46" y="144" width="54" height="30" rx="2"/>
+      <line x1="64" y1="144" x2="64" y2="174"/>
+      <line x1="82" y1="144" x2="82" y2="174"/>
+      <line x1="46" y1="159" x2="100" y2="159"/>
+    </g>
+
+    <!-- FROZEN TEACHER: Narrowing Encoder Trapezoid -->
+    <polygon points="198,74 310,88 310,124 198,138" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <!-- FROZEN TEACHER: Widening Decoder Trapezoid -->
+    <polygon points="354,88 454,74 454,138 354,124" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <!-- Frozen Output Density Map Y0 -->
+    <rect x="498" y="80" width="58" height="52" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4,2"/>
+
+    <!-- TRAINABLE STUDENT: Narrowing Encoder Trapezoid (with stacked card shadow) -->
+    <polygon points="202,208 314,222 314,258 202,272" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.0"/>
+    <polygon points="198,204 310,218 310,254 198,268" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" filter="url(#card-shadow)"/>
+    <!-- TRAINABLE STUDENT: Widening Decoder Trapezoid -->
+    <polygon points="354,218 454,204 454,268 354,254" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" filter="url(#card-shadow)"/>
+    <!-- Student Output Density Map Y -->
+    <rect x="498" y="210" width="58" height="52" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" filter="url(#card-shadow)"/>
+
+    <!-- Loss 1: FP32 Measure Anchor -->
+    <rect x="622" y="74" width="132" height="64" rx="8" fill="#FDF2F8" stroke="#DB2777" stroke-width="1.6" filter="url(#card-shadow)"/>
+
+    <!-- Loss 2: Compact Dual-Hinge Novelty Node -->
+    <rect x="622" y="204" width="132" height="64" rx="8" fill="#FFF7ED" stroke="#EA580C" stroke-width="2.0" filter="url(#card-shadow)"/>
+
+    <!-- Math Op: Sum Circle -->
+    <circle cx="788" cy="174" r="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>
+
+    <!-- Deployment: Center Conditioned Checkpoint -->
+    <rect x="884" y="132" width="188" height="84" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8" filter="url(#card-shadow)"/>
+    <!-- Deployment: Top W4A8 NPU -->
+    <rect x="884" y="60" width="188" height="40" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4"/>
+    <!-- Deployment: Bottom W4A4 Packed / LSQ -->
+    <rect x="884" y="246" width="188" height="56" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4"/>
+
+    <!-- ZOOM-IN NODES: Weight Branch -->
+    <rect x="192" y="398" width="134" height="54" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+    <rect x="370" y="398" width="156" height="54" rx="7" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5"/>
+    <rect x="570" y="398" width="158" height="54" rx="7" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.6"/>
+
+    <!-- ZOOM-IN NODES: Activation Branch -->
+    <rect x="192" y="468" width="134" height="54" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+    <rect x="370" y="468" width="156" height="54" rx="7" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5"/>
+    <rect x="570" y="468" width="158" height="54" rx="7" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.6"/>
+
+    <!-- Zoom-In Add Op -->
+    <circle cx="782" cy="461" r="16" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.6"/>
+
+    <!-- Zoom-In Final Dual-Hinge Output -->
+    <rect x="844" y="424" width="232" height="74" rx="8" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.8" filter="url(#card-shadow)"/>
+  </g>
+
+  <!-- LAYER 4: TEXT LABELS & TENSOR ANNOTATIONS -->
+  <g id="layer-text" text-anchor="middle" fill="#0F172A">
+    <!-- Input -->
+    <text x="73" y="191" font-size="11" font-weight="700">Input Image</text>
+    <text x="73" y="205" font-size="9.5" fill="#475569" font-style="italic">X ∈ ℝ^(3×H×W)</text>
+
+    <!-- Frozen Teacher Labels -->
+    <text x="248" y="102" font-size="11" font-weight="700" fill="#334155">Encoder</text>
+    <text x="248" y="117" font-size="9.5" fill="#64748B">Frozen (θ₀)</text>
+    <text x="408" y="102" font-size="11" font-weight="700" fill="#334155">FPN + Head</text>
+    <text x="408" y="117" font-size="9.5" fill="#64748B">Frozen</text>
+    <text x="527" y="103" font-size="12" font-weight="700" font-style="italic" fill="#334155">Ŷ₀</text>
+    <text x="527" y="119" font-size="9" fill="#64748B">FP32 Map</text>
+
+    <!-- Student Labels -->
+    <text x="248" y="232" font-size="11" font-weight="700">Encoder</text>
+    <text x="248" y="247" font-size="9.5" fill="#1D4ED8">MV4 / VGG / ViT</text>
+    <text x="408" y="232" font-size="11" font-weight="700">FPN + Head</text>
+    <text x="408" y="247" font-size="9.5" fill="#1D4ED8">Softplus / ReLU</text>
+    <text x="527" y="233" font-size="12" font-weight="700" font-style="italic">Ŷ</text>
+    <text x="527" y="249" font-size="9" fill="#475569">1×H/2×W/2</text>
+
+    <!-- Bottleneck Shape Annotations -->
+    <text x="331" y="226" font-size="8.5" fill="#475569" font-style="italic">C×H/4</text>
+    <text x="475" y="226" font-size="8.5" fill="#475569" font-style="italic">C×H/2</text>
+
+    <!-- Loss 1 -->
+    <text x="688" y="99" font-size="11" font-weight="700" fill="#9D174D">FP32 Anchor</text>
+    <text x="688" y="115" font-size="9.5" fill="#BE185D" font-style="italic">ℒ_anchor(Ŷ, Ŷ₀)</text>
+    <text x="688" y="129" font-size="8.5" fill="#64748B">Count + 16×16 Grid</text>
+
+    <!-- Loss 2 -->
+    <text x="688" y="228" font-size="11" font-weight="700" fill="#C2410C">Dual-Hinge</text>
+    <text x="688" y="244" font-size="9.5" fill="#EA580C" font-style="italic">λ_w ℒ_W + λ_a ℒ_A</text>
+    <text x="688" y="258" font-size="8.5" fill="#7C2D12">(See Zoom-In)</text>
+
+    <!-- Add Op -->
+    <text x="788" y="179" font-size="15" font-weight="700">⊕</text>
+
+    <!-- Deployment Labels -->
+    <text x="978" y="156" font-size="11.5" font-weight="700" fill="#166534">Q-Ready FP32</text>
+    <text x="978" y="173" font-size="10" fill="#15803D">Single Checkpoint</text>
+    <text x="978" y="190" font-size="9" fill="#475569">0 Extra Params / FLOPs</text>
+    <text x="978" y="205" font-size="9" fill="#475569">Bit-Width Agnostic</text>
+
+    <text x="978" y="77" font-size="10.5" font-weight="700" fill="#166534">W4A8 Hexagon NPU</text>
+    <text x="978" y="92" font-size="9" fill="#475569">1.32 ms / 757.6 FPS (100% NPU)</text>
+
+    <text x="978" y="264" font-size="10.5" font-weight="700" fill="#166534">W4A4 Edge / LSQ-QAT</text>
+    <text x="978" y="279" font-size="9" fill="#475569">118.12 KB Bit-Packed</text>
+    <text x="978" y="293" font-size="9" fill="#475569">77.54 ± 0.75 MAE (JHU++)</text>
+
+    <!-- ZOOM-IN: Weight Branch -->
+    <text x="259" y="421" font-size="10.5" font-weight="700">BN-Folded Weights</text>
+    <text x="259" y="438" font-size="9.5" fill="#475569" font-style="italic">W_eff = (γ/σ) · W</text>
+
+    <text x="448" y="421" font-size="10.5" font-weight="700">Channel Crest</text>
+    <text x="448" y="438" font-size="9.5" fill="#C2410C" font-style="italic">r_c = ‖W_c‖_∞ / RMS(W_c)</text>
+
+    <text x="649" y="421" font-size="10.5" font-weight="700" fill="#9A3412">Weight Hinge ℒ_W</text>
+    <text x="649" y="438" font-size="9.5" fill="#C2410C" font-style="italic">SmoothL1(ReLU(r_c − τ_w))</text>
+
+    <!-- ZOOM-IN: Activation Branch -->
+    <text x="259" y="491" font-size="10.5" font-weight="700">Layer Inputs</text>
+    <text x="259" y="508" font-size="9.5" fill="#475569" font-style="italic">A^(l) ∈ ℝ^(B×C×H×W)</text>
+
+    <text x="448" y="491" font-size="10.5" font-weight="700">Median Normalize</text>
+    <text x="448" y="508" font-size="9.5" fill="#C2410C" font-style="italic">m_l = med_j ‖A_j‖_∞</text>
+
+    <text x="649" y="491" font-size="10.5" font-weight="700" fill="#9A3412">Act. Hinge ℒ_A</text>
+    <text x="649" y="508" font-size="9.5" fill="#C2410C" font-style="italic">SmoothL1(ReLU(‖A_c‖/m_l − τ_a))</text>
+
+    <!-- Zoom-In Add -->
+    <text x="782" y="466" font-size="15" font-weight="700" fill="#EA580C">⊕</text>
+
+    <!-- Zoom-In Output -->
+    <text x="960" y="446" font-size="11" font-weight="700" fill="#9A3412">Clean-Channel Dead-Zone</text>
+    <text x="960" y="464" font-size="9.5" fill="#475569">0 gradient when r_c ≤ τ_w, ‖A_c‖ ≤ τ_a m_l</text>
+    <text x="960" y="481" font-size="9.5" fill="#C2410C" font-weight="600">Fixes Annihilation &amp; Explosion</text>
+  </g>
+
+  <!-- COMPACT LEGEND BOX (SciDraw Best Practice) -->
+  <g id="layer-legend" font-size="9" fill="#334155">
+    <rect x="24" y="352" width="130" height="186" rx="8" fill="#F8FAFC" stroke="#CBD5E0" stroke-width="1.2"/>
+    <text x="89" y="372" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">LEGEND</text>
+    <rect x="36" y="384" width="16" height="12" rx="2" fill="#F1F5F9" stroke="#64748B" stroke-dasharray="3,2"/>
+    <text x="58" y="394" text-anchor="start">Frozen (θ₀)</text>
+    <rect x="36" y="406" width="16" height="12" rx="2" fill="#EFF6FF" stroke="#2563EB"/>
+    <text x="58" y="416" text-anchor="start">Trainable (θ)</text>
+    <rect x="36" y="428" width="16" height="12" rx="2" fill="#FFF7ED" stroke="#EA580C"/>
+    <text x="58" y="438" text-anchor="start">Proposed Novel</text>
+    <rect x="36" y="450" width="16" height="12" rx="2" fill="#FDF2F8" stroke="#DB2777"/>
+    <text x="58" y="460" text-anchor="start">FP32 Anchor</text>
+    <rect x="36" y="472" width="16" height="12" rx="2" fill="#DCFCE7" stroke="#16A34A"/>
+    <text x="58" y="482" text-anchor="start">Edge Deploy</text>
+    <line x1="36" y1="502" x2="52" y2="502" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="58" y="505" text-anchor="start">Data Flow</text>
+    <line x1="36" y1="522" x2="52" y2="522" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="58" y="525" text-anchor="start">Loss / Grad</text>
+  </g>
+</svg>
