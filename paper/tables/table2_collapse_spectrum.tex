@@ -1,6 +1,7 @@
 \begin{table*}[t]
 \centering
-\footnotesize
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
 \setlength{\tabcolsep}{0pt}
 \caption{Bidirectional 4-bit collapse spectrum across six crowd-counting architectures (0.225M to 86.0M parameters, CNN and ViT). Lightweight BN+Softplus and ViT-EBC suffer count annihilation ($\mathrm{MRR} \to 0.001\text{--}0.081$), whereas unnormalized VGG+ReLU models suffer background over-counting ($\mathrm{MRR} = 1.115\text{--}1.385$).}
 \label{tab:collapse_spectrum}

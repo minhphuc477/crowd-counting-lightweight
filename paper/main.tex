@@ -6,10 +6,21 @@
 \usepackage{multirow}
 \usepackage{xcolor}
 \usepackage{microtype}
+\usepackage{etoolbox}
 \usepackage{placeins}
+\apptocmd{\thebibliography}{\scriptsize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}{}{}
+\renewcommand{\baselinestretch}{0.96}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 \raggedbottom
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{1pt}
+\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
 
 \begin{document}
 
@@ -40,7 +51,7 @@ To answer RQ1, Section~\ref{sec:diagnosis} introduces directional collapse metri
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_architecture_hero.pdf}
+\includegraphics[width=0.84\textwidth]{figures/fig_architecture_hero.pdf}
 \caption{Overview of the architecture-agnostic \textbf{Q-Ready} conditioning framework and quantized deployment pipeline. (a) Two-stage workflow applicable to any pretrained crowd counter $f_\theta$ (CNN: BN/ReLU or ViT: LN) with 8-bit first/last layers and 4-bit body layers: Stage~1 conditions $f_\theta$ in FP32 (train only) against a frozen teacher $f_{\theta_0}$ and dual outlier hinges; Stage~2 deploys the single bit-agnostic FP32 checkpoint $\theta^*$ with zero extra inference cost via either Zero-Retrain PTQ or Fast LSQ-QAT to W4A4 Bit-Packed (118\,KB) or W4A8 Edge NPU (100\% NPU). (b) BN-Folded Weight Crest Hinge ($\mathcal{L}_w$) suppresses per-channel crest spikes $\max|W_{\text{eff}}|/\mathrm{RMS}(W_{\text{eff}})$ above $\tau_w$ via ReLU and Smooth-L1. (c) Median-Normalized Activation Hinge ($\mathcal{L}_a$) suppresses channel ($\max_{HW}|A_l|/m_l - \tau_a$) and spatial ($|A_l|/(\tau_a m_l) - 1$) outliers relative to each layer's channel-peak median $m_l$. (d) Measure-Preserving Anchor ($\mathcal{L}_{\text{anc}}$) aligns global count, $16\times 16$ regional integrals (in the Anscombe domain), and variance-normalized pixel MSE against $\hat{Y}_0$ without ground-truth labels.}
 \label{fig:architecture_hero}
 \end{figure*}
@@ -99,7 +110,7 @@ At W8A8, every architecture matches FP32 within $\mathrm{MRR} \in [0.99, 1.01]$,
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig1_collapse_spectrum.pdf}
+\includegraphics[width=0.76\columnwidth]{figures/fig1_collapse_spectrum.pdf}
 \caption{Mass Retention Ratio (MRR) from FP32 down to W4A4 across four representative architectures. BN+Softplus (MV4-S QNRF) and ViT-EBC (CLIP-EBC ViT-B/16 NWPU) collapse toward zero, whereas unnormalized VGG+ReLU models (BL QNRF, CSRNet SHA) systematically over-count.}
 \label{fig:collapse_spectrum}
 \end{figure}
@@ -125,7 +136,7 @@ Applying Eq.~\eqref{eq:causal_rescale} to channel $c=0$ of the regression head (
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig2_causal_reinjection.pdf}
+\includegraphics[width=0.76\columnwidth]{figures/fig2_causal_reinjection.pdf}
 \caption{Causal intervention via FP32-invariant outlier injection on BL UCF-QNRF ($n=334$). Rescaling one channel by $\alpha$ across ReLU holds FP32 MAE strictly constant ($\Delta\mathrm{FP32}=+0.000$) while driving W4A4 MAE and MRR upward on demand.}
 \label{fig:causal_reinjection}
 \end{figure}
@@ -185,8 +196,8 @@ We also diagnosed why blockwise PTQ reconstruction underperformed simple RTN on 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{figures/e5_annihilation_mv4_jhu.png}\\[4pt]
-\includegraphics[width=0.98\textwidth]{figures/e5_explosion_bl_qnrf.png}
+\includegraphics[width=0.78\textwidth]{figures/e5_annihilation_mv4_jhu.png}\\[2pt]
+\includegraphics[width=0.78\textwidth]{figures/e5_explosion_bl_qnrf.png}
 \caption{Same-protocol qualitative density maps across both 4-bit failure regimes. Top (JHU-CROWD++ test, MobileNetV4-S, GT$=299.0$, FP32$=264.1$): unconditioned W4A4 RTN annihilates the entire crowd to $0.1$; under identical 50-epoch W4A4 LSQ-QAT, Q-Ready recovers sharper density localization and closer count ($269.7$ vs.\ $258.4$ direct). Bottom (UCF-QNRF test, BL VGG19, GT$=413.0$, FP32$=417.8$): unconditioned W4A4 RTN explodes background mass to $740.1$, whereas 0-GT Q-Ready suppresses background artifacts and restores $449.8$ under the exact same W4A4 RTN quantizer.}
 \label{fig:qualitative_maps}
 \end{figure*}
@@ -203,7 +214,7 @@ To verify whether both hinges are necessary across opposite collapse regimes, Ta
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig4_sensitivity_tradeoff.pdf}
+\includegraphics[width=0.76\textwidth]{figures/fig4_sensitivity_tradeoff.pdf}
 \caption{Left: Hyperparameter sensitivity sweep on DM-Count UCF-QNRF W4A4 RTN confirming a smooth optimum at $(\tau=3.0, \lambda=1.5)$. Right: Empirical Complexity-Accuracy Trade-off comparing our bit-packed 118.12\,KB W4A4 MobileNetV4-S against FP32 and W4A8 baselines on JHU-CROWD++.}
 \label{fig:sensitivity_tradeoff}
 \end{figure*}
@@ -216,7 +227,6 @@ Table~\ref{tab:hardware_edge} validates real edge deployment via Qualcomm AI Hub
 
 To evaluate deployment resilience under real capture degradations, we measure mean corrupted MAE ($\mathrm{mCE}$), defined as the unweighted average MAE across five severity-3 CrowdCC~\cite{hasan2027crowdcc} corruptions (Gaussian Noise, Defocus Blur, Low-Light, JPEG Compression, and Fog) on JHU-CROWD++ ($n=200$ stratified) and UCF-QNRF ($n=334$). On JHU-CROWD++, Q-Ready W4A4 LSQ-QAT improves over direct W4A4 LSQ-QAT on clean scenes ($89.28$ vs.\ $104.37$), Defocus Blur ($186.27$ vs.\ $192.50$), and JPEG Compression ($147.00$ vs.\ $154.55$), while showing slightly higher overall $\mathrm{mCE}$ ($158.43$ vs.\ $153.44$; FP32 baseline $142.49$) due to higher sensitivity on synthetic Gaussian Noise and Low-Light; a similar pattern holds on UCF-QNRF (clean $107.59$ vs.\ $111.13$, Fog $131.97$ vs.\ $143.60$, overall $\mathrm{mCE}$ $195.21$ vs.\ $180.98$; FP32 baseline $167.78$). Taken together, Sections~\ref{sec:exp_external} through~\ref{sec:exp_hardware} close all three research questions: Q-Ready eliminates both opposite collapse regimes better than one-sided regularizers and translates into verified 100\% NPU acceleration, 118.12\,KB storage, and $61\times$ to $64\times$ energy reduction.
 
-\FloatBarrier
 \section{Limitations}
 \label{sec:limitations}
 Two algorithmic boundaries shape the scope of Q-Ready. First, while 0-GT label-free conditioning substantially improves 225K MobileNetV4-S over distill-only ($-70.5$ W4A8 and $-63.6$ W4A4 MAE on JHU++), reaching peak W4A4 accuracy ($94.08$ PTQ and $77.54$ LSQ-QAT) benefits from pairing Dual-Hinge with task supervision (Q-Ready+) because ultra-compact models sit close to their capacity ceiling. Second, on CLIP-EBC ViT-B/16, Q-Ready-KL recovers W4A8 ($97.86 \to 80.92$, $\mathrm{ZPR}=0.0\%$) at the expense of moderate FP32 drift ($43.64 \to 52.55$), whereas W4A4 PTQ across LayerNorm+GELU MLPs remains collapsed ($385.96$) without online rotations or QAT.
