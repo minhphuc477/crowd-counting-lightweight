@@ -34,10 +34,10 @@ from models import build_model as build_p2pnet  # noqa: E402
 from probe_mpq_path import disable_inplace_activations  # noqa: E402
 from probe_quantization import fold_conv_bn_in_place  # noqa: E402
 from run_milestone_b_diagnosis import apply_rtn_inplace, load_manifest, xray_outliers  # noqa: E402
+from convert_qready_universal import KURELoss  # noqa: E402
 from rmr_v3.losses.quant_ablation_losses import (  # noqa: E402
     DualHingeAblationLoss,
-    KUREAblationLoss,
-    TWEOActivationLoss,
+    TWEODirectActSuppressionLoss,
 )
 
 
@@ -180,9 +180,9 @@ def condition_p2pnet(
     if mode == "qready":
         reg = DualHingeAblationLoss(model, enable_w=True, enable_a=True, lambda_w=1.5, lambda_a=1.5, tau_w=3.0, tau_a=3.0).to(device)
     elif mode == "kure":
-        reg = KUREAblationLoss(model, lambda_kure=1.0, target_kurt=1.8).to(device)
+        reg = KURELoss(model, lambda_kure=1.0).to(device)
     elif mode == "tweo":
-        reg = TWEOActivationLoss(model, lambda_tweo=0.01, tau_abs=3.0, p=4.0).to(device)
+        reg = TWEODirectActSuppressionLoss(model, lambda_tweo=0.01, tau_abs=3.0, p=4.0).to(device)
     else:
         raise ValueError(mode)
 
