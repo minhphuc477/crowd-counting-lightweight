@@ -1,247 +1,285 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 640" width="1160" height="640" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 680" width="1240" height="680" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#222222"/>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1E293B"/>
     </marker>
-    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D9534F"/>
+    <marker id="arr-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B"/>
     </marker>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2E75B6"/>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C2410C"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D4ED8"/>
     </marker>
 
-    <!-- Reusable 3-card stacked feature map (green / gray / blue / pink / yellow) -->
-    <g id="fm-green">
-      <rect x="0" y="0" width="24" height="24" rx="2" fill="#E2F0D9" stroke="#548235" stroke-width="1"/>
-      <rect x="5" y="5" width="24" height="24" rx="2" fill="#C5E0B4" stroke="#548235" stroke-width="1"/>
-      <rect x="10" y="10" width="24" height="24" rx="2" fill="#A9D18E" stroke="#548235" stroke-width="1"/>
+    <!-- 3-card stacked feature map icons -->
+    <g id="fm-in">
+      <rect x="0" y="0" width="28" height="28" rx="3" fill="#E2F0D9" stroke="#4D7C0F" stroke-width="1.1"/>
+      <rect x="6" y="6" width="28" height="28" rx="3" fill="#C5E0B4" stroke="#4D7C0F" stroke-width="1.1"/>
+      <rect x="12" y="12" width="28" height="28" rx="3" fill="#A9D18E" stroke="#4D7C0F" stroke-width="1.1"/>
     </g>
     <g id="fm-gray">
-      <rect x="0" y="0" width="24" height="24" rx="2" fill="#F2F2F2" stroke="#7F7F7F" stroke-width="1"/>
-      <rect x="5" y="5" width="24" height="24" rx="2" fill="#E6E6E6" stroke="#7F7F7F" stroke-width="1"/>
-      <rect x="10" y="10" width="24" height="24" rx="2" fill="#D9D9D9" stroke="#7F7F7F" stroke-width="1"/>
+      <rect x="0" y="0" width="28" height="28" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="1.1"/>
+      <rect x="6" y="6" width="28" height="28" rx="3" fill="#E2E8F0" stroke="#64748B" stroke-width="1.1"/>
+      <rect x="12" y="12" width="28" height="28" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="1.1"/>
     </g>
     <g id="fm-blue">
-      <rect x="0" y="0" width="24" height="24" rx="2" fill="#EBF3FA" stroke="#2E75B6" stroke-width="1"/>
-      <rect x="5" y="5" width="24" height="24" rx="2" fill="#D6E6F4" stroke="#2E75B6" stroke-width="1"/>
-      <rect x="10" y="10" width="24" height="24" rx="2" fill="#BDD7EE" stroke="#2E75B6" stroke-width="1"/>
+      <rect x="0" y="0" width="28" height="28" rx="3" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.1"/>
+      <rect x="6" y="6" width="28" height="28" rx="3" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.1"/>
+      <rect x="12" y="12" width="28" height="28" rx="3" fill="#BFDBFE" stroke="#2563EB" stroke-width="1.1"/>
     </g>
-    <g id="fm-pink">
-      <rect x="0" y="0" width="24" height="24" rx="2" fill="#FBE5D6" stroke="#C55A11" stroke-width="1"/>
-      <rect x="5" y="5" width="24" height="24" rx="2" fill="#F8CBAD" stroke="#C55A11" stroke-width="1"/>
-      <rect x="10" y="10" width="24" height="24" rx="2" fill="#F4B183" stroke="#C55A11" stroke-width="1"/>
-    </g>
-    <g id="fm-purple">
-      <rect x="0" y="0" width="24" height="24" rx="2" fill="#EDE7F6" stroke="#7030A0" stroke-width="1"/>
-      <rect x="5" y="5" width="24" height="24" rx="2" fill="#D9CCE8" stroke="#7030A0" stroke-width="1"/>
-      <rect x="10" y="10" width="24" height="24" rx="2" fill="#C5B0DC" stroke="#7030A0" stroke-width="1"/>
+    <g id="fm-sand">
+      <rect x="0" y="0" width="28" height="28" rx="3" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.1"/>
+      <rect x="6" y="6" width="28" height="28" rx="3" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.1"/>
+      <rect x="12" y="12" width="28" height="28" rx="3" fill="#FED7AA" stroke="#C2410C" stroke-width="1.1"/>
     </g>
   </defs>
 
-  <!-- BACKGROUND -->
-  <rect x="0" y="0" width="1160" height="640" fill="#FFFFFF"/>
+  <!-- PURE WHITE BACKGROUND -->
+  <rect x="0" y="0" width="1240" height="680" fill="#FFFFFF"/>
 
-  <!-- OUTER MAIN CONTAINER (a) -->
-  <rect x="16" y="14" width="1028" height="392" rx="14" fill="#FFFFFF" stroke="#444444" stroke-width="1.2" stroke-dasharray="6,4"/>
-  <text x="30" y="34" font-size="12" font-weight="700" fill="#111111">(a) Q-Ready Outlier Conditioning and 4-Bit Edge Deployment Framework</text>
+  <!-- ================================================================ -->
+  <!-- PANEL (a): MAIN ARCHITECTURE & CONDITIONING FLOW                 -->
+  <!-- ================================================================ -->
+  <rect x="18" y="16" width="1096" height="404" rx="14" fill="#FFFFFF" stroke="#475569" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="36" y="40" font-size="13.5" font-weight="700" fill="#0F172A">(a) Q-Ready Architecture: Multi-Scale Crowd Counter Conditioning &amp; 4-Bit Edge Deployment</text>
 
-  <!-- INNER SHADED SUB-REGIONS (CVPR blush + ice-blue) -->
-  <rect x="180" y="48" width="380" height="342" rx="8" fill="#FDECEC" stroke="none"/>
-  <rect x="560" y="48" width="275" height="342" rx="8" fill="#EAF3FC" stroke="none"/>
-  <text x="370" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#333333">Backbone &amp; Neck Conditioning</text>
-  <text x="697" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#333333">Anchor &amp; Dual-Hinge</text>
+  <!-- Subtle Shaded Sub-Regions -->
+  <rect x="136" y="54" width="546" height="350" rx="10" fill="#FDF8F6" stroke="none"/>
+  <rect x="694" y="54" width="222" height="350" rx="10" fill="#F4F8FD" stroke="none"/>
+  <rect x="928" y="54" width="172" height="350" rx="10" fill="#F3FAF5" stroke="none"/>
 
-  <!-- RIGHT-HAND VERTICAL LEGEND (CVPR style) -->
-  <rect x="1056" y="14" width="90" height="392" rx="14" fill="#FFFFFF" stroke="#777777" stroke-width="1.1" stroke-dasharray="5,4"/>
-  <g text-anchor="middle" font-size="9.5" fill="#333333">
-    <circle cx="1101" cy="64" r="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.1"/>
-    <text x="1101" y="68" font-size="13" font-weight="700">+</text>
-    <text x="1101" y="88">Addition</text>
+  <text x="409" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Crowd Counter (MobileNetV4-S / VGG / ViT)</text>
+  <text x="805" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">Conditioning Losses</text>
+  <text x="1014" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">4-Bit Edge Target</text>
 
-    <circle cx="1101" cy="134" r="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.1"/>
-    <text x="1101" y="138" font-size="12" font-weight="700">÷</text>
-    <text x="1101" y="158">Normalize</text>
+  <!-- RIGHT-HAND LEGEND STRIP -->
+  <rect x="1126" y="16" width="98" height="404" rx="14" fill="#FAFAFA" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="5,4"/>
+  <g text-anchor="middle" font-size="10.5" fill="#334155">
+    <text x="1175" y="42" font-size="11" font-weight="700" fill="#0F172A">LEGEND</text>
 
-    <circle cx="1101" cy="204" r="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.1"/>
-    <text x="1101" y="208" font-size="12" font-weight="700">⊙</text>
-    <text x="1101" y="228">BN-Fold</text>
+    <circle cx="1175" cy="82" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+    <text x="1175" y="86" font-size="14" font-weight="700">+</text>
+    <text x="1175" y="106">Sum</text>
 
-    <line x1="1083" y1="274" x2="1119" y2="274" stroke="#222222" stroke-width="1.3" marker-end="url(#arr)"/>
-    <text x="1101" y="294">Data Flow</text>
+    <circle cx="1175" cy="148" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+    <text x="1175" y="152" font-size="13" font-weight="700">÷</text>
+    <text x="1175" y="172">Med. Norm</text>
 
-    <line x1="1083" y1="342" x2="1119" y2="342" stroke="#D9534F" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-r)"/>
-    <text x="1101" y="362">Loss / Hook</text>
+    <circle cx="1175" cy="214" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+    <text x="1175" y="218" font-size="13" font-weight="700">⊙</text>
+    <text x="1175" y="238">BN-Fold</text>
+
+    <rect x="1159" y="266" width="32" height="16" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-dasharray="3,2"/>
+    <text x="1175" y="298">Frozen θ<tspan baseline-shift="sub" font-size="75%">0</tspan></text>
+
+    <line x1="1155" y1="330" x2="1195" y2="330" stroke="#1E293B" stroke-width="1.4" marker-end="url(#arr)"/>
+    <text x="1175" y="348">Data Flow</text>
+
+    <line x1="1155" y1="378" x2="1195" y2="378" stroke="#C2410C" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-r)"/>
+    <text x="1175" y="396">Loss / Hook</text>
   </g>
 
-  <!-- TOP TRACK: FROZEN FP32 TEACHER (y = 140) -->
-  <use href="#fm-green" x="34" y="122"/>
-  <text x="51" y="170" text-anchor="middle" font-size="9" fill="#444444">X (3×H×W)</text>
+  <!-- INPUT IMAGE -->
+  <use href="#fm-in" x="48" y="206"/>
+  <text x="68" y="264" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F172A">Input X</text>
+  <text x="68" y="278" text-anchor="middle" font-size="9.5" fill="#64748B">3 × H × W</text>
 
-  <!-- Vertical pill blocks: Frozen Teacher -->
-  <g stroke="#555555" stroke-width="1.1">
-    <rect x="108" y="106" width="26" height="68" rx="5" fill="#F2F2F2" stroke-dasharray="3,2"/>
-    <rect x="208" y="106" width="28" height="68" rx="5" fill="#F2F2F2" stroke-dasharray="3,2"/>
-    <rect x="304" y="106" width="28" height="68" rx="5" fill="#F2F2F2" stroke-dasharray="3,2"/>
-    <rect x="404" y="106" width="28" height="68" rx="5" fill="#F2F2F2" stroke-dasharray="3,2"/>
+  <!-- ================================================================ -->
+  <!-- TOP TRACK: FROZEN FP32 REFERENCE (y = 142)                       -->
+  <!-- ================================================================ -->
+  <g stroke="#64748B" stroke-width="1.2" stroke-dasharray="4,3" fill="#F1F5F9">
+    <rect x="164" y="108" width="124" height="68" rx="8"/>
+    <rect x="334" y="108" width="114" height="68" rx="8"/>
+    <rect x="494" y="108" width="106" height="68" rx="8"/>
   </g>
-  <g font-size="10" fill="#444444" text-anchor="middle">
-    <text x="121" y="140" transform="rotate(-90 121 140)">Stem</text>
-    <text x="222" y="140" transform="rotate(-90 222 140)">Encoder θ₀</text>
-    <text x="318" y="140" transform="rotate(-90 318 140)">FPN / Neck</text>
-    <text x="418" y="140" transform="rotate(-90 418 140)">Head</text>
-  </g>
-  <use href="#fm-gray" x="488" y="122"/>
-  <text x="505" y="170" text-anchor="middle" font-size="9.5" font-style="italic" fill="#444444">Y₀</text>
+  <g text-anchor="middle" fill="#475569">
+    <text x="226" y="137" font-size="11.5" font-weight="700">Frozen Backbone</text>
+    <text x="226" y="154" font-size="9.5" fill="#64748B">Original θ<tspan baseline-shift="sub" font-size="75%">0</tspan></text>
 
-  <!-- BOTTOM TRACK: TRAINABLE CONDITIONED STUDENT (y = 290) -->
-  <use href="#fm-gray" x="34" y="272"/>
-  <text x="51" y="320" text-anchor="middle" font-size="9" fill="#444444">X (3×H×W)</text>
+    <text x="391" y="137" font-size="11.5" font-weight="700">Frozen Neck</text>
+    <text x="391" y="154" font-size="9.5" fill="#64748B">C4 / C8 / C16</text>
 
-  <!-- Vertical pill blocks: Trainable Student -->
-  <g stroke="#333333" stroke-width="1.1">
-    <rect x="108" y="256" width="26" height="68" rx="5" fill="#D9EAD3"/>
-    <rect x="208" y="256" width="28" height="68" rx="5" fill="#FFF2CC"/>
-    <rect x="304" y="256" width="28" height="68" rx="5" fill="#CFE2F3"/>
-    <rect x="404" y="256" width="28" height="68" rx="5" fill="#E1D5E7"/>
+    <text x="547" y="137" font-size="11.5" font-weight="700">Frozen Head</text>
+    <text x="547" y="154" font-size="9.5" fill="#64748B">FP32 Map Ŷ<tspan baseline-shift="sub" font-size="75%">0</tspan></text>
   </g>
-  <g font-size="10" fill="#111111" text-anchor="middle">
-    <text x="121" y="290" transform="rotate(-90 121 290)">Stem</text>
-    <text x="222" y="290" transform="rotate(-90 222 290)">Encoder θ</text>
-    <text x="318" y="290" transform="rotate(-90 318 290)">FPN / Neck</text>
-    <text x="418" y="290" transform="rotate(-90 418 290)">Head</text>
-  </g>
-  <use href="#fm-blue" x="488" y="272"/>
-  <text x="505" y="320" text-anchor="middle" font-size="9.5" font-style="italic" fill="#111111">Y</text>
 
-  <!-- ANCHOR & DUAL-HINGE BLOCKS (inside ice-blue region) -->
-  <g stroke="#333333" stroke-width="1.1">
-    <rect x="608" y="106" width="32" height="68" rx="5" fill="#FCE5CD"/>
-    <rect x="608" y="256" width="32" height="68" rx="5" fill="#F4CCCC"/>
-    <rect x="708" y="182" width="30" height="68" rx="5" fill="#FFF2CC"/>
-  </g>
-  <g font-size="9.5" fill="#111111" text-anchor="middle">
-    <text x="624" y="140" transform="rotate(-90 624 140)">Anchor</text>
-    <text x="624" y="290" transform="rotate(-90 624 290)">Dual-Hinge</text>
-    <text x="723" y="216" transform="rotate(-90 723 216)">Q-Ready</text>
-  </g>
-  <circle cx="674" cy="216" r="8" fill="#FFFFFF" stroke="#222222" stroke-width="1.1"/>
-  <text x="674" y="220" text-anchor="middle" font-size="12" font-weight="700">+</text>
+  <!-- ================================================================ -->
+  <!-- BOTTOM TRACK: CONDITIONED STUDENT (y = 296)                      -->
+  <!-- ================================================================ -->
+  <!-- Backbone: MV4-S (C4, C8, C16) -->
+  <rect x="164" y="256" width="124" height="82" rx="8" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.4"/>
+  <text x="226" y="284" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">MV4-Conv-S</text>
+  <text x="226" y="301" text-anchor="middle" font-size="9.5" fill="#475569">BN-Folded W<tspan baseline-shift="sub" font-size="75%">eff</tspan></text>
+  <text x="226" y="318" text-anchor="middle" font-size="9" fill="#9A3412">C4, C8, C16</text>
 
-  <!-- DEPLOYMENT BLOCKS (Right side of panel a) -->
-  <g stroke="#333333" stroke-width="1.1">
-    <rect x="876" y="116" width="28" height="64" rx="5" fill="#D9EAD3"/>
-    <rect x="876" y="256" width="28" height="64" rx="5" fill="#CFE2F3"/>
-  </g>
-  <g font-size="9.5" fill="#111111" text-anchor="middle">
-    <text x="890" y="148" transform="rotate(-90 890 148)">W4A8</text>
-    <text x="890" y="288" transform="rotate(-90 890 288)">W4A4</text>
-  </g>
-  <use href="#fm-purple" x="954" y="130"/>
-  <text x="971" y="178" text-anchor="middle" font-size="9" fill="#333333">NPU (1.32 ms)</text>
-  <use href="#fm-pink" x="954" y="270"/>
-  <text x="971" y="318" text-anchor="middle" font-size="9" fill="#333333">118 KB / LSQ</text>
+  <!-- Neck: PlainFPN / HDC-Lite (w=48, GN) -->
+  <rect x="334" y="256" width="114" height="82" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="391" y="284" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">FPN / HDC</text>
+  <text x="391" y="301" text-anchor="middle" font-size="9.5" fill="#475569">width=48, GN(8)</text>
+  <text x="391" y="318" text-anchor="middle" font-size="9" fill="#1D4ED8">P4: 48×H/4</text>
 
-  <!-- ARROWS IN PANEL (a) -->
-  <g fill="none" stroke="#222222" stroke-width="1.2">
+  <!-- Head: FineMeasureHead (4ch Softplus + PixelShuffle(2)) -->
+  <rect x="494" y="256" width="106" height="82" rx="8" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.4"/>
+  <text x="547" y="284" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">FineHead</text>
+  <text x="547" y="301" text-anchor="middle" font-size="9.5" fill="#475569">4ch Softplus</text>
+  <text x="547" y="318" text-anchor="middle" font-size="9" fill="#6B21A8">PS(2) → Ŷ</text>
+
+  <!-- Output Density Map Y -->
+  <use href="#fm-blue" x="626" y="276"/>
+  <text x="646" y="330" text-anchor="middle" font-size="10" font-style="italic" font-weight="700" fill="#0F172A">Ŷ (1×H/2)</text>
+
+  <!-- ================================================================ -->
+  <!-- LOSSES COLUMN (inside ice-blue region)                           -->
+  <!-- ================================================================ -->
+  <rect x="716" y="108" width="142" height="68" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+  <text x="787" y="137" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">FP32 Anchor</text>
+  <text x="787" y="155" text-anchor="middle" font-size="10" font-style="italic" fill="#1D4ED8">L<tspan baseline-shift="sub" font-size="75%">anchor</tspan>(Ŷ, Ŷ<tspan baseline-shift="sub" font-size="75%">0</tspan>)</text>
+
+  <rect x="716" y="262" width="142" height="70" rx="8" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.6"/>
+  <text x="787" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9A3412">Dual-Hinge</text>
+  <text x="787" y="310" text-anchor="middle" font-size="10" font-style="italic" fill="#C2410C">λ<tspan baseline-shift="sub" font-size="75%">w</tspan>L<tspan baseline-shift="sub" font-size="75%">W</tspan> + λ<tspan baseline-shift="sub" font-size="75%">a</tspan>L<tspan baseline-shift="sub" font-size="75%">A</tspan></text>
+
+  <circle cx="892" cy="218" r="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+  <text x="892" y="223" text-anchor="middle" font-size="15" font-weight="700">+</text>
+
+  <!-- ================================================================ -->
+  <!-- DEPLOYMENT COLUMN (inside soft-green region)                     -->
+  <!-- ================================================================ -->
+  <rect x="942" y="182" width="144" height="72" rx="8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
+  <text x="1014" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14532D">Q-Ready FP32</text>
+  <text x="1014" y="230" text-anchor="middle" font-size="9.5" fill="#166534">0 Extra Params/FLOPs</text>
+
+  <rect x="942" y="96" width="144" height="54" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"/>
+  <text x="1014" y="119" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532D">W4A8 NPU</text>
+  <text x="1014" y="136" text-anchor="middle" font-size="9.5" fill="#475569">1.32 ms / 757 FPS</text>
+
+  <rect x="942" y="286" width="144" height="60" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"/>
+  <text x="1014" y="311" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532D">W4A4 / LSQ</text>
+  <text x="1014" y="328" text-anchor="middle" font-size="9.5" fill="#475569">118.1 KB Bit-Packed</text>
+
+  <!-- ================================================================ -->
+  <!-- CLEAN ORTHOGONAL CONNECTORS IN PANEL (a)                         -->
+  <!-- ================================================================ -->
+  <g fill="none" stroke-width="1.4">
+    <!-- Input split -->
+    <path d="M 90 226 L 112 226 Q 120 226 120 218 L 120 150 Q 120 142 128 142 L 160 142" stroke="#64748B" marker-end="url(#arr-m)"/>
+    <path d="M 90 226 L 112 226 Q 120 226 120 234 L 120 289 Q 120 297 128 297 L 160 297" stroke="#1E293B" marker-end="url(#arr)"/>
+
     <!-- Top track -->
-    <path d="M 70 140 L 105 140" marker-end="url(#arr)"/>
-    <path d="M 134 140 L 205 140" marker-end="url(#arr)"/>
-    <path d="M 236 140 L 301 140" marker-end="url(#arr)"/>
-    <path d="M 332 140 L 401 140" marker-end="url(#arr)"/>
-    <path d="M 432 140 L 485 140" marker-end="url(#arr)"/>
-    <path d="M 526 140 L 605 140" stroke="#2E75B6" stroke-dasharray="4,3" marker-end="url(#arr-b)"/>
+    <path d="M 288 142 L 330 142" stroke="#64748B" marker-end="url(#arr-m)"/>
+    <path d="M 448 142 L 490 142" stroke="#64748B" marker-end="url(#arr-m)"/>
+    <path d="M 600 142 L 712 142" stroke="#1D4ED8" stroke-dasharray="4,3" marker-end="url(#arr-b)"/>
 
     <!-- Bottom track -->
-    <path d="M 70 290 L 105 290" marker-end="url(#arr)"/>
-    <path d="M 134 290 L 205 290" marker-end="url(#arr)"/>
-    <path d="M 236 290 L 301 290" marker-end="url(#arr)"/>
-    <path d="M 332 290 L 401 290" marker-end="url(#arr)"/>
-    <path d="M 432 290 L 485 290" marker-end="url(#arr)"/>
+    <path d="M 288 297 L 330 297" stroke="#1E293B" marker-end="url(#arr)"/>
+    <path d="M 448 297 L 490 297" stroke="#1E293B" marker-end="url(#arr)"/>
+    <path d="M 600 297 L 622 297" stroke="#1E293B" marker-end="url(#arr)"/>
 
-    <!-- Y up to Anchor -->
-    <path d="M 505 268 L 505 204 L 584 204 L 584 156 L 605 156" stroke="#2E75B6" stroke-dasharray="4,3" marker-end="url(#arr-b)"/>
-    <!-- Hooks from Student to Dual-Hinge -->
-    <path d="M 222 326 L 222 356 L 624 356 L 624 328" stroke="#D9534F" stroke-dasharray="4,3" marker-end="url(#arr-r)"/>
-    <path d="M 318 326 L 318 356" stroke="#D9534F" stroke-dasharray="4,3"/>
+    <!-- Y up to FP32 Anchor -->
+    <path d="M 646 272 L 646 210 Q 646 202 654 202 L 779 202 Q 787 202 787 194 L 787 180" stroke="#1D4ED8" stroke-dasharray="4,3" marker-end="url(#arr-b)"/>
 
-    <!-- Losses to Sum -> Q-Ready -> Deploy -->
-    <path d="M 640 140 L 674 140 L 674 205" stroke="#2E75B6" marker-end="url(#arr-b)"/>
-    <path d="M 640 290 L 674 290 L 674 227" stroke="#D9534F" marker-end="url(#arr-r)"/>
-    <path d="M 682 216 L 705 216" marker-end="url(#arr)"/>
-    <path d="M 738 216 L 800 216 L 800 148 L 873 148" marker-end="url(#arr)"/>
-    <path d="M 800 216 L 800 288 L 873 288" marker-end="url(#arr)"/>
-    <path d="M 904 148 L 951 148" marker-end="url(#arr)"/>
-    <path d="M 904 288 L 951 288" marker-end="url(#arr)"/>
+    <!-- Hooks from MV4 & FPN to Dual-Hinge -->
+    <path d="M 226 338 L 226 368 Q 226 376 234 376 L 779 376 Q 787 376 787 368 L 787 336" stroke="#C2410C" stroke-dasharray="4,3" marker-end="url(#arr-r)"/>
+    <path d="M 391 338 L 391 368 Q 391 376 399 376" stroke="#C2410C" stroke-dasharray="4,3"/>
+
+    <!-- Losses to Sum -> Q-Ready -> Targets -->
+    <path d="M 858 142 L 884 142 Q 892 142 892 150 L 892 201" stroke="#1D4ED8" marker-end="url(#arr-b)"/>
+    <path d="M 858 297 L 884 297 Q 892 297 892 289 L 892 235" stroke="#C2410C" marker-end="url(#arr-r)"/>
+    <path d="M 905 218 L 938 218" stroke="#1E293B" stroke-width="1.6" marker-end="url(#arr)"/>
+    <path d="M 1014 182 L 1014 154" stroke="#15803D" marker-end="url(#arr)"/>
+    <path d="M 1014 254 L 1014 282" stroke="#15803D" marker-end="url(#arr)"/>
   </g>
 
-  <!-- BOTTOM 3-COLUMN MODULE PANELS (b), (c), (d) -->
-  <!-- (b) Weight Crest Hinge -->
-  <text x="20" y="432" font-size="11.5" font-weight="700" fill="#111111">(b) Weight Crest Hinge</text>
-  <rect x="16" y="442" width="358" height="182" rx="14" fill="#FFF7DB" stroke="#C8B46E" stroke-width="1.1" stroke-dasharray="5,4"/>
-  <use href="#fm-pink" x="34" y="514"/>
-  <text x="51" y="562" text-anchor="middle" font-size="9" font-style="italic" fill="#333333">W, γ, σ</text>
-  <circle cx="104" cy="532" r="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.1"/>
-  <text x="104" y="536" text-anchor="middle" font-size="12" font-weight="700">⊙</text>
-  <rect x="136" y="498" width="28" height="68" rx="5" fill="#E1D5E7" stroke="#444444" stroke-width="1.1"/>
-  <text x="150" y="532" text-anchor="middle" font-size="9.5" transform="rotate(-90 150 532)">Crest r<tspan baseline-shift="sub" font-size="75%">c</tspan></text>
-  <rect x="198" y="498" width="28" height="68" rx="5" fill="#F4CCCC" stroke="#444444" stroke-width="1.1"/>
-  <text x="212" y="532" text-anchor="middle" font-size="9.5" transform="rotate(-90 212 532)">Hinge τ<tspan baseline-shift="sub" font-size="75%">w</tspan></text>
-  <rect x="262" y="512" width="90" height="40" rx="6" fill="#FFFFFF" stroke="#444444" stroke-width="1.1"/>
-  <text x="307" y="536" text-anchor="middle" font-size="10.5" font-weight="700" font-style="italic">L<tspan baseline-shift="sub" font-size="75%">W</tspan></text>
-  <g fill="none" stroke="#222222" stroke-width="1.2">
-    <path d="M 70 532 L 93 532" marker-end="url(#arr)"/>
-    <path d="M 113 532 L 133 532" marker-end="url(#arr)"/>
-    <path d="M 164 532 L 195 532" marker-end="url(#arr)"/>
-    <path d="M 226 532 L 259 532" marker-end="url(#arr)"/>
+  <!-- ================================================================ -->
+  <!-- BOTTOM 3-COLUMN MODULE BREAKDOWN: (b), (c), (d)                  -->
+  <!-- ================================================================ -->
+
+  <!-- (b) BN-Folded Weight Crest Hinge -->
+  <text x="24" y="452" font-size="12.5" font-weight="700" fill="#0F172A">(b) BN-Folded Weight Crest Hinge</text>
+  <rect x="18" y="464" width="388" height="196" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <use href="#fm-sand" x="38" y="538"/>
+  <text x="58" y="594" text-anchor="middle" font-size="10" font-style="italic" fill="#334155">W, γ, σ</text>
+
+  <circle cx="116" cy="558" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="116" y="562" text-anchor="middle" font-size="13" font-weight="700">⊙</text>
+
+  <rect x="154" y="520" width="76" height="76" rx="7" fill="#FFFFFF" stroke="#B45309" stroke-width="1.2"/>
+  <text x="192" y="553" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">Crest r<tspan baseline-shift="sub" font-size="75%">c</tspan></text>
+  <text x="192" y="571" text-anchor="middle" font-size="9.5" font-style="italic" fill="#64748B">max / RMS</text>
+
+  <rect x="256" y="520" width="66" height="76" rx="7" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.3"/>
+  <text x="289" y="553" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9A3412">Hinge</text>
+  <text x="289" y="571" text-anchor="middle" font-size="9.5" font-style="italic" fill="#C2410C">r<tspan baseline-shift="sub" font-size="75%">c</tspan> − τ<tspan baseline-shift="sub" font-size="75%">w</tspan></text>
+
+  <rect x="344" y="538" width="46" height="40" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="367" y="563" text-anchor="middle" font-size="12" font-weight="700" font-style="italic">L<tspan baseline-shift="sub" font-size="75%">W</tspan></text>
+
+  <g fill="none" stroke="#1E293B" stroke-width="1.3">
+    <path d="M 80 558 L 101 558" marker-end="url(#arr)"/>
+    <path d="M 128 558 L 150 558" marker-end="url(#arr)"/>
+    <path d="M 230 558 L 252 558" marker-end="url(#arr)"/>
+    <path d="M 322 558 L 340 558" marker-end="url(#arr)"/>
   </g>
 
-  <!-- (c) Activation Outlier Hinge -->
-  <text x="398" y="432" font-size="11.5" font-weight="700" fill="#111111">(c) Activation Outlier Hinge</text>
-  <rect x="394" y="442" width="358" height="182" rx="14" fill="#E6E3F5" stroke="#9B92C4" stroke-width="1.1" stroke-dasharray="5,4"/>
-  <use href="#fm-blue" x="412" y="514"/>
-  <text x="429" y="562" text-anchor="middle" font-size="9" font-style="italic" fill="#333333">A<tspan baseline-shift="super" font-size="75%">(l)</tspan></text>
-  <rect x="478" y="470" width="26" height="52" rx="5" fill="#CFE2F3" stroke="#444444" stroke-width="1.1"/>
-  <text x="491" y="496" text-anchor="middle" font-size="9" transform="rotate(-90 491 496)">Max</text>
-  <rect x="478" y="542" width="26" height="52" rx="5" fill="#F2F2F2" stroke="#444444" stroke-width="1.1"/>
-  <text x="491" y="568" text-anchor="middle" font-size="9" transform="rotate(-90 491 568)">Median</text>
-  <circle cx="546" cy="532" r="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.1"/>
-  <text x="546" y="536" text-anchor="middle" font-size="12" font-weight="700">÷</text>
-  <rect x="582" y="498" width="28" height="68" rx="5" fill="#FCE5CD" stroke="#444444" stroke-width="1.1"/>
-  <text x="596" y="532" text-anchor="middle" font-size="9.5" transform="rotate(-90 596 532)">Hinge τ<tspan baseline-shift="sub" font-size="75%">a</tspan></text>
-  <rect x="644" y="512" width="88" height="40" rx="6" fill="#FFFFFF" stroke="#444444" stroke-width="1.1"/>
-  <text x="688" y="536" text-anchor="middle" font-size="10.5" font-weight="700" font-style="italic">L<tspan baseline-shift="sub" font-size="75%">A</tspan></text>
-  <g fill="none" stroke="#222222" stroke-width="1.2">
-    <path d="M 448 532 L 462 532 L 462 496 L 475 496" marker-end="url(#arr)"/>
-    <path d="M 462 532 L 462 568 L 475 568" marker-end="url(#arr)"/>
-    <path d="M 504 496 L 546 496 L 546 521" marker-end="url(#arr)"/>
-    <path d="M 504 568 L 546 568 L 546 543" marker-end="url(#arr)"/>
-    <path d="M 555 532 L 579 532" marker-end="url(#arr)"/>
-    <path d="M 610 532 L 641 532" marker-end="url(#arr)"/>
+  <!-- (c) Relative Activation Outlier Hinge -->
+  <text x="430" y="452" font-size="12.5" font-weight="700" fill="#0F172A">(c) Relative Activation Hinge</text>
+  <rect x="424" y="464" width="388" height="196" rx="14" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <use href="#fm-blue" x="444" y="538"/>
+  <text x="464" y="594" text-anchor="middle" font-size="10" font-style="italic" fill="#334155">A<tspan baseline-shift="super" font-size="75%">(l)</tspan></text>
+
+  <rect x="518" y="492" width="66" height="46" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="551" y="519" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Ch. Max</text>
+
+  <rect x="518" y="578" width="66" height="46" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.2"/>
+  <text x="551" y="605" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Median m<tspan baseline-shift="sub" font-size="75%">l</tspan></text>
+
+  <circle cx="622" cy="558" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="622" y="562" text-anchor="middle" font-size="13" font-weight="700">÷</text>
+
+  <rect x="658" y="520" width="70" height="76" rx="7" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.3"/>
+  <text x="693" y="553" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4C1D95">Hinge</text>
+  <text x="693" y="571" text-anchor="middle" font-size="9.5" font-style="italic" fill="#6D28D9">ratio − τ<tspan baseline-shift="sub" font-size="75%">a</tspan></text>
+
+  <rect x="750" y="538" width="46" height="40" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="773" y="563" text-anchor="middle" font-size="12" font-weight="700" font-style="italic">L<tspan baseline-shift="sub" font-size="75%">A</tspan></text>
+
+  <g fill="none" stroke="#1E293B" stroke-width="1.3">
+    <path d="M 486 558 L 502 558 L 502 515 L 514 515" marker-end="url(#arr)"/>
+    <path d="M 502 558 L 502 601 L 514 601" marker-end="url(#arr)"/>
+    <path d="M 584 515 L 622 515 L 622 543" marker-end="url(#arr)"/>
+    <path d="M 584 601 L 622 601 L 622 573" marker-end="url(#arr)"/>
+    <path d="M 634 558 L 654 558" marker-end="url(#arr)"/>
+    <path d="M 728 558 L 746 558" marker-end="url(#arr)"/>
   </g>
 
   <!-- (d) FP32 Measure Anchor -->
-  <text x="776" y="432" font-size="11.5" font-weight="700" fill="#111111">(d) FP32 Measure Anchor</text>
-  <rect x="772" y="442" width="374" height="182" rx="14" fill="#FCE8E6" stroke="#D49A95" stroke-width="1.1" stroke-dasharray="5,4"/>
-  <use href="#fm-blue" x="790" y="476"/>
-  <text x="807" y="520" text-anchor="middle" font-size="9" font-style="italic">Y</text>
-  <use href="#fm-gray" x="790" y="544"/>
-  <text x="807" y="588" text-anchor="middle" font-size="9" font-style="italic">Y₀</text>
-  <rect x="864" y="472" width="28" height="52" rx="5" fill="#D9EAD3" stroke="#444444" stroke-width="1.1"/>
-  <text x="878" y="498" text-anchor="middle" font-size="9" transform="rotate(-90 878 498)">Sum</text>
-  <rect x="864" y="542" width="28" height="52" rx="5" fill="#FFF2CC" stroke="#444444" stroke-width="1.1"/>
-  <text x="878" y="568" text-anchor="middle" font-size="9" transform="rotate(-90 878 568)">16×16</text>
-  <rect x="930" y="498" width="28" height="68" rx="5" fill="#CFE2F3" stroke="#444444" stroke-width="1.1"/>
-  <text x="944" y="532" text-anchor="middle" font-size="9" transform="rotate(-90 944 532)">Anscombe</text>
-  <circle cx="994" cy="532" r="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.1"/>
-  <text x="994" y="536" text-anchor="middle" font-size="12" font-weight="700">+</text>
-  <rect x="1028" y="512" width="96" height="40" rx="6" fill="#FFFFFF" stroke="#444444" stroke-width="1.1"/>
-  <text x="1076" y="536" text-anchor="middle" font-size="10.5" font-weight="700" font-style="italic">L<tspan baseline-shift="sub" font-size="75%">anchor</tspan></text>
-  <g fill="none" stroke="#222222" stroke-width="1.2">
-    <path d="M 826 498 L 861 498" marker-end="url(#arr)"/>
-    <path d="M 826 568 L 861 568" marker-end="url(#arr)"/>
-    <path d="M 892 498 L 912 498 L 912 522 L 927 522" marker-end="url(#arr)"/>
-    <path d="M 892 568 L 912 568 L 912 542 L 927 542" marker-end="url(#arr)"/>
-    <path d="M 958 532 L 983 532" marker-end="url(#arr)"/>
-    <path d="M 1003 532 L 1025 532" marker-end="url(#arr)"/>
+  <text x="836" y="452" font-size="12.5" font-weight="700" fill="#0F172A">(d) FP32 Measure Anchor</text>
+  <rect x="830" y="464" width="394" height="196" rx="14" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <use href="#fm-blue" x="850" y="492"/>
+  <text x="870" y="544" text-anchor="middle" font-size="10" font-style="italic" font-weight="700">Ŷ</text>
+  <use href="#fm-gray" x="850" y="574"/>
+  <text x="870" y="626" text-anchor="middle" font-size="10" font-style="italic" font-weight="700" fill="#475569">Ŷ<tspan baseline-shift="sub" font-size="75%">0</tspan></text>
+
+  <rect x="926" y="494" width="70" height="46" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.2"/>
+  <text x="961" y="521" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532D">Sum Ĉ</text>
+
+  <rect x="926" y="578" width="70" height="46" rx="6" fill="#FEF3C7" stroke="#B45309" stroke-width="1.2"/>
+  <text x="961" y="605" text-anchor="middle" font-size="10.5" font-weight="700" fill="#78350F">16×16 Grid</text>
+
+  <rect x="1024" y="520" width="84" height="76" rx="7" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.3"/>
+  <text x="1066" y="553" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A8A">Anscombe</text>
+  <text x="1066" y="571" text-anchor="middle" font-size="9.5" fill="#475569">L<tspan baseline-shift="sub" font-size="75%">2</tspan> + MSE</text>
+
+  <rect x="1132" y="538" width="74" height="40" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="1169" y="563" text-anchor="middle" font-size="11.5" font-weight="700" font-style="italic">L<tspan baseline-shift="sub" font-size="75%">anchor</tspan></text>
+
+  <g fill="none" stroke="#1E293B" stroke-width="1.3">
+    <path d="M 892 517 L 922 517" marker-end="url(#arr)"/>
+    <path d="M 892 601 L 922 601" marker-end="url(#arr)"/>
+    <path d="M 996 517 L 1010 517 L 1010 546 L 1020 546" marker-end="url(#arr)"/>
+    <path d="M 996 601 L 1010 601 L 1010 570 L 1020 570" marker-end="url(#arr)"/>
+    <path d="M 1108 558 L 1128 558" marker-end="url(#arr)"/>
   </g>
 </svg>
