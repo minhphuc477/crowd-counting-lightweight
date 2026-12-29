@@ -4,6 +4,7 @@
     "gt": 299.0,
     "fp32": 264.1,
     "orig_w4a4_rtn": 0.1,
+    "orig_w4a4_lsq": 258.4,
     "qready_w4a4_lsq": 269.7
   },
   "explosion": {

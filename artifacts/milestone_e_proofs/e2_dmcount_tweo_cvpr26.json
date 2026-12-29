@@ -1,0 +1,29 @@
+{
+  "crest_max": 29.16,
+  "act_max_med": 4.38,
+  "FP32": {
+    "MAE": 82.84,
+    "RMSE": 142.61,
+    "mean_pred": 714.75
+  },
+  "RTN": {
+    "W4A8": {
+      "MAE": 85.99,
+      "RMSE": 147.64,
+      "mean_pred": 708.84,
+      "dMAE": 3.15,
+      "dMAE_pct": 3.8,
+      "MRR": 0.9917,
+      "ZPR_pct": 0.0
+    },
+    "W4A4": {
+      "MAE": 115.73,
+      "RMSE": 170.03,
+      "mean_pred": 759.53,
+      "dMAE": 32.89,
+      "dMAE_pct": 39.7,
+      "MRR": 1.0627,
+      "ZPR_pct": 0.0
+    }
+  }
+}
