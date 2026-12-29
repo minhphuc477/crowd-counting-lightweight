@@ -59,7 +59,7 @@ def main():
     fold_conv_bn_in_place(m_lsq)
     wrap_model_lsq(m_lsq, w_bits=4, a_bits=4, keep_first_last_8bit=True)
     sd = torch.load("artifacts/milestone_d_plus2/lsq50_jhu_qready_s123/best_val_mae.pt", map_location="cpu", weights_only=True)
-    m_lsq.load_state_dict(sd["ema_model"] if isinstance(sd, dict) and "ema_model" in sd else sd, strict=True)
+    m_lsq.load_state_dict(sd["model"] if isinstance(sd, dict) and "model" in sd else sd, strict=True)
     m_lsq.to(dev).eval()
 
     test_ds = CrowdManifestDataset("data/jhu_test.jsonl", train=False, max_size=2048)
