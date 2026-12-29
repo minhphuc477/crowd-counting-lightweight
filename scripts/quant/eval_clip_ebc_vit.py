@@ -40,6 +40,19 @@ STD = (0.229, 0.224, 0.225)
 
 
 def load_clip_ebc_vit(device: torch.device) -> nn.Module:
+    cfg_dir = CLIP_EBC_DIR / "models" / "clip" / "_clip" / "configs"
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    img_cfg = {
+        "embed_dim": 512, "image_resolution": 224, "vision_layers": 12,
+        "vision_width": 768, "vision_patch_size": 16, "vision_heads": 12,
+    }
+    txt_cfg = {
+        "embed_dim": 512, "context_length": 77, "vocab_size": 49408,
+        "transformer_width": 512, "transformer_heads": 8, "transformer_layers": 12,
+    }
+    (cfg_dir / "clip_image_encoder_vit_b_16.json").write_text(json.dumps(img_cfg, indent=2), encoding="utf-8")
+    (cfg_dir / "clip_text_encoder_vit_b_16.json").write_text(json.dumps(txt_cfg, indent=2), encoding="utf-8")
+
     wdir = CLIP_EBC_DIR / "nwpu_weights" / "CLIP_EBC_ViT_B_16"
     cfg = json.loads((wdir / "config.json").read_text(encoding="utf-8"))
     model = get_model(
@@ -52,6 +65,7 @@ def load_clip_ebc_vit(device: torch.device) -> nn.Module:
         num_vpt=cfg["num_vpt"],
         vpt_drop=cfg["vpt_drop"],
         deep_vpt=cfg["deep_vpt"],
+        load_from_pretrained=False,
     )
     sd = {k.replace("model.", ""): v for k, v in load_file(str(wdir / "model.safetensors")).items()}
     model.load_state_dict(sd, strict=True)
