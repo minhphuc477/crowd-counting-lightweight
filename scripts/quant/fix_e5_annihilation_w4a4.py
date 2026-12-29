@@ -31,7 +31,7 @@ from probe_quantization import (  # noqa: E402
     wrap_model_for_ptq,
 )
 from probe_mpq_path import disable_inplace_activations, select_stratified_indices  # noqa: E402
-from train_lsq_qat import wrap_lsq_qat  # noqa: E402
+from train_lsq_qat import wrap_model_lsq  # noqa: E402
 
 
 def main():
@@ -54,7 +54,10 @@ def main():
     calibrate_model(w_rtn, calib_batches, dev)
 
     # True W4A4 Q-Ready LSQ-QAT
-    m_lsq = wrap_lsq_qat(m_qr, calib_batches, w_bits=4, a_bits=4, device=dev)
+    m_lsq = copy.deepcopy(m_qr).eval()
+    disable_inplace_activations(m_lsq)
+    fold_conv_bn_in_place(m_lsq)
+    wrap_model_lsq(m_lsq, w_bits=4, a_bits=4, keep_first_last_8bit=True)
     sd = torch.load("artifacts/milestone_d_plus2/lsq50_jhu_qready_s123/best_val_mae.pt", map_location="cpu", weights_only=True)
     m_lsq.load_state_dict(sd["ema_model"] if isinstance(sd, dict) and "ema_model" in sd else sd, strict=True)
     m_lsq.to(dev).eval()
