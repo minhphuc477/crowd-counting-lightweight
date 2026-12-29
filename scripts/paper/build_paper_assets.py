@@ -207,9 +207,10 @@ NWPU-val (500) & \textbf{{Q-Ready (0 GT)}} & \textbf{{77.67}} & -- & -- & -- & 8
     k_w48 = "W4A8_BRECQ+QDrop (old alpha>=0.65)"
     t6 = rf"""\begin{{table*}}[t]
 \centering
+\footnotesize
+\setlength{{\tabcolsep}}{{7pt}}
 \caption{{Symmetric 7-row component ablation across both failure regimes: BN+Softplus (JHU MV4, $n=1600$) and VGG+ReLU (DM-Count QNRF, $n=334$). Neither one-sided hinge suffices for both regimes; only \textbf{{Dual-Hinge Q-Ready}} wins on both.}}
 \label{{tab:ablation_symmetric}}
-\resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{l|rrr|rrr}}
 \toprule
 & \multicolumn{{3}}{{c|}}{{JHU++ MV4-S (BN+Softplus, PTQ)}} & \multicolumn{{3}}{{c}}{{DM-Count QNRF (VGG+ReLU, RTN)}} \\
@@ -223,7 +224,7 @@ KURE (NeurIPS'20) & {e2_k['FP32']['MAE']:.2f} & {e2_k[k_w48]['MAE']:.2f} & {e2_k
 TWEO (CVPR'26, Eq. 3) & {e2_t['FP32']['MAE']:.2f} & {e2_t[k_w48]['MAE']:.2f} & {e2_t[k_cle]['MAE']:.2f} & {e2_dm_t['FP32']['MAE']:.2f} & {e2_dm_t['RTN']['W4A8']['MAE']:.2f} & {e2_dm_t['RTN']['W4A4']['MAE']:.2f} \\
 \textbf{{Full Q-Ready (Ours)}} & \textbf{{71.84}} & \textbf{{79.28}} & \textbf{{94.08}} & \textbf{{{p1_dm['qready_tau30_lam15']['FP32']['MAE']:.2f}}} & 86.97 & \textbf{{{p1_dm['qready_tau30_lam15']['RTN']['W4A4']['MAE']:.2f}}} \\
 \bottomrule
-\end{{tabular}}}}
+\end{{tabular}}
 \end{{table*}}
 """
     (OUT_TAB / "table6_ablation.tex").write_text(t6, encoding="utf-8")
@@ -231,7 +232,7 @@ TWEO (CVPR'26, Eq. 3) & {e2_t['FP32']['MAE']:.2f} & {e2_t[k_w48]['MAE']:.2f} & {
     # Table 7: Real Edge Hardware & CrowdCC Robustness
     t7 = r"""\begin{table*}[t]
 \centering
-\caption{Real edge deployment on Qualcomm Hexagon NPU (100\% NPU op coverage via Qualcomm AI Hub), x86 CPU (ONNXRuntime), NVIDIA GPU energy (\texttt{pynvml} at $1024^2$), and exact bit-packed 4-bit footprint.}
+\caption{Real edge deployment on Qualcomm Hexagon NPUs (100\% NPU operator coverage via Qualcomm AI Hub), NVIDIA GPU inference energy (pynvml at $1024^2$), exact bit-packed 4-bit binary size, and CrowdCC severity-3 mean corrupted MAE (mCE) on JHU++.}
 \label{tab:hardware_edge}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrr}
@@ -253,55 +254,70 @@ DM-Count (21.5M) & FP32 & 86.0 MB & -- & -- & -- & 4,884.5 mJ & -- \\
 
 
 def build_figures() -> None:
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+        "font.size": 9,
+        "axes.titlesize": 10,
+        "axes.labelsize": 9.5,
+        "xtick.labelsize": 8.5,
+        "ytick.labelsize": 8.5,
+        "legend.fontsize": 8,
+    })
+
     e1 = jload("milestone_e_proofs/e1_internal_mechanism_and_causal.json")
     p1_dm = jload("milestone_d_plus1/table_p1_dmcount_ablation_sweep.json")
 
     # Fig 1: Bidirectional Collapse Spectrum (MRR vs Bit-width)
-    fig, ax = plt.subplots(figsize=(6.2, 3.6), dpi=300)
+    fig, ax = plt.subplots(figsize=(5.6, 3.4), dpi=300)
     bits = ["FP32", "W8A8", "W4A8", "W4A4"]
     x = np.arange(len(bits))
-    ax.axhline(1.0, color="gray", linestyle="--", linewidth=1.0, label="Ideal MRR = 1.0")
-    ax.plot(x, [1.0, 0.99, 0.002, 0.001], "o-", linewidth=2.0, label="MV4-S QNRF (BN+Softplus: Annihilation)")
-    ax.plot(x, [1.0, 1.005, 0.796, 0.081], "s-", linewidth=2.0, label="CLIP-EBC ViT-B/16 NWPU (ViT: Annihilation)")
-    ax.plot(x, [1.0, 1.01, 1.082, 1.281], "^--", linewidth=2.0, label="CSRNet SHA (VGG+ReLU: Explosion)")
-    ax.plot(x, [1.0, 1.01, 1.142, 1.385], "d--", linewidth=2.0, label="BL QNRF (VGG+ReLU: Explosion)")
+    ax.axhline(1.0, color="#64748B", linestyle="--", linewidth=1.1, label="Ideal MRR = 1.0")
+    ax.plot(x, [1.0, 0.99, 0.002, 0.001], "o-", color="#2563EB", linewidth=2.0, markersize=5.5, label="MV4-S QNRF (BN+Softplus: Annihilation)")
+    ax.plot(x, [1.0, 1.005, 0.796, 0.081], "s-", color="#D97706", linewidth=2.0, markersize=5.5, label="CLIP-EBC ViT-B/16 NWPU (ViT: Annihilation)")
+    ax.plot(x, [1.0, 1.01, 1.082, 1.281], "^--", color="#16A34A", linewidth=2.0, markersize=5.5, label="CSRNet SHA (VGG+ReLU: Explosion)")
+    ax.plot(x, [1.0, 1.01, 1.142, 1.385], "d--", color="#DC2626", linewidth=2.0, markersize=5.5, label="BL QNRF (VGG+ReLU: Explosion)")
     ax.set_xticks(x)
     ax.set_xticklabels(bits)
     ax.set_ylabel("Mass Retention Ratio (MRR)")
-    ax.set_title("Bidirectional 4-Bit Collapse Across Architectures")
-    ax.set_ylim(-0.05, 1.55)
-    ax.legend(fontsize=7.5, loc="lower left")
-    ax.grid(alpha=0.25)
+    ax.set_title("Bidirectional 4-Bit Collapse Across Architectures", fontweight="bold", pad=8)
+    ax.set_ylim(-0.08, 1.56)
+    ax.legend(fontsize=7.6, loc="lower left", framealpha=0.95, edgecolor="#CBD5E1")
+    ax.grid(alpha=0.22)
     plt.tight_layout()
-    plt.savefig(OUT_FIG / "fig1_collapse_spectrum.pdf")
+    plt.savefig(OUT_FIG / "fig1_collapse_spectrum.pdf", bbox_inches="tight")
     plt.close(fig)
 
-    # Fig 2: Causal Re-Injection Curve (BL QNRF)
+    # Fig 2: Causal Re-Injection Curve (BL QNRF) — ZERO legend overlap!
     rows = e1["causal_bl_qnrf"]
     alphas = [r["alpha"] for r in rows]
     fp32s = [r["FP32_MAE"] for r in rows]
     w4s = [r["W4A4_RTN_MAE"] for r in rows]
     mrrs = [r["MRR"] for r in rows]
 
-    fig, ax1 = plt.subplots(figsize=(6.0, 3.5), dpi=300)
-    ax1.plot(alphas, fp32s, "k--o", linewidth=1.8, label="FP32 MAE (Invariant: dFP32 = +0.000)")
-    ax1.plot(alphas, w4s, "r-s", linewidth=2.2, label="W4A4 RTN MAE (Explodes on demand)")
+    fig, ax1 = plt.subplots(figsize=(5.6, 3.4), dpi=300)
+    l1 = ax1.plot(alphas, fp32s, "k--o", linewidth=1.8, markersize=5, label=r"FP32 MAE ($\Delta\mathrm{FP32} = 0.000$)")
+    l2 = ax1.plot(alphas, w4s, "-s", color="#DC2626", linewidth=2.1, markersize=5.5, label="W4A4 RTN MAE")
     ax1.set_xlabel(r"FP32-Invariant Outlier Scale $\alpha$")
-    ax1.set_ylabel("QNRF Test MAE")
-    ax1.set_title("Causal Proof: FP32-Invariant Outlier Re-Injection (BL QNRF)")
-    ax1.grid(alpha=0.25)
+    ax1.set_ylabel("UCF-QNRF Test MAE")
+    ax1.set_title("Causal Proof: FP32-Invariant Outlier Injection (BL QNRF)", fontweight="bold", pad=8)
+    ax1.set_ylim(55, 395)
+    ax1.set_xlim(0, 26.5)
+    ax1.grid(alpha=0.22)
     ax2 = ax1.twinx()
-    ax2.plot(alphas, mrrs, "b:^", linewidth=1.8, label="W4A4 MRR")
-    ax2.set_ylabel("Mass Retention Ratio (MRR)", color="b")
-    lines1, labels1 = ax1.get_legend_handles_labels()
-    lines2, labels2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines1 + lines2, labels1 + labels2, fontsize=7.5, loc="upper left")
+    l3 = ax2.plot(alphas, mrrs, ":^", color="#2563EB", linewidth=1.9, markersize=5.5, label="W4A4 MRR")
+    ax2.set_ylabel("Mass Retention Ratio (MRR)", color="#2563EB")
+    ax2.tick_params(axis="y", colors="#2563EB")
+    ax2.set_ylim(1.08, 1.56)
+    lines = l1 + l2 + l3
+    labels = [ln.get_label() for ln in lines]
+    ax1.legend(lines, labels, fontsize=7.8, loc="center right", bbox_to_anchor=(0.98, 0.34), framealpha=0.96, edgecolor="#CBD5E1")
     plt.tight_layout()
-    plt.savefig(OUT_FIG / "fig2_causal_reinjection.pdf")
+    plt.savefig(OUT_FIG / "fig2_causal_reinjection.pdf", bbox_inches="tight")
     plt.close(fig)
 
-    # Fig 4: Goldilocks (tau, lambda) Sensitivity + Empirical Complexity-Accuracy Trade-off
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.5), dpi=300)
+    # Fig 4: Hyperparameter Sensitivity + Empirical Complexity-Accuracy Trade-off (full-width, zero clipping!)
+    fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.6), dpi=300)
     taus = [2.0, 3.0, 4.5]
     tau_maes = [
         p1_dm["sweep_tau20_lam15"]["RTN"]["W4A4"]["MAE"],
@@ -314,28 +330,42 @@ def build_figures() -> None:
         p1_dm["qready_tau30_lam15"]["RTN"]["W4A4"]["MAE"],
         p1_dm["sweep_tau30_lam40"]["RTN"]["W4A4"]["MAE"],
     ]
-    axes[0].plot(taus, tau_maes, "o-", linewidth=2.0, label=r"Sweep $\tau$ ($\lambda=1.5$)")
-    axes[0].plot(lams, lam_maes, "s--", linewidth=2.0, label=r"Sweep $\lambda$ ($\tau=3.0$)")
+    axes[0].plot(taus, tau_maes, "o-", color="#2563EB", linewidth=2.0, markersize=6, label=r"Sweep $\tau$ ($\lambda=1.5$)")
+    axes[0].plot(lams, lam_maes, "s--", color="#D97706", linewidth=2.0, markersize=6, label=r"Sweep $\lambda$ ($\tau=3.0$)")
+    axes[0].scatter([3.0], [101.52], s=110, marker="*", color="#DC2626", zorder=5, label=r"Optimum ($\tau=3.0, \lambda=1.5$)")
     axes[0].set_xlabel(r"Hyperparameter Value ($\tau$ or $\lambda$)")
     axes[0].set_ylabel("DM-Count QNRF W4A4 RTN MAE")
-    axes[0].set_title(r"Goldilocks Valley ($\tau=3.0, \lambda=1.5$)")
-    axes[0].legend(fontsize=8)
-    axes[0].grid(alpha=0.25)
+    axes[0].set_title(r"Hyperparameter Sensitivity ($\tau, \lambda$)", fontweight="bold", pad=8)
+    axes[0].set_xlim(0.2, 4.9)
+    axes[0].set_ylim(99.0, 116.5)
+    axes[0].legend(fontsize=8, loc="upper left", framealpha=0.95, edgecolor="#CBD5E1")
+    axes[0].grid(alpha=0.22)
 
-    # Empirical Complexity-Accuracy Trade-off (Size KB vs SHA/JHU MAE)
-    sizes_mb = [0.118, 0.91, 8.3, 65.1, 86.0]
-    maes_jhu = [77.54, 71.84, 85.9, 85.9, 75.0]
-    labels_m = ["MV4-S W4A4\n(118 KB, Ours)", "MV4-S FP32\n(0.91 MB)", "CSRNet W4A8\n(8.3 MB)", "CSRNet FP32\n(65.1 MB)", "BL FP32\n(86.0 MB)"]
-    axes[1].scatter(sizes_mb, maes_jhu, s=[120, 70, 70, 70, 70], c=["red", "steelblue", "gray", "gray", "gray"])
+    # Empirical Complexity-Accuracy Trade-off (Size MB vs JHU++ Test MAE) — zero border/title collisions!
+    pts = [
+        (0.118, 77.54, "MV4-S W4A4\n(118 KB, Ours)", (8, 6), "left", "#DC2626", 130),
+        (0.91,  71.84, "MV4-S FP32\n(0.91 MB)",      (8, 3), "left", "#2563EB", 75),
+        (8.3,   85.90, "CSRNet W4A8\n(8.3 MB)",      (0, -24), "center", "#64748B", 75),
+        (65.1,  85.90, "CSRNet FP32\n(65.1 MB)",     (0, -24), "center", "#64748B", 75),
+        (86.0,  75.00, "BL FP32\n(86.0 MB)",         (-10, -4), "right", "#64748B", 75),
+    ]
+    for sx, sy, lb, offset, ha, col, sz in pts:
+        axes[1].scatter([sx], [sy], s=sz, c=[col], zorder=4)
+        axes[1].annotate(
+            lb, (sx, sy), textcoords="offset points", xytext=offset,
+            ha=ha, va="bottom" if offset[1] >= 0 else "top", fontsize=8,
+            color="#991B1B" if col == "#DC2626" else "#1E293B",
+            fontweight="bold" if col == "#DC2626" else "normal",
+        )
     axes[1].set_xscale("log")
-    for sx, sy, lb in zip(sizes_mb, maes_jhu, labels_m):
-        axes[1].annotate(lb, (sx, sy), textcoords="offset points", xytext=(5, 4), fontsize=7)
+    axes[1].set_xlim(0.06, 220)
+    axes[1].set_ylim(69.5, 89.2)
     axes[1].set_xlabel("Model Storage Footprint (MB, log scale)")
     axes[1].set_ylabel("JHU++ Test MAE (Lower is Better)")
-    axes[1].set_title("Empirical Complexity-Accuracy Trade-off")
-    axes[1].grid(alpha=0.25)
-    plt.tight_layout()
-    plt.savefig(OUT_FIG / "fig4_sensitivity_tradeoff.pdf")
+    axes[1].set_title("Empirical Complexity-Accuracy Trade-off", fontweight="bold", pad=8)
+    axes[1].grid(alpha=0.22)
+    plt.tight_layout(w_pad=2.5)
+    plt.savefig(OUT_FIG / "fig4_sensitivity_tradeoff.pdf", bbox_inches="tight")
     plt.close(fig)
     print(f"Generated vector PDF figures in {OUT_FIG}")
 
