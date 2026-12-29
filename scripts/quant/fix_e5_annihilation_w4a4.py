@@ -53,6 +53,15 @@ def main():
     w_rtn = wrap_model_for_ptq(mq_rtn, w_bits=4, a_bits=4, method="mse", skip_prefixes=(all_c[0], all_c[-1])).to(dev)
     calibrate_model(w_rtn, calib_batches, dev)
 
+    # Orig W4A4 LSQ-QAT (same protocol as Q-Ready W4A4 LSQ-QAT!)
+    m_orig_lsq = copy.deepcopy(m_orig).eval()
+    disable_inplace_activations(m_orig_lsq)
+    fold_conv_bn_in_place(m_orig_lsq)
+    wrap_model_lsq(m_orig_lsq, w_bits=4, a_bits=4, keep_first_last_8bit=True)
+    sd_d = torch.load("artifacts/milestone_d_plus2/lsq50_jhu_direct_s123/best_val_mae.pt", map_location="cpu", weights_only=True)
+    m_orig_lsq.load_state_dict(sd_d["model"] if isinstance(sd_d, dict) and "model" in sd_d else sd_d, strict=True)
+    m_orig_lsq.to(dev).eval()
+
     # True W4A4 Q-Ready LSQ-QAT
     m_lsq = copy.deepcopy(m_qr).eval()
     disable_inplace_activations(m_lsq)
@@ -71,23 +80,25 @@ def main():
     with torch.inference_mode():
         y_fp = extract_density_map(m_orig(x))[0, 0].cpu().numpy()
         y_rtn = extract_density_map(w_rtn(x))[0, 0].cpu().numpy()
+        y_orig_lsq = extract_density_map(m_orig_lsq(x))[0, 0].cpu().numpy()
         y_lsq = extract_density_map(m_lsq(x))[0, 0].cpu().numpy()
 
     out_dir = REPO_ROOT / "artifacts" / "milestone_e_proofs" / "visuals"
-    fig, axes = plt.subplots(1, 4, figsize=(12.8, 3.2), dpi=220)
+    fig, axes = plt.subplots(1, 5, figsize=(15.5, 3.2), dpi=220)
     axes[0].imshow(img_rgb)
     axes[0].set_title(f"Input\nGT = {gt:.0f}", fontsize=9)
     axes[0].axis("off")
     vmax = max(float(y_fp.max()), 1e-6)
     for ax, (lbl, dm) in zip(axes[1:], [
         ("FP32", y_fp),
-        ("Orig W4A4 RTN (Annihilation)", y_rtn),
-        ("Q-Ready W4A4 LSQ-QAT (Ours)", y_lsq),
+        ("Orig W4A4 RTN\n(Annihilation)", y_rtn),
+        ("Orig W4A4 LSQ-QAT\n(Direct)", y_orig_lsq),
+        ("Q-Ready W4A4 LSQ-QAT\n(Ours)", y_lsq),
     ]):
         ax.imshow(dm, cmap="jet", vmin=0.0, vmax=vmax)
         ax.set_title(f"{lbl}\nPred = {float(dm.sum()):.1f}", fontsize=9)
         ax.axis("off")
-    fig.suptitle("Mass Annihilation (Same Bit-Width W4A4): MobileNetV4-S on JHU++", fontsize=10, y=0.99)
+    fig.suptitle("Mass Annihilation & Same-Protocol W4A4 Recovery: MobileNetV4-S on JHU++", fontsize=10, y=0.99)
     plt.tight_layout()
     plt.savefig(out_dir / "e5_annihilation_mv4_jhu.png")
     plt.close(fig)
@@ -96,7 +107,9 @@ def main():
     summary = json.loads(sum_p.read_text(encoding="utf-8"))
     summary["annihilation"] = {
         "idx": 3, "gt": round(gt, 1), "fp32": round(float(y_fp.sum()), 1),
-        "orig_w4a4_rtn": round(float(y_rtn.sum()), 1), "qready_w4a4_lsq": round(float(y_lsq.sum()), 1),
+        "orig_w4a4_rtn": round(float(y_rtn.sum()), 1),
+        "orig_w4a4_lsq": round(float(y_orig_lsq.sum()), 1),
+        "qready_w4a4_lsq": round(float(y_lsq.sum()), 1),
     }
     sum_p.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary["annihilation"], indent=2))
