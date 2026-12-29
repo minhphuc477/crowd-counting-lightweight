@@ -3,8 +3,8 @@
     "idx": 3,
     "gt": 299.0,
     "fp32": 264.1,
-    "w4a4_rtn": 0.1,
-    "qready": 249.6
+    "orig_w4a4_rtn": 0.1,
+    "qready_w4a4_lsq": 269.7
   },
   "explosion": {
     "idx": 14,
