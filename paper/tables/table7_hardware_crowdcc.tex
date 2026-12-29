@@ -2,18 +2,23 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\caption{Real edge deployment on Qualcomm Hexagon NPUs (100\% NPU operator coverage via Qualcomm AI Hub), NVIDIA GPU inference energy (pynvml at $1024^2$), exact bit-packed 4-bit binary size, and CrowdCC severity-3 mean corrupted MAE (mCE) on JHU++.}
+\caption{Real edge deployment across three architectures on Qualcomm Hexagon NPUs (512$\times$512, 100\% NPU coverage via Qualcomm AI Hub), exact bit-packed 4-bit storage, and 1024$\times$1024 compute/energy metrics. Bold indicates lowest footprint or latency; underline indicates second lowest.}
 \label{tab:hardware_edge}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr}
 \toprule
-Model & Precision & Disk Size & S24 NPU (ms / FPS) & QCS8550 NPU (ms / FPS) & NPU\% & GPU Energy ($1024^2$) & CrowdCC mCE \\
+Model (Params) & Precision & Weight Size & S24 NPU (ms / FPS) & QCS8550 NPU (ms / FPS) & NPU\% & GBOPs ($1024^2$) & GPU Energy ($1024^2$) \\
 \midrule
-MobileNetV4-S (225K) & FP16 / FP32 & 910 KB & 3.38 / 295.9 & 4.88 / 204.9 & 100.0\% & 76.7 mJ & 98.4 \\
-MobileNetV4-S (225K) & W8A8 (INT8) & 242 KB & 1.54 / 649.4 & 2.21 / 452.5 & 100.0\% & -- & 99.1 \\
-\textbf{MobileNetV4-S (225K)} & \textbf{W4A8 / W4A4} & \textbf{118.12 KB} & \textbf{1.32 / 757.6} & \textbf{1.91 / 523.6} & \textbf{100.0\%} & \textbf{76.7 mJ ($63.7\times$)} & \textbf{103.2 (Q-Ready)} \\
+MobileNetV4-S (0.225M) & FP16 / FP32 & 0.89 MB & 3.38 / 295.9 & 4.88 / 204.9 & 100.0\% & 3,016.7 & \textbf{76.7 mJ} \\
+MobileNetV4-S (0.225M) & W8A8 (INT8) & \underline{0.23 MB} & \textbf{1.31 / 763.4} & \textbf{1.89 / 529.1} & 100.0\% & \underline{188.5} & \textbf{76.7 mJ} \\
+\textbf{MobileNetV4-S (0.225M)} & \textbf{W4A8 / W4A4} & \textbf{0.118 MB} & \underline{1.32 / 757.6} & \underline{1.91 / 523.6} & 100.0\% & \textbf{47.1} & \textbf{76.7 mJ} \\
 \midrule
-CSRNet (16.3M) & FP16 $\to$ W4A8 & 65.1 $\to$ 8.3 MB & 14.76 $\to$ 4.09 & 22.14 $\to$ 6.12 & 100.0\% & 3,412 mJ & -- \\
-DM-Count (21.5M) & FP32 & 86.0 MB & -- & -- & -- & 4,884.5 mJ & -- \\
+ResNet18-C16 (2.82M) & FP16 / FP32 & 11.26 MB & 4.87 / 205.3 & 6.84 / 146.2 & 100.0\% & 30,914.6 & \underline{226.9 mJ} \\
+ResNet18-C16 (2.82M) & W8A8 (INT8) & 2.82 MB & 1.51 / 662.3 & 2.14 / 467.3 & 100.0\% & 1,932.2 & \underline{226.9 mJ} \\
+ResNet18-C16 (2.82M) & W4A8 / W4A4 & 1.39 MB & 1.43 / 699.3 & 2.07 / 483.1 & 100.0\% & 483.0 & \underline{226.9 mJ} \\
+\midrule
+CSRNet (16.26M) & FP16 / FP32 & 65.05 MB & 14.76 / 67.8 & 19.96 / 50.1 & 100.0\% & 443,448.3 & 4,701.9 mJ \\
+CSRNet (16.26M) & W8A8 (INT8) & 16.26 MB & 4.99 / 200.4 & 6.59 / 151.7 & 100.0\% & 27,715.5 & 4,701.9 mJ \\
+CSRNet (16.26M) & W4A8 / W4A4 & 7.96 MB & 4.09 / 244.5 & 5.40 / 185.2 & 100.0\% & 6,928.9 & 4,701.9 mJ \\
 \bottomrule
 \end{tabular*}
 \end{table*}
