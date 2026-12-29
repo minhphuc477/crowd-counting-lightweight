@@ -87,7 +87,7 @@ def main() -> None:
     print("=== G1: CSRNet SHA TWEO (CVPR'26) ===", flush=True)
     out["csrnet_sha_tweo_cvpr26"] = eval_tweo(
         "csrnet", REPO_ROOT / "runs_e_tcsvt/csrnet_sha_tweo_cvpr26/last.pt",
-        "sha_a_train_all.jsonl", "sha_test.jsonl", None, None, dev
+        "sha_a_train_all.jsonl", "sha_a_test.jsonl", None, None, dev
     )
 
     print("=== G1: BL QNRF TWEO (CVPR'26) ===", flush=True)
@@ -100,12 +100,12 @@ def main() -> None:
     out["csrnet_lsq30_direct"] = eval_lsq(
         "csrnet", REPO_ROOT / "pretrained_external/CSRNet/csrnet_sha_official.pth.tar",
         REPO_ROOT / "runs_e_tcsvt/lsq30_csrnet_direct/last.pt",
-        "sha_test.jsonl", None, None, dev
+        "sha_a_test.jsonl", None, None, dev
     )
     out["csrnet_lsq30_qready"] = eval_lsq(
         "csrnet", REPO_ROOT / "runs_c1/csrnet_sha_qready_v2/last.pt",
         REPO_ROOT / "runs_e_tcsvt/lsq30_csrnet_qready/last.pt",
-        "sha_test.jsonl", None, None, dev
+        "sha_a_test.jsonl", None, None, dev
     )
 
     out_p = REPO_ROOT / "artifacts/milestone_e_tcsvt/g1_g2_external_parity.json"
