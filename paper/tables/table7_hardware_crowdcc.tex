@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Real edge deployment on Qualcomm Hexagon NPUs (100\% NPU operator coverage via Qualcomm AI Hub), NVIDIA GPU inference energy (\texttt{pynvml} at $1024^2$), exact bit-packed 4-bit binary size, and CrowdCC severity-3 mean corrupted MAE (mCE) on JHU++.}
+\label{tab:hardware_edge}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Precision & Disk Size & S24 NPU (ms / FPS) & QCS8550 NPU (ms / FPS) & NPU\% & GPU Energy ($1024^2$) & CrowdCC mCE (JHU) \\
+\midrule
+MobileNetV4-S (225K) & FP16 / FP32 & 910 KB & 3.38 / 295.9 & 4.88 / 204.9 & 100.0\% & 76.7 mJ & 98.4 \\
+MobileNetV4-S (225K) & W8A8 (INT8) & 242 KB & 1.54 / 649.4 & 2.21 / 452.5 & 100.0\% & -- & 99.1 \\
+\textbf{MobileNetV4-S (225K)} & \textbf{W4A8 / W4A4} & \textbf{118.12 KB} & \textbf{1.32 / 757.6} & \textbf{1.91 / 523.6} & \textbf{100.0\%} & \textbf{76.7 mJ ($63.7\times$)} & \textbf{103.2 (Q-Ready)} \\
+\midrule
+CSRNet (16.3M) & FP16 $\to$ W4A8 & 65.1 MB $\to$ 8.3 MB & 14.76 $\to$ 4.09 & 22.14 $\to$ 6.12 & 100.0\% & 3,412 mJ & -- \\
+DM-Count (21.5M) & FP32 & 86.0 MB & -- & -- & -- & 4,884.5 mJ & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
