@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\caption{Comparison of scope and technical boundaries against prior dense-prediction quantization and edge crowd-counting literature.}
+\label{tab:related_boundaries}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc}
+\toprule
+Work (Venue) & Domain & Precision & Causal Proof & Conditioning / Quantizer & Edge Hardware \\
+\midrule
+KURE (NeurIPS'20) & ImageNet Cls. & 4-bit & -- & Weight Kurtosis & -- \\
+QuartDepth (CVPR'25) & Depth Est. & 4-bit & -- & LogNP Activation & -- \\
+Outlier-Aware SR (ICCV'25) & Super-Res. & 4-bit & -- & Dual-Region Quantizer & -- \\
+TWEO (CVPR'26) & Cls. / LLM & 4-bit & -- & Act. Power ($p=4$) & -- \\
+COD-TDQ (ECCV'26) & Camouflaged Det. & 4-bit & -- & Zero-Bin Mass $\rho_0$ & -- \\
+MiCrowd (Sensors'23) & Crowd (MCU) & INT8 & -- & -- & ESP32-S3 \\
+Abdalla \& Ramos (ECCV'26W) & Crowd (MCU) & INT8 & -- & -- & STM32N6 \\
+CrowdCC (WACV'27) & Crowd Bench. & INT8 & -- & -- & Jetson Orin NX \\
+\midrule
+\textbf{Q-Ready (Ours)} & \textbf{Crowd (CNN+ViT)} & \textbf{W4A8 / W4A4} & \textbf{\checkmark ($\Delta$FP32 = 0)} & \textbf{Dual-Hinge (0 FLOP)} & \textbf{Hexagon NPU} \\
+\bottomrule
+\end{tabular*}
+\end{table*}

@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{0pt}
+\caption{Direct internal mechanism measurements (top) and FP32-invariant causal outlier re-injection on BL UCF-QNRF ($n=334$, bottom).}
+\label{tab:mechanism_causal}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc}
+\toprule
+Model (Orig $\to$ Q-Ready) & \% Zero $w_4$ & Bg Bias & $\Delta C$ \\
+\midrule
+MV4-S JHU & 28.95 $\to$ \textbf{19.47} & -- & -- \\
+DM-Count QNRF & 27.94 $\to$ \textbf{20.91} & +.0017 $\to$ \textbf{+.0011} & +82.8 $\to$ \textbf{+32.2} \\
+BL QNRF & 29.08 $\to$ \textbf{25.53} & +.0052 $\to$ \textbf{+.0027} & +267.4 $\to$ \textbf{+140.5} \\
+\bottomrule
+\end{tabular*}
+
+\vspace{5pt}
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}rrrrrr}
+\toprule
+$\alpha$ & FP32 MAE & $\Delta$FP32 & W4A4 RTN & MRR & ZPR\% \\
+\midrule
+1.0 & 89.81 & +0.000 & 154.51 & 1.1748 & 0.0\% \\
+3.0 & 89.81 & +0.000 & 155.27 & 1.1766 & 0.0\% \\
+5.0 & 89.81 & +0.000 & 195.66 & 1.2393 & 0.0\% \\
+10.0 & 89.81 & +0.000 & 345.29 & 1.4785 & 0.0\% \\
+15.0 & 89.81 & +0.000 & 326.43 & 1.4430 & 0.0\% \\
+25.0 & 89.81 & +0.000 & 294.01 & 1.3478 & 0.0\% \\
+\bottomrule
+\end{tabular*}
+\end{table}

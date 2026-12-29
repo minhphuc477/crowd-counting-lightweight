@@ -5,9 +5,11 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{xcolor}
+\usepackage{microtype}
 \usepackage{placeins}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
+\raggedbottom
 
 \begin{document}
 
@@ -61,7 +63,7 @@ An alternative to modifying the inference quantizer is reshaping FP32 weight and
 
 \input{tables/table1_related_work.tex}
 
-\section{Diagnosing 4-Bit Count Collapse (RQ1)}
+\section{Diagnosing 4-Bit Count Collapse}
 \label{sec:diagnosis}
 
 \subsection{Directional Collapse Metrics}
@@ -128,7 +130,7 @@ Applying Eq.~\eqref{eq:causal_rescale} to channel $c=0$ of the regression head (
 \label{fig:causal_reinjection}
 \end{figure}
 
-\section{Q-Ready Conditioning (RQ2)}
+\section{Q-Ready Conditioning}
 \label{sec:method}
 Our objective is to reshape a pretrained FP32 model $f_{\theta_0}$ into a conditioned FP32 checkpoint $f_{\theta^*}$ that quantizes cleanly to 8-bit or 4-bit with zero inference overhead. Initializing $\theta = \theta_0$, we optimize
 \begin{equation}
@@ -164,7 +166,7 @@ Suppressing outliers without anchoring the output distribution allows density ma
 \end{align}
 On overparameterized external VGG counters (16M to 21.5M parameters), Eq.~\eqref{eq:total_loss} operates completely label-free (zero ground-truth dot annotations) on unlabeled $512\times 512$ training crops using AdamW with zero weight decay (preventing BN-scale shrinkage under frozen statistics) and exponential moving average (EMA, decay 0.995). On ultra-compact 225K MobileNetV4-S models, which sit close to their representational capacity ceiling, we evaluate both 0-GT conditioning and task-anchored conditioning (\textbf{Q-Ready+}), which pairs Dual-Hinge with the base counting loss and $0.5\,\mathcal{L}_{\text{anchor}}$.
 
-\section{Experiments (RQ2 \& RQ3)}
+\section{Experiments}
 \label{sec:experiments}
 
 \subsection{Experimental Protocol}
@@ -208,7 +210,7 @@ To verify whether both hinges are necessary across opposite collapse regimes, Ta
 
 \input{tables/table7_hardware_crowdcc.tex}
 
-\subsection{Edge NPU Deployment, Energy, and Corruption Robustness (RQ3)}
+\subsection{Edge NPU Deployment, Energy, and Corruption Robustness}
 \label{sec:exp_hardware}
 Table~\ref{tab:hardware_edge} validates real edge deployment via Qualcomm AI Hub Workbench. MobileNetV4-S compiles with 100.0\% Hexagon NPU operator coverage (zero CPU fallback) and accelerates by $2.56\times$ from FP16 (3.38\,ms, 295.9\,FPS) to W4A8 (1.32\,ms, 757.6\,FPS) on Galaxy S24, with a matching $2.55\times$ speedup on QCS8550 ($4.88 \to 1.91$\,ms). Packing two INT4 weights per byte (with FP16 per-channel scales, INT32 biases, and 8-bit first/last layers) yields an exact 118.12\,KB binary with zero bit-unpack error, which is $7.7\times$ smaller than FP32 MobileNetV4-S and $728\times$ smaller than FP32 DM-Count. At $1024^2$ resolution on GPU (pynvml), MobileNetV4-S consumes 76.7\,mJ/img, reducing energy per frame by $63.7\times$ relative to DM-Count (4,884.5\,mJ/img) and $44.5\times$ relative to CSRNet (3,412\,mJ/img).
 
@@ -217,7 +219,9 @@ To test whether outlier conditioning compromises robustness under real camera de
 \FloatBarrier
 \section{Limitations}
 \label{sec:limitations}
-Four empirical boundaries bound the scope of our findings. First, while 0-GT label-free Q-Ready substantially improves 225K MobileNetV4-S over distill-only ($-70.5$ W4A8 and $-63.6$ W4A4 MAE on JHU++), reaching peak W4A4 accuracy ($94.08$ PTQ and $77.54$ LSQ-QAT) benefits from pairing Dual-Hinge with task supervision (Q-Ready+) because ultra-compact models sit close to their capacity ceiling. Second, on CLIP-EBC ViT-B/16, Q-Ready-KL recovers W4A8 ($97.86 \to 80.92$, $\mathrm{ZPR}=0.0\%$) at the expense of moderate FP32 drift ($43.64 \to 52.55$), whereas W4A4 PTQ across LayerNorm+GELU MLPs remains collapsed ($385.96$) without online rotations or QAT. Third, unnormalized VGG19 models remain unstable under blockwise AdaRound/BRECQ even after conditioning and should be deployed via Q-Ready with RTN or fast LSQ-QAT. Fourth, current Qualcomm Hexagon NPUs natively accelerate W4A8 rather than W4A4; realizing end-to-end W4A4 compute speedups beyond our verified 118.12\,KB memory footprint awaits native INT4$\times$INT4 NPU kernels.
+Two algorithmic boundaries shape the scope of Q-Ready. First, while 0-GT label-free conditioning substantially improves 225K MobileNetV4-S over distill-only ($-70.5$ W4A8 and $-63.6$ W4A4 MAE on JHU++), reaching peak W4A4 accuracy ($94.08$ PTQ and $77.54$ LSQ-QAT) benefits from pairing Dual-Hinge with task supervision (Q-Ready+) because ultra-compact models sit close to their capacity ceiling. Second, on CLIP-EBC ViT-B/16, Q-Ready-KL recovers W4A8 ($97.86 \to 80.92$, $\mathrm{ZPR}=0.0\%$) at the expense of moderate FP32 drift ($43.64 \to 52.55$), whereas W4A4 PTQ across LayerNorm+GELU MLPs remains collapsed ($385.96$) without online rotations or QAT.
+
+Two deployment boundaries also apply in practice. Unnormalized VGG19 models remain unstable under blockwise AdaRound/BRECQ even after conditioning and should be quantized via Q-Ready with RTN or fast LSQ-QAT. In addition, current Qualcomm Hexagon NPUs natively accelerate W4A8 rather than W4A4; realizing end-to-end W4A4 compute speedups beyond our verified 118.12\,KB storage footprint awaits native INT4$\times$INT4 NPU kernels.
 
 \section{Conclusion}
 \label{sec:conclusion}

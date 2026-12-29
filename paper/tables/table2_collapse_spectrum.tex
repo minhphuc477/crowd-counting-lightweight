@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\caption{Bidirectional 4-bit collapse spectrum across six crowd-counting architectures (0.225M to 86.0M parameters, CNN and ViT). Lightweight BN+Softplus and ViT-EBC suffer count annihilation ($\mathrm{MRR} \to 0.001\text{--}0.081$), whereas unnormalized VGG+ReLU models suffer background over-counting ($\mathrm{MRR} = 1.115\text{--}1.385$).}
+\label{tab:collapse_spectrum}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr}
+\toprule
+Model (Dataset) & Params & Norm / Head & CrestMax & Act Max/Med & FP32 & W8A8 & W4A8 RTN (MRR) & W4A4 RTN (MRR / ZPR\%) \\
+\midrule
+MobileNetV4-S (QNRF) & 0.229M & BN / Softplus & 9.78 & 6.85$\times$ & 95.43 & 96.80 & 707.7 (0.002) & 742.4 (0.001 / 100.0\%) \\
+MobileNetV4-S (JHU++) & 0.225M & BN / Softplus & 10.01 & 13.63$\times$ & 71.96 & 72.41 & 158.6 (0.412) & 533.8 (0.002 / 97.5\%) \\
+ResNet18-C16 (JHU++) & 11.2M & BN / Softplus & 21.22 & 15.18$\times$ & 75.80 & 76.12 & 216.7 (0.290) & 302.8 (0.140 / 71.2\%) \\
+CLIP-EBC ViT-B/16 (NWPU) & 86.0M & LN / EBC-Bins & 31.13 & 19.11$\times$ & 43.64 & 43.66 & 97.86 (0.796) & 364.50 (0.081 / 31.4\%) \\
+\midrule
+CSRNet (SHA, official) & 16.3M & None / ReLU & 18.34 & 11.83$\times$ & 66.94 & 67.12 & 78.42 (1.082) & 131.49 (1.281 / 0.0\%) \\
+DM-Count (QNRF, official) & 21.5M & None / ReLU & 29.19 & 4.05$\times$ & 84.71 & 84.95 & 89.87 (1.019) & 145.42 (1.115 / 0.0\%) \\
+BL (QNRF, official) & 21.5M & None / ReLU & 148.28 & 9.42$\times$ & 87.04 & 87.31 & 126.40 (1.142) & 290.39 (1.385 / 0.0\%) \\
+\bottomrule
+\end{tabular*}
+\end{table*}

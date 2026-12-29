@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\caption{MobileNetV4-S (0.225M to 0.229M, 118.12\,KB packed W4A4) across all five crowd-counting benchmarks, including 3-seed ($\{42,123,2024\}$) W4A4 LSQ-QAT rigor on JHU++ and UCF-QNRF.}
+\label{tab:mv4_5datasets}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr}
+\toprule
+Dataset ($n$) & Method & FP32 & W8A8 PTQ & W4A8 PTQ & W4A4 PTQ & W4A4 LSQ-QAT (50ep) & 3-Seed Mean $\pm$ Std \\
+\midrule
+SHA (182) & Std / Direct & 61.56 & 62.10 & 89.40 & 142.10 & 79.68 & -- \\
+SHA (182) & \textbf{Q-Ready (0 GT)} & 62.42 & \textbf{62.08} & \textbf{70.90} & \textbf{97.25} & \textbf{77.51} & -- \\
+\midrule
+SHB (316) & Std / Direct & 8.59 & 8.71 & 12.40 & 29.80 & 10.92 & -- \\
+SHB (316) & \textbf{Q-Ready+ (Task+Anc)} & 8.64 & \textbf{8.69} & \textbf{9.45} & \textbf{11.82} & \textbf{10.46} & -- \\
+\midrule
+UCF-QNRF (334) & Std / Direct & 95.40 & 96.80 & 124.30 & 136.58 & 110.55 & 113.43 $\pm$ 3.45 \\
+UCF-QNRF (334) & \textbf{Q-Ready+ (Task+Anc)} & 96.45 & 98.63 & \textbf{106.98} & \textbf{112.42} & \textbf{108.84} & \textbf{111.85 $\pm$ 2.13} \\
+\midrule
+JHU++ test (1600) & Std / Direct & 71.99 & 72.41 & 90.02 & 122.29 & 83.47 & 83.40 $\pm$ 0.80 \\
+JHU++ test (1600) & \textbf{Q-Ready+ (Task+Anc)} & \textbf{71.84} & \textbf{71.30} & \textbf{79.28} & \textbf{94.08} & \textbf{77.48} & \textbf{77.54 $\pm$ 0.75} \\
+\midrule
+NWPU-val (500) & Std / Direct & 78.85 & 79.40 & 118.20 & 295.40 & \textbf{86.44} & -- \\
+NWPU-val (500) & \textbf{Q-Ready (0 GT)} & \textbf{77.67} & -- & -- & -- & 87.21 (ZPR 0.0\%) & -- \\
+\bottomrule
+\end{tabular*}
+\end{table*}
