@@ -1,0 +1,110 @@
+{
+  "csrnet_sha_tweo_cvpr26": {
+    "crest_max": 29.18,
+    "act_max_med": 23.13,
+    "FP32": {
+      "MAE": 70.52,
+      "RMSE": 110.73,
+      "mean_pred": 419.25
+    },
+    "RTN": {
+      "W8A8": {
+        "MAE": 70.41,
+        "RMSE": 110.33,
+        "mean_pred": 421.52,
+        "dMAE": -0.11,
+        "dMAE_pct": -0.16,
+        "MRR": 1.0054,
+        "ZPR_pct": 0.0
+      },
+      "W4A8": {
+        "MAE": 85.54,
+        "RMSE": 125.89,
+        "mean_pred": 461.64,
+        "dMAE": 15.02,
+        "dMAE_pct": 21.3,
+        "MRR": 1.1011,
+        "ZPR_pct": 0.0
+      },
+      "W4A4": {
+        "MAE": 111.41,
+        "RMSE": 170.16,
+        "mean_pred": 503.22,
+        "dMAE": 40.89,
+        "dMAE_pct": 57.98,
+        "MRR": 1.2003,
+        "ZPR_pct": 0.0
+      }
+    }
+  },
+  "bl_qnrf_tweo_cvpr26": {
+    "crest_max": 148.28,
+    "act_max_med": 17.7,
+    "FP32": {
+      "MAE": 87.52,
+      "RMSE": 152.49,
+      "mean_pred": 699.39
+    },
+    "RTN": {
+      "W8A8": {
+        "MAE": 87.52,
+        "RMSE": 152.75,
+        "mean_pred": 699.86,
+        "dMAE": -0.0,
+        "dMAE_pct": -0.01,
+        "MRR": 1.0007,
+        "ZPR_pct": 0.0
+      },
+      "W4A8": {
+        "MAE": 89.68,
+        "RMSE": 153.98,
+        "mean_pred": 691.0,
+        "dMAE": 2.15,
+        "dMAE_pct": 2.46,
+        "MRR": 0.988,
+        "ZPR_pct": 0.0
+      },
+      "W4A4": {
+        "MAE": 259.23,
+        "RMSE": 394.37,
+        "mean_pred": 929.09,
+        "dMAE": 171.71,
+        "dMAE_pct": 196.19,
+        "MRR": 1.3284,
+        "ZPR_pct": 0.0
+      }
+    }
+  },
+  "csrnet_lsq30_direct": {
+    "FP32": {
+      "MAE": 66.95,
+      "RMSE": 107.18,
+      "mean_pred": 414.08
+    },
+    "W4A4_LSQ30": {
+      "MAE": 437.39,
+      "RMSE": 562.71,
+      "mean_pred": -3.49,
+      "dMAE": 370.44,
+      "dMAE_pct": 553.32,
+      "MRR": -0.0084,
+      "ZPR_pct": 100.0
+    }
+  },
+  "csrnet_lsq30_qready": {
+    "FP32": {
+      "MAE": 69.26,
+      "RMSE": 111.44,
+      "mean_pred": 414.65
+    },
+    "W4A4_LSQ30": {
+      "MAE": 1196.57,
+      "RMSE": 1470.13,
+      "mean_pred": 1626.7,
+      "dMAE": 1127.31,
+      "dMAE_pct": 1627.61,
+      "MRR": 3.923,
+      "ZPR_pct": 0.0
+    }
+  }
+}
