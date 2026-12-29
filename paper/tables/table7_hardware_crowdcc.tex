@@ -1,25 +1,18 @@
 \begin{table*}[t]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{0.92}
-\setlength{\tabcolsep}{0pt}
-\caption{Real edge deployment across three architectures on Qualcomm Hexagon NPUs (512$\times$512, 100\% NPU coverage via Qualcomm AI Hub), exact bit-packed 4-bit storage, and 1024$\times$1024 compute/energy metrics. Bold indicates lowest footprint or latency; underline indicates second lowest.}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Real edge hardware profiling across Qualcomm Hexagon NPUs (100\% NPU operator coverage at $512^2$ via Qualcomm AI Hub), x86 ONNXRuntime CPU ($512^2$, illustrating the depthwise QDQ slowdown paradox on MV4-S vs.\ $2.76\times$--$2.87\times$ speedup on VGG), bit-packed W4A4 storage, theoretical compute ($\mathrm{GBOPs} = \mathrm{GMACs}\times b_w \times b_a$), and NVIDIA RTX~5070~Ti FP32 energy (\texttt{pynvml} at $1024^2$).}
 \label{tab:hardware_edge}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
 \toprule
-Model (Params) & Precision & Weight Size & S24 NPU (ms / FPS) & QCS8550 NPU (ms / FPS) & NPU\% & GBOPs ($1024^2$) & GPU Energy ($1024^2$) \\
+Model & Params & W4A4 Size & GBOPs ($512^2$, FP32$\to$W4A4) & ORT-CPU (FP32$\to$INT8 ms) & S24 NPU (FP16 / W8A8 / W4A8 ms) & QCS8550 (FP16 / W4A8 ms) & GPU FP32 ($1024^2$, mJ) \\
 \midrule
-MobileNetV4-S (0.225M) & FP16 / FP32 & 0.89 MB & 3.38 / 295.9 & 4.88 / 204.9 & 100.0\% & 3,016.7 & \textbf{76.7 mJ} \\
-MobileNetV4-S (0.225M) & W8A8 (INT8) & \underline{0.23 MB} & \textbf{1.31 / 763.4} & \textbf{1.89 / 529.1} & 100.0\% & \underline{188.5} & \textbf{76.7 mJ} \\
-\textbf{MobileNetV4-S (0.225M)} & \textbf{W4A8 / W4A4} & \textbf{0.118 MB} & \underline{1.32 / 757.6} & \underline{1.91 / 523.6} & 100.0\% & \textbf{47.1} & \textbf{76.7 mJ} \\
-\midrule
-ResNet18-C16 (2.82M) & FP16 / FP32 & 11.26 MB & 4.87 / 205.3 & 6.84 / 146.2 & 100.0\% & 30,914.6 & \underline{226.9 mJ} \\
-ResNet18-C16 (2.82M) & W8A8 (INT8) & 2.82 MB & 1.51 / 662.3 & 2.14 / 467.3 & 100.0\% & 1,932.2 & \underline{226.9 mJ} \\
-ResNet18-C16 (2.82M) & W4A8 / W4A4 & 1.39 MB & 1.43 / 699.3 & 2.07 / 483.1 & 100.0\% & 483.0 & \underline{226.9 mJ} \\
-\midrule
-CSRNet (16.26M) & FP16 / FP32 & 65.05 MB & 14.76 / 67.8 & 19.96 / 50.1 & 100.0\% & 443,448.3 & 4,701.9 mJ \\
-CSRNet (16.26M) & W8A8 (INT8) & 16.26 MB & 4.99 / 200.4 & 6.59 / 151.7 & 100.0\% & 27,715.5 & 4,701.9 mJ \\
-CSRNet (16.26M) & W4A8 / W4A4 & 7.96 MB & 4.09 / 244.5 & 5.40 / 185.2 & 100.0\% & 6,928.9 & 4,701.9 mJ \\
+\textbf{MV4-S (Ours)} & \textbf{0.223M} & \textbf{0.118\,MB} & \textbf{753.7 $\to$ 11.8} & 4.44 $\to$ 11.41 ($0.39\times$) & \textbf{3.38 / 1.31 / 1.32} (757.6\,FPS) & \textbf{4.88 / 1.91} (523.6\,FPS) & \textbf{76.73} ($63.7\times$) \\
+ResNet18-C16 & 2.82M & 1.36\,MB & 7,729 $\to$ 120.8 & 20.39 $\to$ 19.28 ($1.06\times$) & 4.87 / 1.51 / 1.43 (699.3\,FPS) & 6.84 / 2.07 (483.1\,FPS) & 226.87 ($21.5\times$) \\
+CSRNet (VGG16) & 16.26M & 7.77\,MB & 110,862 $\to$ 1,732 & 223.8 $\to$ 81.2 ($2.76\times$) & 14.76 / 4.99 / 4.09 (244.5\,FPS) & 19.96 / 5.40 (185.2\,FPS) & 4,701.94 ($1.04\times$) \\
+DM-Count (VGG19) & 21.50M & 10.27\,MB & 110,553 $\to$ 1,727 & 224.2 $\to$ 78.2 ($2.87\times$) & -- & -- & 4,884.46 ($1.0\times$) \\
 \bottomrule
-\end{tabular*}
+\end{tabular}}
 \end{table*}
