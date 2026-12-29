@@ -114,9 +114,9 @@ To establish causality without architectural confounders, consider two consecuti
 \end{align}
 preserves the FP32 function identically by positive homogeneity of ReLU:
 \begin{align}
-    W'_B[:,c]\,\mathrm{ReLU}(W'_A[c] x + b'_A[c])
-    &= \frac{1}{\alpha} W_B[:,c]\,\alpha\,\mathrm{ReLU}(W_A[c] x + b_A[c]) \nonumber \\
-    &= W_B[:,c]\,\mathrm{ReLU}(W_A[c] x + b_A[c]).
+    &W'_B[:,c]\,\mathrm{ReLU}(W'_A[c] x + b'_A[c]) \nonumber \\
+    &\quad = \tfrac{1}{\alpha} W_B[:,c]\,\alpha\,\mathrm{ReLU}(W_A[c] x + b_A[c]) \nonumber \\
+    &\quad = W_B[:,c]\,\mathrm{ReLU}(W_A[c] x + b_A[c]).
 \end{align}
 Applying Eq.~\eqref{eq:causal_rescale} to channel $c=0$ of the regression head (reg\_layer.0 $\to$ ReLU $\to$ reg\_layer.2) in a conditioned BL UCF-QNRF checkpoint for $\alpha \in \{1, 3, 5, 10, 15, 25\}$ leaves FP32 MAE strictly invariant ($\Delta\mathrm{FP32} = +0.000$ across all 334 images). Under W4A4 RTN, however, re-injecting this single channel outlier drives MAE from 154.51 up to 345.29 ($\mathrm{MRR} = 1.4785$, Table~\ref{tab:mechanism_causal} and Fig.~\ref{fig:causal_reinjection}). Beyond $\alpha=10$, error slightly recedes ($326.43$ at $\alpha=15$, $294.01$ at $\alpha=25$) because MSE activation calibration begins clipping the extreme single-channel spike once it dominates tensor variance. Because FP32 outputs never change, this controlled intervention proves that channel outliers causally drive 4-bit count collapse.
 
