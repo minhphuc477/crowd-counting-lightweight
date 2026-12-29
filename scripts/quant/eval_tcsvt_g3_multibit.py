@@ -18,7 +18,7 @@ for p in (str(REPO_ROOT), str(DIAG_DIR), str(QUANT_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from rmr_v3.data import CrowdManifestDataset  # noqa: E402
+from rmr_core.data import CrowdManifestDataset  # noqa: E402
 from rmr_v3.eval import load_model_from_ckpt  # noqa: E402
 from probe_mpq_path import (  # noqa: E402
     apply_rtn_quant_inplace,
