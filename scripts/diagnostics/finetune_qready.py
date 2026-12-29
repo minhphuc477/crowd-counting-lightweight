@@ -42,6 +42,7 @@ from rmr_v3.losses.quant_ready import (  # noqa: E402
     FP32MeasureAnchorLoss,
     KURELoss,
 )
+from rmr_v3.losses.quant_ablation_losses import TWEODirectActSuppressionLoss  # noqa: E402
 
 
 def main() -> None:
@@ -50,8 +51,8 @@ def main() -> None:
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument(
-        "--loss", "--variant", dest="loss", choices=("v3", "v2", "kure"), default="v3",
-        help="Regularizer variant: v3 Q-Ready (default), legacy v2, or KURE control.",
+        "--loss", "--variant", dest="loss", choices=("v3", "v2", "kure", "tweo"), default="v3",
+        help="Regularizer variant: v3 Q-Ready (default), legacy v2, KURE, or exact TWEO (CVPR'26).",
     )
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--lr", type=float, default=1.5e-4)
@@ -155,6 +156,10 @@ def main() -> None:
             tau_w=args.tau_w,
             tau_a=args.tau_a,
             skip_first_last=True,
+        ).to(device)
+    elif args.loss == "tweo":
+        qready_loss = TWEODirectActSuppressionLoss(
+            model, lambda_tweo=0.01, tau_abs=3.0, p=4.0
         ).to(device)
     else:
         qready_loss = KURELoss(

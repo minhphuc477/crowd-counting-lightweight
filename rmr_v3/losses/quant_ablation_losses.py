@@ -144,12 +144,14 @@ class DualHingeAblationLoss(nn.Module):
 
 
 class TWEODirectActSuppressionLoss(nn.Module):
-    """2024-2025 TWEO-style Direct Activation Suppression (no weight crest control)."""
+    """Exact TWEO (Liang et al., CVPR 2026, arXiv:2511.23225) Eq. (3):
+    L_TWEO = (1/L) * sum_l E[ (|A^(l)| / (tau + eps))^p ], tau=3.0, p=4, lambda=0.01."""
 
-    def __init__(self, model: nn.Module, lambda_tweo: float = 1.5, tau_abs: float = 6.0):
+    def __init__(self, model: nn.Module, lambda_tweo: float = 0.01, tau_abs: float = 3.0, p: float = 4.0):
         super().__init__()
         self.lambda_tweo = lambda_tweo
         self.tau_abs = tau_abs
+        self.p = p
         all_convs = [(n, m) for n, m in model.named_modules() if isinstance(m, nn.Conv2d)]
         self.a_convs = all_convs[1:] if len(all_convs) > 1 else all_convs
         self.w_convs = all_convs[1:-1] if len(all_convs) > 2 else all_convs
@@ -172,10 +174,11 @@ class TWEODirectActSuppressionLoss(nn.Module):
         with torch.no_grad():
             cm = x.abs().amax(dim=(0, 2, 3))
             self._ratios.append(float((cm.max() / cm.median().clamp(min=1e-3)).item()))
-        ex = F.relu(x.abs() - self.tau_abs)
-        nv = (ex > 0).float().sum()
-        if nv > 0:
-            self._terms.append(F.smooth_l1_loss(ex, torch.zeros_like(ex), reduction="sum", beta=1.0) / nv)
+        ratio = x.abs() / (self.tau_abs + 1e-6)
+        self._terms.append(ratio.pow(self.p).mean())
+
+    def clear_state(self) -> None:
+        self.clear()
 
     def clear(self) -> None:
         self._terms.clear()
