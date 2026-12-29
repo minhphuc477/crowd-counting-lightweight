@@ -111,7 +111,7 @@ def main():
             # 3) AdaRound (QDrop=0.0)
             t0 = time.time()
             fp32_m.to(dev)
-            qw0 = build_quant_model_first_last(fp32_m, calib_batches, wb, ab, dev, method="mse")
+            qw0 = build_quant_model_first_last(fp32_m, calib_batches, wb, ab, dev)
             blocks = discover_reconstruction_blocks(qw0)
             run_blockwise_reconstruction(fp32_m, qw0, blocks, calib_batches, dev, iters=200, qdrop_prob=0.0)
             fp32_m.cpu(); gc.collect(); torch.cuda.empty_cache()
@@ -120,7 +120,7 @@ def main():
 
             # 4) BRECQ (QDrop=0.5)
             fp32_m.to(dev)
-            qw5 = build_quant_model_first_last(fp32_m, calib_batches, wb, ab, dev, method="mse")
+            qw5 = build_quant_model_first_last(fp32_m, calib_batches, wb, ab, dev)
             blocks = discover_reconstruction_blocks(qw5)
             run_blockwise_reconstruction(fp32_m, qw5, blocks, calib_batches, dev, iters=200, qdrop_prob=0.5)
             fp32_m.cpu(); gc.collect(); torch.cuda.empty_cache()
