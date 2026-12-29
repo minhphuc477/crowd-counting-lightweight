@@ -54,6 +54,14 @@ def load_clip_ebc_vit(device: torch.device) -> nn.Module:
     (cfg_dir / "clip_text_encoder_vit_b_16.json").write_text(json.dumps(txt_cfg, indent=2), encoding="utf-8")
 
     wdir = CLIP_EBC_DIR / "nwpu_weights" / "CLIP_EBC_ViT_B_16"
+    sd = {k.replace("model.", ""): v for k, v in load_file(str(wdir / "model.safetensors")).items()}
+    wt_dir = CLIP_EBC_DIR / "models" / "clip" / "_clip" / "weights"
+    wt_dir.mkdir(parents=True, exist_ok=True)
+    img_sd = {k[len("image_encoder."):]: v for k, v in sd.items() if k.startswith("image_encoder.")}
+    txt_sd = {k[len("text_encoder."):]: v for k, v in sd.items() if k.startswith("text_encoder.")}
+    torch.save(img_sd, wt_dir / "clip_image_encoder_vit_b_16.pth")
+    torch.save(txt_sd, wt_dir / "clip_text_encoder_vit_b_16.pth")
+
     cfg = json.loads((wdir / "config.json").read_text(encoding="utf-8"))
     model = get_model(
         backbone=cfg["backbone"],
@@ -66,7 +74,6 @@ def load_clip_ebc_vit(device: torch.device) -> nn.Module:
         vpt_drop=cfg["vpt_drop"],
         deep_vpt=cfg["deep_vpt"],
     )
-    sd = {k.replace("model.", ""): v for k, v in load_file(str(wdir / "model.safetensors")).items()}
     model.load_state_dict(sd, strict=True)
     return model.to(device).eval()
 
