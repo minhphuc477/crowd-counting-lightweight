@@ -1,0 +1,51 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_jhu_plainfpn_std_s42/best_val_mae.pt",
+  "w_bits": 4,
+  "a_bits": 4,
+  "epochs": 50,
+  "ema_decay": 0.995,
+  "lambda_anchor": 0.5,
+  "fp32_val": {
+    "n_imgs": 500,
+    "MAE": 62.91,
+    "RMSE": 236.63,
+    "Bias": -39.11,
+    "mean_pred": 257.75
+  },
+  "fp32_test": {
+    "n_imgs": 1600,
+    "MAE": 75.62,
+    "RMSE": 320.94,
+    "Bias": -51.99,
+    "mean_pred": 274.07
+  },
+  "init_q_val": {
+    "n_imgs": 500,
+    "MAE": 287.3,
+    "RMSE": 729.79,
+    "Bias": -285.66,
+    "mean_pred": 11.2,
+    "MRR": 0.0434,
+    "ZPR_pct": 52.6
+  },
+  "best_q_val": {
+    "n_imgs": 500,
+    "MAE": 64.87,
+    "RMSE": 229.35,
+    "Bias": -36.3,
+    "mean_pred": 260.56,
+    "MRR": 1.0109,
+    "ZPR_pct": 0.0
+  },
+  "best_epoch": 50,
+  "final_test": {
+    "n_imgs": 1600,
+    "MAE": 82.38,
+    "RMSE": 322.3,
+    "Bias": -47.35,
+    "mean_pred": 278.71,
+    "MRR": 1.0169,
+    "ZPR_pct": 0.06,
+    "dMAE": 6.76
+  }
+}
