@@ -1,0 +1,28 @@
+{
+  "mv4_jhu_hist": {
+    "orig_w_crest": 10.01,
+    "qr_w_crest": 4.86,
+    "orig_a_ratio": 12.49,
+    "qr_a_ratio": 6.7
+  },
+  "annihilation_sample": {
+    "idx": 2,
+    "gt": 463.0,
+    "fp32": 819.0,
+    "w4a4_rtn": 0.1,
+    "qready": 819.5
+  },
+  "dmcount_qnrf_hist": {
+    "orig_w_crest": 18.21,
+    "qr_w_crest": 16.76,
+    "orig_a_ratio": 5.64,
+    "qr_a_ratio": 3.71
+  },
+  "explosion_sample": {
+    "idx": 5,
+    "gt": 436.0,
+    "fp32": 489.0,
+    "w4a4_rtn": 503.6,
+    "w4a4_qready_rtn": 499.4
+  }
+}
