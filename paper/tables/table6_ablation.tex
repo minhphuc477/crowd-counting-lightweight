@@ -4,9 +4,10 @@
 \setlength{\tabcolsep}{0pt}
 \caption{Symmetric 7-row component ablation across both failure regimes: BN+Softplus (JHU++ MV4-S, $n=1600$) and VGG+ReLU (DM-Count UCF-QNRF, $n=334$). Neither one-sided hinge suffices for both regimes; only \textbf{Dual-Hinge Q-Ready} wins on both.}
 \label{tab:ablation_symmetric}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l|rrr|rrr}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr}
 \toprule
-& \multicolumn{3}{c|}{JHU++ MV4-S (BN+Softplus, PTQ)} & \multicolumn{3}{c}{DM-Count QNRF (VGG+ReLU, RTN)} \\
+& \multicolumn{3}{c}{JHU++ MV4-S (BN+Softplus, PTQ)} & \multicolumn{3}{c}{DM-Count QNRF (VGG+ReLU, RTN)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
 Method & FP32 & W4A8 & W4A4 (CLE) & FP32 & W4A8 & W4A4 \\
 \midrule
 Orig & 71.99 & 90.02 & 122.29 & 84.71 & 89.87 & 145.42 \\
