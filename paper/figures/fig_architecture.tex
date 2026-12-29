@@ -1,0 +1,57 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=0.8cm and 1.0cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, minimum height=0.95cm, align=center, font=\footnotesize, inner sep=5pt},
+    frozen/.style={box, fill=gray!12},
+    train/.style={box, fill=blue!8, draw=blue!65!black},
+    loss/.style={box, fill=orange!12, draw=orange!75!black},
+    deploy/.style={box, fill=green!10, draw=green!55!black},
+    arrow/.style={->, thick, draw=black!75}
+]
+
+% Input
+\node[box, fill=white, minimum width=1.8cm] (inp) {Unlabeled\\Image Crop\\$X$};
+
+% Top branch: Frozen FP32 reference
+\node[frozen, right=1.1cm of inp, yshift=1.15cm, minimum width=2.8cm] (ref) {Frozen FP32\\Crowd Counter\\$f_{\theta_0}(X)$};
+
+% Bottom branch: Conditioned FP32 model
+\node[train, right=1.1cm of inp, yshift=-1.15cm, minimum width=2.8cm] (cur) {Conditioned FP32\\Model $f_{\theta}(X)$\\(BN-Folded Weights)};
+
+% Losses
+\node[loss, right=1.2cm of ref, minimum width=3.0cm] (lanc) {\textbf{FP32 Measure Anchor}\\$\mathcal{L}_{\text{anchor}}(\hat{Y}, \hat{Y}_0)$\\(Count + $16{\times}16$ Grid)};
+
+\node[loss, right=1.2cm of cur, yshift=0.55cm, minimum width=3.0cm] (lw) {\textbf{Weight Crest Hinge}\\$\mathcal{L}_W$: $\max_c \frac{\|W_c\|_\infty}{\mathrm{RMS}(W_c)} \le \tau_w$};
+
+\node[loss, right=1.2cm of cur, yshift=-0.65cm, minimum width=3.0cm] (la) {\textbf{Activation Outlier Hinge}\\$\mathcal{L}_A$: $\frac{\|A_c\|_\infty}{\mathrm{med}_j \|A_j\|_\infty} \le \tau_a$};
+
+% Combined objective
+\node[box, fill=yellow!12, draw=yellow!60!black, right=1.1cm of lw, yshift=0.6cm, minimum width=2.2cm] (tot) {\textbf{Total Loss}\\$\mathcal{L}_{\text{anchor}} + \lambda_w \mathcal{L}_W$\\$+ \lambda_a \mathcal{L}_A$};
+
+% Output checkpoint + deployment
+\node[deploy, right=1.0cm of tot, minimum width=2.7cm] (ckpt) {\textbf{Single Q-Ready}\\FP32 Checkpoint\\(0 Extra Params/FLOPs)};
+
+\node[deploy, below=0.75cm of ckpt, minimum width=2.7cm] (edge) {\textbf{Low-Bit Deployment}\\W4A8 NPU (1.32\,ms)\\W4A4 (118\,KB) / LSQ};
+
+% Arrows
+\draw[arrow] (inp.east) -- ++(0.35,0) |- (ref.west);
+\draw[arrow] (inp.east) -- ++(0.35,0) |- (cur.west);
+
+\draw[arrow] (ref.east) -- (lanc.west);
+\draw[arrow] (cur.north east) -- ++(0.3,0) |- (lanc.west);
+\draw[arrow] (cur.east) -- ++(0.3,0) |- (lw.west);
+\draw[arrow] (cur.east) -- ++(0.3,0) |- (la.west);
+
+\draw[arrow] (lanc.east) -- ++(0.35,0) |- (tot.west);
+\draw[arrow] (lw.east) -- ++(0.35,0) |- (tot.west);
+\draw[arrow] (la.east) -- ++(0.35,0) |- (tot.west);
+
+\draw[arrow] (tot.east) -- (ckpt.west);
+\draw[arrow] (ckpt.south) -- (edge.north);
+
+\end{tikzpicture}
+\caption{Overview of the \textbf{Q-Ready} conditioning pipeline. During a short FP32 conditioning stage, a frozen copy of the original model anchors the predicted crowd count and $16\times 16$ spatial density map, while two hinge penalties suppress extreme BN-folded weight spikes ($\mathcal{L}_W$) and channel/pixel activation outliers ($\mathcal{L}_A$). The resulting FP32 checkpoint adds zero parameters or operations at inference and deploys cleanly to 4-bit PTQ, fast LSQ-QAT, and edge NPUs.}
+\label{fig:architecture}
+\end{figure*}
