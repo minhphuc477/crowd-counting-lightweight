@@ -235,7 +235,7 @@ def condition_p2pnet(
             l_kl = F.kl_div(log_p, t_probs, reduction="batchmean")
             l_pts = F.smooth_l1_loss(out["pred_points"], t_pts, beta=1.0)
             l_dist = l_kl + 0.05 * l_pts
-            l_reg, _ = reg()
+            l_reg, _ = reg(device)
             loss = l_dist + l_reg
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
