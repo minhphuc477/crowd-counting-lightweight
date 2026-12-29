@@ -65,6 +65,12 @@ def pad_to_128(x: torch.Tensor) -> torch.Tensor:
     return F.pad(x, (0, nw - w, 0, nh - h), mode="constant", value=0.0)
 
 
+def _open_rgb(it: Dict, data_root: Path) -> Image.Image:
+    rel = it["image"]
+    img_path = (data_root.parent / rel) if rel.startswith("data/") else (data_root / rel)
+    return Image.open(img_path).convert("RGB")
+
+
 @torch.inference_mode()
 def eval_p2pnet(
     model: nn.Module,
@@ -78,13 +84,13 @@ def eval_p2pnet(
     preds: List[float] = []
     gts: List[float] = []
     for idx, it in enumerate(items):
-        img = Image.open(data_root / it["image_path"]).convert("RGB")
+        img = _open_rgb(it, data_root)
         x = pad_to_128(TRANSFORM(img).unsqueeze(0)).to(device)
         out = model(x)
         scores = F.softmax(out["pred_logits"], dim=-1)[0, :, 1]
         cnt = float((scores > threshold).sum().item())
         preds.append(cnt)
-        gts.append(float(it["count"]))
+        gts.append(float(it.get("count", len(it.get("points", [])))))
         del x, out, scores
         if (idx + 1) % 32 == 0:
             torch.cuda.empty_cache()
@@ -111,7 +117,7 @@ def make_sha_crops(items: List[Dict], data_root: Path, n_samples: int = 64, bs: 
     idx = rng.choice(len(items), size=min(n_samples, len(items)), replace=False)
     crops = []
     for i in idx:
-        img = Image.open(data_root / items[i]["image_path"]).convert("RGB")
+        img = _open_rgb(items[i], data_root)
         x = TRANSFORM(img)
         _, h, w = x.shape
         if h < 512 or w < 512:
@@ -191,7 +197,7 @@ def condition_p2pnet(
     ema = copy.deepcopy(model).eval()
 
     # Pre-load SHA train images as tensors for fast random 256x256 crops (300 images fits easily in RAM)
-    imgs_ram = [TRANSFORM(Image.open(data_root / it["image_path"]).convert("RGB")) for it in train_items]
+    imgs_ram = [TRANSFORM(_open_rgb(it, data_root)) for it in train_items]
     rng = np.random.RandomState(42)
     t0 = time.time()
 
