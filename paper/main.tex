@@ -63,10 +63,10 @@ where $\mathcal{I}_+ = \{i : C_i > 0\}$. Well-behaved quantization maintains $\m
 
 \subsection{Outlier Anatomy Across Six Architectures}
 For every convolutional or linear layer with folded weight tensor $W \in \mathbb{R}^{C_{\text{out}} \times K}$ (computed as $W_{\text{eff}} = \frac{\gamma}{\sqrt{\sigma^2 + \epsilon}} W$ when followed by BatchNorm2d), we measure the worst-case channel crest factor and input activation channel ratio:
-\begin{equation}
-    \mathrm{CrestMax} = \max_{c} \frac{\|W_c\|_\infty}{\mathrm{RMS}(W_c)}, \quad
-    \mathrm{Act\ Max/Med} = \max_{c} \frac{\|A_c\|_\infty}{\mathrm{median}_j \|A_j\|_\infty}.
-\end{equation}
+\begin{align}
+    \mathrm{CrestMax} &= \max_{c} \frac{\|W_c\|_\infty}{\mathrm{RMS}(W_c)}, \\
+    \mathrm{Act\ Max/Med} &= \max_{c} \frac{\|A_c\|_\infty}{\mathrm{median}_j \|A_j\|_\infty}.
+\end{align}
 Table~\ref{tab:collapse_spectrum} and Fig.~\ref{fig:collapse_spectrum} report results across 6 verified official models (keeping first and last layers at 8-bit). At W8A8, every model retains near-FP32 accuracy ($\mathrm{MRR} \in [0.99, 1.01]$), confirming that our inference and quantization pipelines are numerically sound. At W4A8 and W4A4, however, BN+Softplus models (MobileNetV4-S, ResNet18) and CLIP-EBC ViT-B/16 collapse toward zero ($\mathrm{MRR} = 0.001\text{--}0.081$, even under 99.9\% percentile clipping on ViT-B/16), while unnormalized VGG+ReLU models (CSRNet, DM-Count, BL) over-count ($\mathrm{MRR} = 1.12\text{--}1.39$).
 
 \begin{figure}[t]
@@ -109,16 +109,19 @@ where $\mathcal{V}_W^{(l)} = \{c : r_c^{(l)} > \tau_w\}$. Channels already below
 
 \textbf{Relative Activation Outlier Hinge ($\mathcal{L}_{A}^{\text{hinge}}$).}
 For each layer's input activation $A^{(l)}$, let $c_{\max,j} = \|A_j^{(l)}\|_\infty$ be the maximum magnitude of channel $j$ and $m_l = \mathrm{median}_j(c_{\max,j})$ be the layer median (detached from autograd). We penalize both channel-level and pixel-level excursions above $\tau_a m_l$:
-\begin{equation}
-    \mathcal{L}_{A}^{\text{hinge}} = \frac{1}{2 L_A} \sum_{l=1}^{L_A} \left( \bar{\phi}_1\!\left(\mathrm{ReLU}\!\left(\frac{c_{\max}}{m_l} - \tau_a\right)\right) + \bar{\phi}_1\!\left(\mathrm{ReLU}\!\left(\frac{|A^{(l)}|}{\tau_a m_l} - 1\right)\right) \right),
-\end{equation}
+\begin{align}
+    \mathcal{L}_{A}^{\text{hinge}} = \frac{1}{2 L_A} \sum_{l=1}^{L_A} \Big(
+    &\bar{\phi}_1\!\left(\mathrm{ReLU}\!\left(\frac{c_{\max}}{m_l} - \tau_a\right)\right) \nonumber \\
+    &+ \bar{\phi}_1\!\left(\mathrm{ReLU}\!\left(\frac{|A^{(l)}|}{\tau_a m_l} - 1\right)\right) \Big),
+\end{align}
 where $\bar{\phi}_1$ denotes the mean Smooth-L1 loss over violating elements. Unlike TWEO~\cite{liang2026tweo}, which applies an unnormalized fourth-power penalty $(|A|/\tau)^4$, normalizing by the layer median $m_l$ makes the loss scale-invariant across unnormalized VGG19 layers.
 
 \textbf{FP32 Measure Anchor ($\mathcal{L}_{\text{anchor}}$).}
 To keep the conditioned model faithful to the original FP32 predictions without requiring ground-truth dot annotations, we anchor both the total count and a $16\times 16$ spatial integral grid in the Anscombe domain $\psi(x) = 2\sqrt{\max(x, 0) + 3/8}$, combined with variance-normalized pixel MSE:
-\begin{equation}
-    \mathcal{L}_{\text{anchor}} = 0.5\,\|\psi(\hat{C}) - \psi(\hat{C}_0)\|_2^2 + \|\psi(M_{16}) - \psi(M_{16,0})\|_2^2 + \frac{\|\hat{Y} - \hat{Y}_0\|_2^2}{\mathrm{Var}(\hat{Y}_0) + \epsilon}.
-\end{equation}
+\begin{align}
+    \mathcal{L}_{\text{anchor}} = {} & 0.5\,\|\psi(\hat{C}) - \psi(\hat{C}_0)\|_2^2 \nonumber \\
+    & + \|\psi(M_{16}) - \psi(M_{16,0})\|_2^2 + \frac{\|\hat{Y} - \hat{Y}_0\|_2^2}{\mathrm{Var}(\hat{Y}_0) + \epsilon}.
+\end{align}
 On pretrained external VGG models (DM-Count, BL, CSRNet), Q-Ready runs completely \emph{label-free (0 GT labels)} on unlabeled $512\times 512$ training crops with AdamW ($\text{wd}=0$, $\text{EMA}=0.995$). On compact 225K MobileNetV4-S models, we evaluate both 0-GT label-free conditioning and task-anchored conditioning (\textbf{Q-Ready+}), which combines Dual-Hinge with the base crowd-counting loss and $0.5\,\mathcal{L}_{\text{anchor}}$ using crowd-aware cropping.
 
 \section{Experiments}
