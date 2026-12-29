@@ -1,0 +1,157 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{cite}
+
+\begin{document}
+
+\title{Why Crowd Counters Collapse at 4-Bit: Diagnosing and Eliminating Outlier-Induced Mass Annihilation for Edge Deployment}
+
+\author{Anonymous Authors%
+\thanks{Manuscript prepared for IEEE Transactions submission.}}
+
+\maketitle
+
+\begin{abstract}
+Deploying crowd-counting networks on resource-constrained edge neural processing units (NPUs) and microcontrollers requires aggressive low-bit quantization (W4A8 / W4A4). Unlike image classification, where 4-bit quantization degrades accuracy gradually, we show that crowd counters suffer \emph{catastrophic, bidirectional count collapse} at 4-bit across six diverse architectures spanning 0.225M to 86M parameters (MobileNetV4-S, ResNet18, CSRNet, DM-Count, BL, and CLIP-EBC ViT-B/16). Lightweight BatchNorm+Softplus networks and Vision Transformers experience \emph{mass annihilation} (Mass Retention Ratio $\mathrm{MRR} \to 0.001\text{--}0.081$, Zero-Prediction Rate $\mathrm{ZPR} \to 31\text{--}100\%$), whereas unnormalized VGG+ReLU models experience \emph{mass explosion} ($\mathrm{MRR} = 1.12\text{--}1.46$, $+71\%$ to $+319\%$ MAE). Through internal mechanism profiling and an exact FP32-invariant causal outlier re-injection intervention ($\Delta\mathrm{FP32} = +0.000$), we prove that this collapse is causally driven by folded weight crest spikes ($\mathrm{CrestMax} = 10\text{--}148$) and extreme channel-wise activation outliers ($\mathrm{Max/Med} = 4\times\text{--}28\times$). To eliminate both failure modes without adding inference parameters or FLOPs, we introduce \textbf{Q-Ready}, a Dual-Hinge weight-crest and relative activation-outlier conditioning objective paired with an FP32 Measure Anchor. Operating label-free (0 ground-truth labels) on pretrained external VGG models, Q-Ready reduces DM-Count QNRF W4A4 RTN MAE from 145.42 to 101.52 (beating KURE by $-41.67$ and exact TWEO CVPR'26 by $-14.21$) and BL QNRF from 290.39 to 152.56. Paired with task supervision on 225K MobileNetV4-S, Q-Ready+ achieves 77.54 $\pm$ 0.75 W4A4 MAE on JHU++ ($-5.86$ vs.\ Direct LSQ-QAT over 3 seeds) in a bit-packed 118.12\,KB footprint, running at 757.6\,FPS (1.32\,ms) with 100\% NPU coverage on a Qualcomm Galaxy S24 Hexagon NPU.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Crowd counting, 4-bit quantization, outlier-induced mass annihilation, edge NPU deployment, post-training quantization, quantization-aware training.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+Crowd counting estimates the total number of people in congested scenes by spatially integrating a non-negative predicted density map $\hat{Y} \in \mathbb{R}_{\ge 0}^{H \times W}$, yielding $\hat{C} = \sum_{i,j} \hat{Y}_{i,j}$. While modern architectures achieve strong accuracy in 32-bit floating point (FP32)~\cite{li2018csrnet,ma2019bayesian,wang2020dmcount,ma2025clipebc}, real-world surveillance and smart-city deployments demand sub-megabyte memory footprints and low-millisecond latency on edge NPUs and microcontrollers~\cite{son2023microwd,abdalla2026lfqa,hasan2027crowdcc}.
+
+Prior edge crowd-counting studies stop at 8-bit integer (INT8) quantization~\cite{hasan2027crowdcc,son2023microwd,abdalla2026lfqa}. When we push crowd counters to 4-bit weights and activations (W4A8 / W4A4), we uncover a severe, previously undocumented phenomenon: \emph{catastrophic bidirectional mass collapse} (Fig.~\ref{fig:collapse_spectrum}). Specifically:
+\begin{enumerate}
+    \item \textbf{Mass Annihilation:} BatchNorm+Softplus networks (MobileNetV4-S, ResNet18) and Vision Transformers (CLIP-EBC ViT-B/16) collapse toward zero total count ($\mathrm{MRR} \to 0.001\text{--}0.081$), failing even under MSE-calibrated quantization, 99.9\% percentile clipping, and blockwise BRECQ+QDrop reconstruction~\cite{li2021brecq,wei2022qdrop}.
+    \item \textbf{Mass Explosion:} Unnormalized VGG+ReLU models (CSRNet, DM-Count, BL) fail in the opposite direction, accumulating positive quantization bias over sparse background pixels ($\mathrm{MRR} = 1.12\text{--}1.46$).
+\end{enumerate}
+
+We diagnose the physical root cause of both regimes and validate causality via an exact FP32-invariant re-injection test ($\Delta\mathrm{FP32} = +0.000$). Guided by this diagnosis, we propose \textbf{Q-Ready}, a Dual-Hinge conditioning objective that jointly suppresses BN-folded weight crest spikes and relative channel/pixel activation outliers while preserving the FP32 spatial density measure. Our contributions are summarized as follows:
+\begin{itemize}
+    \item \textbf{Bidirectional 4-Bit Collapse Diagnosis:} We systematically profile 6 official architectures (0.225M--86M parameters, CNN + ViT) using Mass Retention Ratio ($\mathrm{MRR}$) and Zero-Prediction Rate ($\mathrm{ZPR\%}$), isolating weight zeroing and background pixel bias.
+    \item \textbf{Causal Proof:} Using exact FP32-invariant scaling across ReLU boundaries, we prove that injecting a single outlier channel ($\alpha \in [1, 25]$) leaves FP32 MAE strictly unchanged ($\Delta\mathrm{FP32}=+0.000$) while triggering 4-bit collapse on demand.
+    \item \textbf{Q-Ready Conditioning (Zero Inference Overhead):} A single bit-width-agnostic FP32 checkpoint outperforms KURE~\cite{shkolnik2020kure} and exact TWEO (CVPR'26)~\cite{liang2026tweo} across both regimes, operating 100\% label-free (0 GT labels) on external VGG models and warm-starting fast 4-bit LSQ-QAT~\cite{esser2020lsq}.
+    \item \textbf{Real Edge NPU \& Robustness Validation:} We validate real bit-packed 118.12\,KB storage, 100\% Hexagon NPU execution on Qualcomm Galaxy S24 (1.32\,ms / 757.6\,FPS) and QCS8550 (1.91\,ms / 523.6\,FPS), GPU energy ($63.7\times$ lower than DM-Count), and CrowdCC~\cite{hasan2027crowdcc} corruption robustness.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+Table~\ref{tab:related_boundaries} contrasts our scope against prior dense-prediction quantization~\cite{quartdepth2025,outlier_sr2025,codtdq2026}, outlier-regularized training~\cite{shkolnik2020kure,liang2026tweo}, and edge crowd counting~\cite{son2023microwd,abdalla2026lfqa,hasan2027crowdcc}. Unlike KURE (weight kurtosis only) or TWEO (unnormalized activation power $(|A|/\tau)^4$ without weight crest control), our Dual-Hinge objective addresses both failure axes simultaneously with a clean-channel dead-zone.
+
+\input{tables/table1_related_work.tex}
+
+\section{Diagnosing Bidirectional 4-Bit Collapse}
+\label{sec:diagnosis}
+
+\subsection{Quantifying Collapse: MRR and ZPR\%}
+Standard MAE/RMSE obscures whether a quantized crowd counter fails by under-counting to zero or over-counting background haze. For a test split of $N$ images with ground-truth counts $C_i$, FP32 predictions $\hat{C}_i^{\text{FP32}}$, and quantized predictions $\hat{C}_i^{Q}$, we define:
+\begin{align}
+    \mathrm{MRR} &= \frac{\sum_{i=1}^{N} \hat{C}_i^{Q}}{\sum_{i=1}^{N} \hat{C}_i^{\text{FP32}}}, \\
+    \mathrm{ZPR\%} &= \frac{100}{|\mathcal{I}_+|} \sum_{i \in \mathcal{I}_+} \mathbb{I}\!\left(\hat{C}_i^{Q} < 0.1\,\hat{C}_i^{\text{FP32}}\right),
+\end{align}
+where $\mathcal{I}_+ = \{i : C_i > 0\}$. Healthy quantization maintains $\mathrm{MRR} \approx 1.0$ and $\mathrm{ZPR\%} = 0.0\%$.
+
+\subsection{Anatomy of Outliers Across 6 Architectures}
+For each folded convolutional or linear weight matrix $W \in \mathbb{R}^{C_{\text{out}} \times K}$ (with $W_{\text{eff}} = \frac{\gamma}{\sqrt{\sigma^2 + \epsilon}} W$ when followed by BatchNorm2d), we measure the maximum channel crest factor $\mathrm{CrestMax} = \max_c \|W_c\|_\infty / \mathrm{RMS}(W_c)$ and the maximum input activation channel ratio $\mathrm{Act\ Max/Med} = \max_c \|A_c\|_\infty / \mathrm{median}_j \|A_j\|_\infty$. Table~\ref{tab:collapse_spectrum} and Fig.~\ref{fig:collapse_spectrum} show that while W8A8 preserves accuracy across all 6 models, W4A8 and W4A4 trigger opposite-sign collapse depending on normalization and head activation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig1_collapse_spectrum.pdf}
+\caption{Bidirectional 4-bit collapse spectrum across architectures. BN+Softplus and ViT-EBC suffer mass annihilation ($\mathrm{MRR}\to 0$), while unnormalized VGG+ReLU models suffer mass explosion ($\mathrm{MRR}>1.2$).}
+\label{fig:collapse_spectrum}
+\end{figure}
+
+\input{tables/table2_collapse_spectrum.tex}
+
+\subsection{Internal Mechanism and Causal Re-Injection Proof}
+Table~\ref{tab:mechanism_causal} (top) measures the direct physical mechanism at 4-bit: extreme weight crests inflate per-channel step sizes, crushing $27.9\%\text{--}29.1\%$ of weights to exact zero ($w_q = 0$). In unnormalized VGG+ReLU models, asymmetric activation quantization over outlier-inflated steps injects a positive bias into sparse background pixels ($y_{\text{FP32}} < 10^{-3}$), which integrates spatially into $+82.8$ (DM-Count) to $+267.4$ (BL) excess count per image.
+
+To establish causality rather than correlation, we perform an exact FP32-invariant outlier re-injection across a ReLU boundary ($W_A[0] \leftarrow \alpha W_A[0],\, b_A[0] \leftarrow \alpha b_A[0],\, W_B[:,0] \leftarrow W_B[:,0]/\alpha$) on a clean Q-Ready BL QNRF model for $\alpha \in \{1, 3, 5, 10, 15, 25\}$. As shown in Table~\ref{tab:mechanism_causal} (bottom) and Fig.~\ref{fig:causal_reinjection}, FP32 MAE remains strictly invariant ($\Delta\mathrm{FP32} = +0.000$) while W4A4 RTN MAE explodes from 154.51 to 345.29 ($\mathrm{MRR} = 1.479$).
+
+\input{tables/table3_mechanism_causal.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_causal_reinjection.pdf}
+\caption{Causal proof via FP32-invariant outlier re-injection on BL QNRF ($n=334$). FP32 MAE is strictly invariant ($\Delta\mathrm{FP32}=+0.000$), while W4A4 MAE and MRR explode monotonically with $\alpha$.}
+\label{fig:causal_reinjection}
+\end{figure}
+
+\section{Method: Q-Ready Dual-Hinge Conditioning}
+\label{sec:method}
+To eliminate both annihilation and explosion without adding any inference-time parameters, rotations, or FLOPs, we condition the FP32 model prior to quantization with a Dual-Hinge outlier penalty plus an FP32 Measure Anchor:
+\begin{equation}
+    \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{anchor}} + \lambda_w \mathcal{L}_{W}^{\text{hinge}} + \lambda_a \mathcal{L}_{A}^{\text{hinge}},
+\end{equation}
+where:
+\begin{itemize}
+    \item \textbf{BN-Folded Weight Crest Hinge ($\mathcal{L}_W^{\text{hinge}}$):} Penalizes only channels whose folded crest factor exceeds threshold $\tau_w$ (default $\tau_w = 3.0$), using Smooth-L1 loss over violating channels so well-behaved channels incur zero gradient.
+    \item \textbf{Relative Channel \& Pixel Activation Hinge ($\mathcal{L}_A^{\text{hinge}}$):} Normalizes each layer's channel maxima by the layer median $m_l = \mathrm{median}_c \|A_c\|_\infty$, penalizing $\mathrm{ReLU}(\|A_c\|_\infty / m_l - \tau_a)$ and pixel-level excursions above $\tau_a m_l$. Unlike TWEO's unnormalized $(|A|/\tau)^4$, median normalization prevents gradient explosion on unnormalized VGG19 layers.
+    \item \textbf{FP32 Measure Anchor ($\mathcal{L}_{\text{anchor}}$):} Preserves total count and $16\times 16$ spatial integrals in the Anscombe variance-stabilized domain against the frozen original FP32 checkpoint. On pretrained external VGG models (DM-Count, BL, CSRNet), $\mathcal{L}_{\text{anchor}}$ operates \emph{100\% label-free (0 GT labels)}. On ultra-compact 225K BN+Softplus models (MobileNetV4-S), we evaluate both 0-GT label-free conditioning and task-anchored conditioning (\textbf{Q-Ready+}), which pairs Dual-Hinge with the base crowd-counting loss and $0.5\,\mathcal{L}_{\text{anchor}}$.
+\end{itemize}
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{External VGG and Transformer Generalization (0 GT Labels)}
+Table~\ref{tab:external_qready} evaluates 100\% label-free Q-Ready conversion on official publisher checkpoints of DM-Count, BL, CSRNet, and CLIP-EBC ViT-B/16. On DM-Count QNRF, Q-Ready cuts W4A4 RTN MAE by $-43.90$ ($145.42 \to 101.52$) with $+0.01$ FP32 drift, outperforming KURE ($143.19$) and exact TWEO CVPR'26 ($115.73$), and warm-starts 30-epoch label-free LSQ-QAT to 86.56 ($+1.85$ from FP32). On BL QNRF, W4A4 RTN drops from $290.39 \to 152.56$ and LSQ-QAT reaches 94.35. On CLIP-EBC ViT-B/16, adding KL divergence on discrete bin logits (\textbf{Q-Ready-KL}) reduces W4A8 MAE from $97.86 \to 80.92$ ($\mathrm{MRR}: 0.796 \to 0.877$), though W4A4 PTQ remains collapsed ($385.96$), delimiting the A4 PTQ boundary for ViT LayerNorm+GELU MLPs without rotations or QAT.
+
+We also isolate an important PTQ caveat on unnormalized VGG19: blockwise AdaRound reconstruction destabilizes VGG19 ReLU scales even with $\text{QDrop}=0.0$ (DM-Count W4A8 degrades $89.87 \to 218.88$; W4A4 degrades $145.42 \to 1903.29$), explaining why Q-Ready delivers its cleanest VGG19 gains under RTN and LSQ-QAT.
+
+\input{tables/table4_external_qready.tex}
+
+\subsection{Five-Dataset MobileNetV4-S Benchmark and 3-Seed Rigor}
+Table~\ref{tab:mv4_5datasets} reports MobileNetV4-S (0.225M--0.229M params, 118.12\,KB packed W4A4) across SHA, SHB, UCF-QNRF, JHU++, and NWPU-val. Over 3 seeds ($\{42, 123, 2024\}$), Q-Ready+ warm-started W4A4 LSQ-QAT achieves $77.54 \pm 0.75$ on JHU++ ($-5.86$ MAE vs.\ Direct $83.40 \pm 0.80$) and $111.85 \pm 2.13$ on QNRF ($-1.58$ MAE and $-38\%$ seed std vs.\ Direct $113.43 \pm 3.46$). On NWPU-val, 0-GT Q-Ready improves FP32 ($78.85 \to 77.67$) and achieves $0.0\%$ ZPR at W4A4 LSQ-QAT ($87.21$ vs.\ Direct $86.44$).
+
+\input{tables/table5_mv4_5datasets.tex}
+
+\subsection{Symmetric Component Ablation and Sensitivity}
+Table~\ref{tab:ablation_symmetric} demonstrates the necessity of \emph{both} hinges across opposite failure regimes. On BN+Softplus (JHU MV4), Weight-Only delivers the primary gain ($230.10 \to 125.99$) and adding Act-Hinge completes the fix ($94.08$); on VGG+ReLU (DM-Count QNRF), Act-Only delivers the primary gain ($145.42 \to 104.22$) and adding Weight-Hinge refines it ($101.52$). Neither one-sided hinge suffices for both regimes, and Q-Ready beats exact TWEO (CVPR'26) by $-133.77$ MAE on JHU MV4 and $-14.21$ MAE on DM-Count QNRF. Fig.~\ref{fig:sensitivity_tradeoff} (left) confirms a smooth Goldilocks optimum at $(\tau=3.0, \lambda=1.5)$.
+
+\input{tables/table6_ablation.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_sensitivity_tradeoff.pdf}
+\caption{Left: Goldilocks hyperparameter valley on DM-Count QNRF W4A4 RTN ($\tau=3.0, \lambda=1.5$). Right: Empirical Complexity-Accuracy Trade-off comparing our 118.12\,KB bit-packed W4A4 MobileNetV4-S against FP32 and W4A8 baselines on JHU++.}
+\label{fig:sensitivity_tradeoff}
+\end{figure}
+
+\subsection{Qualitative Density Map Recovery}
+Fig.~\ref{fig:qualitative_dmaps} presents effect-selected test scenes from both failure regimes under strictly same-protocol W4A4 comparisons. On JHU++ (MV4-S), Orig W4A4 RTN annihilates the density map to 0.1 (GT=299), whereas Q-Ready W4A4 LSQ-QAT recovers 269.7 (closer to GT than Direct W4A4 LSQ-QAT at 258.4). On UCF-QNRF (BL), Orig W4A4 RTN explodes to 740.1 (GT=413) via background haze, whereas 0-GT Q-Ready W4A4 RTN restores 449.8.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{../artifacts/milestone_e_proofs/visuals/e5_annihilation_mv4_jhu.png}
+\vspace{4pt}
+\includegraphics[width=0.98\textwidth]{../artifacts/milestone_e_proofs/visuals/e5_explosion_bl_qnrf.png}
+\caption{Effect-selected qualitative recovery across both 4-bit collapse regimes. Top: Mass annihilation on JHU++ (MobileNetV4-S, GT=299) and same-protocol W4A4 recovery. Bottom: Mass explosion on UCF-QNRF (BL VGG19, GT=413) and 0-GT label-free Q-Ready W4A4 RTN recovery.}
+\label{fig:qualitative_dmaps}
+\end{figure*}
+
+\subsection{Real Edge NPU Deployment and CrowdCC Robustness}
+Table~\ref{tab:hardware_edge} validates real edge deployment via Qualcomm AI Hub Workbench. MobileNetV4-S executes with 100.0\% Hexagon NPU operator coverage at 1.32\,ms (757.6\,FPS) on Galaxy S24 and 1.91\,ms (523.6\,FPS) on QCS8550 at W4A8, packs to 118.12\,KB at W4A4 (verified bit-exact unpack error $0.0$), and consumes 76.7\,mJ/img at $1024^2$ ($63.7\times$ lower than DM-Count's 4,884.5\,mJ/img).
+
+\input{tables/table7_hardware_crowdcc.tex}
+
+\section{Limitations and Failure Modes}
+\label{sec:limitations}
+We explicitly disclose three operational boundaries: (1) On 225K BN+Softplus models (MobileNetV4-S), 0-GT label-free Q-Ready improves W4A8/W4A4 substantially over distill-only ($-70.5/-63.6$ MAE), but achieving peak W4A4 accuracy (94.08 PTQ / 77.54 LSQ-QAT) benefits from task supervision with crowd-aware cropping (Q-Ready+). (2) On Vision Transformers (CLIP-EBC ViT-B/16), Q-Ready-KL improves W4A8 ($97.86 \to 80.92$) with moderate FP32 drift ($43.64 \to 52.55$), while W4A4 PTQ remains open due to LayerNorm+GELU MLP outliers. (3) Unnormalized VGG19 models are unstable under blockwise AdaRound/BRECQ reconstruction and should be deployed via Q-Ready + RTN or fast LSQ-QAT.
+
+\section{Conclusion}
+\label{sec:conclusion}
+We diagnosed why crowd counters catastrophically collapse at 4-bit into opposite-sign mass annihilation (BN+Softplus, ViT) and mass explosion (VGG+ReLU), proved outlier causality with $\Delta\mathrm{FP32}=+0.000$ re-injection, and introduced Q-Ready Dual-Hinge conditioning to eliminate both regimes with zero inference overhead, enabling 118.12\,KB, 757.6\,FPS real-time edge NPU crowd counting.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
