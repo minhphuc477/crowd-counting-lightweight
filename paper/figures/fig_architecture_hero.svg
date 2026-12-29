@@ -91,11 +91,11 @@
   <!-- PANEL (a): ARCHITECTURE-AGNOSTIC TWO-STAGE Q-READY PIPELINE            -->
   <!-- ====================================================================== -->
   <rect x="16" y="12" width="1196" height="394" rx="14" fill="#FFFFFF" stroke="#475569" stroke-width="1.2" stroke-dasharray="6,4"/>
-  <text x="34" y="34" font-size="13.5" font-weight="700" fill="#1E293B">(a) Architecture-Agnostic Q-Ready Conditioning (Before 4-Bit) &amp; Quantized Deployment</text>
+  <text x="34" y="34" font-size="13.5" font-weight="700" fill="#1E293B">(a) Architecture-Agnostic Q-Ready Conditioning &amp; 4-Bit Deployment</text>
 
   <!-- Stage 1 Training-Only Conditioning Zone (Right) -->
   <rect x="814" y="52" width="382" height="196" rx="10" fill="#FDF5F5" stroke="#E5B9B5" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="1005" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8C3B35">Stage 1: Q-Ready Conditioning (Train Only)</text>
+  <text x="1005" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8C3B35">Stage 1: Conditioning (Train Only)</text>
 
   <!-- INPUT IMAGE (3-sheet RGB) -->
   <use href="#fm-green" x="34" y="156"/>
@@ -103,45 +103,48 @@
   <text x="51" y="222" text-anchor="middle" font-size="9.5" fill="#64748B">3 × H × W</text>
 
   <!-- Input split to Frozen Teacher (top) and Pretrained Counter (main) -->
-  <path d="M 68 174 L 90 174 L 90 73 L 176 73" fill="none" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4,2.5" marker-end="url(#arr-gray)"/>
+  <path d="M 68 174 L 90 174 L 90 73 L 194 73" fill="none" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4,2.5" marker-end="url(#arr-gray)"/>
   <line x1="68" y1="174" x2="112" y2="174" stroke="#263238" stroke-width="1.2" marker-end="url(#arr)"/>
 
   <!-- Top Dashed Box: Frozen Teacher f_{θ_0} -> 1-channel Ŷ_0 -->
-  <rect x="178" y="55" width="214" height="36" rx="7" fill="#F1F5F9" stroke="#64748B" stroke-width="1.15" stroke-dasharray="4,2.5"/>
-  <text x="285" y="73" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="600" fill="#475569">Frozen Teacher <tspan font-style="italic">f</tspan><tspan baseline-shift="sub" font-size="78%">θ<tspan baseline-shift="sub" font-size="78%">0</tspan></tspan></text>
+  <rect x="196" y="55" width="188" height="36" rx="7" fill="#F1F5F9" stroke="#64748B" stroke-width="1.15" stroke-dasharray="4,2.5"/>
+  <text x="290" y="73" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="600" fill="#475569">Frozen Teacher <tspan font-style="italic">f</tspan><tspan baseline-shift="sub" font-size="78%">θ<tspan baseline-shift="sub" font-size="78%">0</tspan></tspan></text>
 
-  <line x1="392" y1="73" x2="444" y2="73" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4,2.5" marker-end="url(#arr-gray)"/>
+  <line x1="384" y1="73" x2="444" y2="73" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4,2.5" marker-end="url(#arr-gray)"/>
   <use href="#map-ref" x="446" y="59"/>
   <text x="492" y="65" font-size="10" font-weight="600" font-style="italic" fill="#475569">Ŷ<tspan baseline-shift="sub" font-size="78%">0</tspan></text>
   <path d="M 474 73 L 788 73 L 788 97 L 838 97" fill="none" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4,2.5" marker-end="url(#arr-gray)"/>
 
-  <!-- Main Solid Rounded Container: Any Pretrained Counter f_θ -->
+  <!-- Main Solid Rounded Container: Pretrained Counter f_θ -->
   <rect x="114" y="106" width="582" height="134" rx="10" fill="#F4F8FD" stroke="#4A7CB0" stroke-width="1.25"/>
-  <text x="405" y="125" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A5F">Any Pretrained Counter <tspan font-style="italic">f</tspan><tspan baseline-shift="sub" font-size="78%">θ</tspan></text>
-  <text x="405" y="140" text-anchor="middle" font-size="9.5" fill="#475569">CNN: Conv+BN / VGG+ReLU   or   ViT: Linear+LN</text>
+  <text x="405" y="125" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A5F">Pretrained Counter <tspan font-style="italic">f</tspan><tspan baseline-shift="sub" font-size="78%">θ</tspan></text>
+  <text x="405" y="140" text-anchor="middle" font-size="9.5" fill="#475569">CNN (BN / ReLU)  ·  ViT (LN)</text>
 
-  <!-- 3 Simple Sequential Blocks inside f_θ -->
-  <rect x="132" y="154" width="122" height="66" rx="7" fill="#EEF2F6" stroke="#64748B" stroke-width="1.15"/>
-  <text x="193" y="179" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#334155">First Layer</text>
-  <text x="193" y="198" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#64748B">(8-bit)</text>
+  <!-- 3 Simple Sequential Blocks inside f_θ (with stacked-card depth on Body Layers) -->
+  <rect x="132" y="155" width="120" height="64" rx="7" fill="#EEF2F6" stroke="#64748B" stroke-width="1.15"/>
+  <text x="192" y="179" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#334155">First Layer</text>
+  <text x="192" y="198" text-anchor="middle" dominant-baseline="central" font-size="9.5" fill="#64748B">8-bit</text>
 
-  <rect x="288" y="154" width="218" height="66" rx="7" fill="#D5E6F8" stroke="#4A7CB0" stroke-width="1.25"/>
-  <text x="397" y="179" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#1E3A5F">Body Layers <tspan font-style="italic">l</tspan> = 1..<tspan font-style="italic">L</tspan></text>
-  <text x="397" y="198" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#2C4F7C">(Quantized to 4-bit)</text>
+  <!-- Stacked-card depth for L repeated Body Layers -->
+  <rect x="296" y="161" width="212" height="64" rx="7" fill="#E6F0FA" stroke="#89AED4" stroke-width="1"/>
+  <rect x="292" y="158" width="212" height="64" rx="7" fill="#DCEBFB" stroke="#6E9AC8" stroke-width="1"/>
+  <rect x="288" y="155" width="212" height="64" rx="7" fill="#D2E5F8" stroke="#4A7CB0" stroke-width="1.25"/>
+  <text x="394" y="179" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#1E3A5F">Body Layers (1..<tspan font-style="italic">L</tspan>)</text>
+  <text x="394" y="198" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="600" fill="#2C4F7C">4-bit</text>
 
-  <rect x="546" y="154" width="132" height="66" rx="7" fill="#ECE7F7" stroke="#7960A8" stroke-width="1.15"/>
-  <text x="612" y="179" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#3B2563">Output Head</text>
-  <text x="612" y="198" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#5B4485">(8-bit)</text>
+  <rect x="546" y="155" width="130" height="64" rx="7" fill="#ECE7F7" stroke="#7960A8" stroke-width="1.15"/>
+  <text x="611" y="179" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#3B2563">Output Head</text>
+  <text x="611" y="198" text-anchor="middle" dominant-baseline="central" font-size="9.5" fill="#5B4485">8-bit</text>
 
   <!-- Sequential arrows inside f_θ -->
-  <line x1="254" y1="187" x2="286" y2="187" stroke="#263238" stroke-width="1.2" marker-end="url(#arr)"/>
-  <line x1="506" y1="187" x2="544" y2="187" stroke="#263238" stroke-width="1.2" marker-end="url(#arr)"/>
+  <line x1="252" y1="187" x2="286" y2="187" stroke="#263238" stroke-width="1.2" marker-end="url(#arr)"/>
+  <line x1="508" y1="187" x2="544" y2="187" stroke="#263238" stroke-width="1.2" marker-end="url(#arr)"/>
 
   <!-- Output 1-channel density/bin map Ŷ -->
   <use href="#map-pred" x="728" y="173"/>
-  <line x1="678" y1="187" x2="726" y2="187" stroke="#263238" stroke-width="1.2" marker-end="url(#arr)"/>
+  <line x1="676" y1="187" x2="726" y2="187" stroke="#263238" stroke-width="1.2" marker-end="url(#arr)"/>
   <text x="742" y="215" text-anchor="middle" font-size="10.5" font-weight="700" font-style="italic" fill="#1E293B">Ŷ</text>
-  <text x="742" y="228" text-anchor="middle" font-size="8.5" fill="#64748B">1-ch map / bins</text>
+  <text x="742" y="228" text-anchor="middle" font-size="8.5" fill="#64748B">Map / Bins</text>
 
   <!-- 3 Conditioning Loss Pills inside Train-Only Zone -->
   <rect x="840" y="86" width="210" height="34" rx="6" fill="#FFFFFF" stroke="#B85A52" stroke-width="1.2"/>
@@ -164,53 +167,51 @@
   <path d="M 1050 211 L 1114 211 L 1114 171" fill="none" stroke="#4A7CB0" stroke-width="1.15" marker-end="url(#arr-blue)"/>
   <text x="1150" y="157" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="700" font-style="italic" fill="#8C3B35">L</text>
 
-  <!-- Two Dashed Hook Rails exiting Body Layers (plus Output Head input) -->
-  <!-- Gold dashed: Body Weights W (BN-folded if BN) -> Weight Hinge (b) -->
-  <path d="M 358 220 L 358 258 L 800 258 L 800 157 L 838 157" fill="none" stroke="#B58E2E" stroke-width="1.2" stroke-dasharray="4,2.5" marker-end="url(#arr-amber)"/>
-  <rect x="540" y="246" width="212" height="14" rx="2" fill="#FFFFFF"/>
-  <text x="646" y="256" text-anchor="middle" font-size="9.5" font-style="italic" fill="#7D5A18">Body Weights W (BN-folded if BN)</text>
+  <!-- Two Clean Dashed Hook Rails (minimal wording) -->
+  <path d="M 358 225 L 358 258 L 800 258 L 800 157 L 838 157" fill="none" stroke="#B58E2E" stroke-width="1.2" stroke-dasharray="4,2.5" marker-end="url(#arr-amber)"/>
+  <rect x="576" y="246" width="152" height="14" rx="2" fill="#FFFFFF"/>
+  <text x="652" y="256" text-anchor="middle" font-size="9.5" font-style="italic" fill="#7D5A18">Weights W (BN-folded)</text>
 
-  <!-- Blue dashed: Layer Inputs A_l (incl. Last Conv input) -> Act Hinge (c) -->
-  <path d="M 434 220 L 434 280 L 824 280 L 824 211 L 838 211" fill="none" stroke="#4A7CB0" stroke-width="1.2" stroke-dasharray="4,2.5" marker-end="url(#arr-blue)"/>
+  <path d="M 434 225 L 434 280 L 824 280 L 824 211 L 838 211" fill="none" stroke="#4A7CB0" stroke-width="1.2" stroke-dasharray="4,2.5" marker-end="url(#arr-blue)"/>
   <path d="M 526 187 L 526 280" fill="none" stroke="#4A7CB0" stroke-width="1.2" stroke-dasharray="4,2.5"/>
   <circle cx="526" cy="187" r="2.6" fill="#4A7CB0"/>
-  <rect x="544" y="268" width="224" height="14" rx="2" fill="#FFFFFF"/>
-  <text x="656" y="278" text-anchor="middle" font-size="9.5" font-style="italic" fill="#2C4F7C">Layer Inputs A<tspan baseline-shift="sub" font-size="78%">l</tspan> (incl. Last Conv input)</text>
+  <rect x="574" y="268" width="156" height="14" rx="2" fill="#FFFFFF"/>
+  <text x="652" y="278" text-anchor="middle" font-size="9.5" font-style="italic" fill="#2C4F7C">Activations A<tspan baseline-shift="sub" font-size="78%">l</tspan> (+ Head in)</text>
 
   <!-- ====================================================================== -->
-  <!-- STAGE 2 (BOTTOM): ZERO EXTRA INFERENCE COST -> DEPLOYMENT              -->
+  <!-- STAGE 2 (BOTTOM): DEPLOYMENT (0 OVERHEAD) — COMPACT & CLEAN            -->
   <!-- ====================================================================== -->
   <rect x="242" y="294" width="954" height="100" rx="10" fill="#F4FAF5" stroke="#B7DBBC" stroke-width="1"/>
-  <text x="256" y="311" font-size="10" font-weight="700" fill="#275317">Stage 2: Zero Extra Inference Cost</text>
+  <text x="256" y="311" font-size="10.5" font-weight="700" fill="#275317">Stage 2: Deployment (0 Overhead)</text>
 
-  <!-- Green arrow from conditioned network f_θ into Conditioned FP32 Model θ* -->
-  <path d="M 193 240 L 193 352 L 260 352" fill="none" stroke="#4E8540" stroke-width="1.35" marker-end="url(#arr-green)"/>
+  <!-- Green arrow from conditioned network f_θ into FP32 Model θ* -->
+  <path d="M 192 240 L 192 352 L 280 352" fill="none" stroke="#4E8540" stroke-width="1.35" marker-end="url(#arr-green)"/>
 
-  <!-- Conditioned FP32 Model θ* -->
-  <rect x="262" y="324" width="188" height="56" rx="7" fill="#FFFFFF" stroke="#5A8F49" stroke-width="1.25"/>
-  <text x="356" y="344" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#275317">Conditioned FP32 Model θ<tspan baseline-shift="super" font-size="78%">*</tspan></text>
-  <text x="356" y="363" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#475569">Single bit-agnostic checkpoint</text>
+  <!-- FP32 Model θ* -->
+  <rect x="282" y="324" width="166" height="56" rx="7" fill="#FFFFFF" stroke="#5A8F49" stroke-width="1.25"/>
+  <text x="365" y="344" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#275317">FP32 Model θ<tspan baseline-shift="super" font-size="78%">*</tspan></text>
+  <text x="365" y="363" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#475569">Bit-agnostic ckpt</text>
 
-  <!-- Branch to Mode A (PTQ) and Mode B (LSQ-QAT) -->
-  <path d="M 450 352 L 474 352 L 474 326 L 496 326" fill="none" stroke="#4E8540" stroke-width="1.2" marker-end="url(#arr-green)"/>
-  <path d="M 450 352 L 474 352 L 474 370 L 496 370" fill="none" stroke="#4E8540" stroke-width="1.2" marker-end="url(#arr-green)"/>
+  <!-- Branch to PTQ and Fast LSQ-QAT -->
+  <path d="M 448 352 L 484 352 L 484 324 L 516 324" fill="none" stroke="#4E8540" stroke-width="1.2" marker-end="url(#arr-green)"/>
+  <path d="M 448 352 L 484 352 L 484 370 L 516 370" fill="none" stroke="#4E8540" stroke-width="1.2" marker-end="url(#arr-green)"/>
 
-  <rect x="498" y="306" width="388" height="36" rx="6" fill="#EBF5E6" stroke="#5A8F49" stroke-width="1.15"/>
-  <text x="692" y="319" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="700" fill="#275317">Mode A: Zero-Retrain PTQ</text>
-  <text x="692" y="333" text-anchor="middle" dominant-baseline="central" font-size="8.5" fill="#334155">CLE + Wide-MSE / BRECQ  →  W8A8 / W4A8 / W4A4</text>
+  <rect x="518" y="306" width="336" height="36" rx="6" fill="#EBF5E6" stroke="#5A8F49" stroke-width="1.15"/>
+  <text x="686" y="319" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#275317">Zero-Retrain PTQ</text>
+  <text x="686" y="333" text-anchor="middle" dominant-baseline="central" font-size="8.5" fill="#334155">CLE · Wide-MSE / BRECQ  →  W8 / W4A8 / W4A4</text>
 
-  <rect x="498" y="350" width="388" height="36" rx="6" fill="#DFF0D8" stroke="#5A8F49" stroke-width="1.15"/>
-  <text x="692" y="363" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="700" fill="#275317">Mode B: Fast LSQ-QAT</text>
-  <text x="692" y="377" text-anchor="middle" dominant-baseline="central" font-size="8.5" fill="#334155">Wide-MSE + Per-Ch LSQ  →  W4A4</text>
+  <rect x="518" y="350" width="336" height="36" rx="6" fill="#DFF0D8" stroke="#5A8F49" stroke-width="1.15"/>
+  <text x="686" y="363" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#275317">Fast LSQ-QAT</text>
+  <text x="686" y="377" text-anchor="middle" dominant-baseline="central" font-size="8.5" fill="#334155">Wide-MSE · Per-Ch LSQ  →  W4A4</text>
 
-  <!-- Merge into Bit-Packed W4A4 / Edge NPU -->
-  <path d="M 886 324 L 910 324 L 910 347 L 932 347" fill="none" stroke="#4E8540" stroke-width="1.2" marker-end="url(#arr-green)"/>
-  <path d="M 886 368 L 910 368 L 910 347 L 932 347" fill="none" stroke="#4E8540" stroke-width="1.2"/>
+  <!-- Merge into Target Deployment -->
+  <path d="M 854 324 L 892 324 L 892 347 L 926 347" fill="none" stroke="#4E8540" stroke-width="1.2" marker-end="url(#arr-green)"/>
+  <path d="M 854 368 L 892 368 L 892 347 L 926 347" fill="none" stroke="#4E8540" stroke-width="1.2"/>
 
-  <rect x="934" y="314" width="246" height="66" rx="7" fill="#FFFFFF" stroke="#4E8540" stroke-width="1.3"/>
-  <text x="1057" y="333" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#275317">Bit-Packed W4A4 (118 KB)</text>
-  <line x1="956" y1="347" x2="1158" y2="347" stroke="#CBE5CE" stroke-width="0.9"/>
-  <text x="1057" y="362" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#275317">Edge NPU (W4A8, 100% NPU)</text>
+  <rect x="928" y="314" width="248" height="66" rx="7" fill="#FFFFFF" stroke="#4E8540" stroke-width="1.3"/>
+  <text x="1052" y="333" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#275317">W4A4 Bit-Packed (118 KB)</text>
+  <line x1="952" y1="347" x2="1152" y2="347" stroke="#CBE5CE" stroke-width="0.9"/>
+  <text x="1052" y="362" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#275317">W4A8 Edge NPU (100% NPU)</text>
 
   <!-- ====================================================================== -->
   <!-- SLIM RIGHT-HAND LEGEND (CVPR STYLE)                                    -->
