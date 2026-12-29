@@ -68,11 +68,12 @@ def load_manifest(path: Path) -> List[Dict]:
 
 
 def load_img_tensor(it: Dict, data_root: Path, max_size: int = 2048, min_size: int = 224) -> torch.Tensor:
-    p = Path(it["image_path"])
+    raw_p = it.get("image") or it.get("image_path") or it.get("img_path") or it.get("path")
+    p = Path(raw_p)
     if not p.is_absolute() and not p.exists():
-        p = data_root / it["image_path"]
+        p = data_root / raw_p
     if not p.exists():
-        p = REPO_ROOT / it["image_path"]
+        p = REPO_ROOT / raw_p
     img = Image.open(p).convert("RGB")
     w, h = img.size
     if max(w, h) > max_size:
