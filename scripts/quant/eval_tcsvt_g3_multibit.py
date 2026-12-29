@@ -21,14 +21,12 @@ for p in (str(REPO_ROOT), str(DIAG_DIR), str(QUANT_DIR)):
 from rmr_core.data import CrowdManifestDataset  # noqa: E402
 from rmr_v3.eval import load_model_from_ckpt  # noqa: E402
 from probe_mpq_path import (  # noqa: E402
-    apply_rtn_quant_inplace,
     disable_inplace_activations,
-    evaluate_dataset_ptq,
-    fold_conv_bn_in_place,
     select_stratified_indices,
 )
+from probe_quantization import evaluate_dataset_ptq, fold_conv_bn_in_place  # noqa: E402
 from probe_incoherence_ptq import apply_relu_smoothquant_cle, _center_crop  # noqa: E402
-from run_milestone_b_diagnosis import xray_outliers  # noqa: E402
+from run_milestone_b_diagnosis import apply_rtn_inplace, xray_outliers  # noqa: E402
 
 
 def run_model_sweep(name: str, cfg_path: str, ckpt_path: str, test_ds, calib_batches, dev, do_cle: bool = True, bits_list=None) -> dict:
@@ -58,7 +56,7 @@ def run_model_sweep(name: str, cfg_path: str, ckpt_path: str, test_ds, calib_bat
         for mode, base_m in modes:
             mq = copy.deepcopy(base_m).to(dev).eval()
             disable_inplace_activations(mq)
-            hooks = apply_rtn_quant_inplace(mq, calib_batches, dev, w_bits=wb, a_bits=ab, keep_first_last_8bit=True)
+            hooks = apply_rtn_inplace(mq, w_bits=wb, a_bits=ab, keep_first_last_8bit=True)
             res = evaluate_dataset_ptq(mq, test_ds, len(test_ds), dev, fp32_preds=fp32_preds)
             for h in hooks:
                 h.remove()
