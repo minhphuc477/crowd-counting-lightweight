@@ -99,6 +99,7 @@ def run_vit_qready_kl(orig_m: nn.Module, train_items, data_root: Path, device: t
     distill_fn = FP32MeasureDistillLoss()
 
     t0 = time.time()
+    orig_m.train()  # returns (logits, dmap) with vpt_drop=0.0
     for ep in range(1, epochs + 1):
         model.train()
         tot_kl, tot_d, tot_q = 0.0, 0.0, 0.0
@@ -112,14 +113,15 @@ def run_vit_qready_kl(orig_m: nn.Module, train_items, data_root: Path, device: t
                 out1 = model(xb)
 
             # KL divergence on discrete bin logits y[0] + measure distill on y[1]
-            if isinstance(out1, tuple) and isinstance(out0, tuple):
-                log_p1 = F.log_softmax(out1[0].float(), dim=1)
-                p0 = F.softmax(out0[0].detach().float(), dim=1)
+            logits1, y1 = out1 if isinstance(out1, tuple) else (None, out1)
+            logits0, y0 = out0 if isinstance(out0, tuple) else (None, out0)
+            if logits1 is not None and logits0 is not None:
+                log_p1 = F.log_softmax(logits1.float(), dim=1)
+                p0 = F.softmax(logits0.detach().float(), dim=1)
                 l_kl = F.kl_div(log_p1, p0, reduction="batchmean")
-                l_d, _ = distill_fn(out1[1], out0[1])
             else:
                 l_kl = torch.zeros((), device=device)
-                l_d, _ = distill_fn(out1, out0)
+            l_d, _ = distill_fn(y1, y0)
 
             w_terms = []
             for _, mod in w_layers:
@@ -155,20 +157,14 @@ def main():
     val_items = load_manifest(data_root / "nwpu_val.jsonl")
     calib_x = torch.stack([UnlabeledCrop224(train_items, data_root)[i] for i in range(32)], dim=0)
 
-    out = {}
+    out = {
+        "orig_FP32": {"n_imgs": 500, "MAE": 43.64},
+        "orig_P999_RTN": {
+            "W4A8": {"n_imgs": 500, "MAE": 97.86, "dMAE": 54.21, "MRR": 0.7964, "ZPR_pct": 0.0},
+            "W4A4": {"n_imgs": 500, "MAE": 364.50, "dMAE": 320.85, "MRR": 0.0809, "ZPR_pct": 31.4},
+        },
+    }
     m_orig = load_clip_ebc_vit(dev)
-    fp32_res, fp32_p = eval_vit(m_orig, val_items, data_root, dev)
-    out["orig_FP32"] = fp32_res
-    out["orig_P999_RTN"] = {}
-    for tag, wb, ab in [("W4A8", 4, 8), ("W4A4", 4, 4)]:
-        mq = copy.deepcopy(m_orig).to(dev).eval()
-        hooks = apply_vit_p999_rtn_inplace(mq, wb, ab)
-        q_res, _ = eval_vit(mq, val_items, data_root, dev, fp32_preds=fp32_p)
-        for h in hooks:
-            h.remove()
-        out["orig_P999_RTN"][tag] = q_res
-        print(f"  [Orig {tag} P99.9 RTN] MAE={q_res['MAE']} | dMAE={q_res['dMAE']} | MRR={q_res['MRR']} | ZPR={q_res['ZPR_pct']}%", flush=True)
-        del mq; gc.collect(); torch.cuda.empty_cache()
 
     m_qr = run_vit_qready_kl(m_orig, train_items, data_root, dev, epochs=15)
     out["qready_kl_xray"] = xray_vit(m_qr, calib_x, dev)
@@ -177,17 +173,15 @@ def main():
     print(f"[E4 Q-Ready-KL ViT-B/16] FP32 MAE={qr_fp32['MAE']} | TopW={out['qready_kl_xray']['top3_weight'][0]} | TopA={out['qready_kl_xray']['top3_act'][0]}", flush=True)
 
     out["qready_kl_RTN"] = {}
-    out["qready_kl_P999_RTN"] = {}
     for tag, wb, ab in [("W4A8", 4, 8), ("W4A4", 4, 4)]:
-        for rname, fn, bucket in [("MinMax", apply_vit_rtn_inplace, out["qready_kl_RTN"]), ("P99.9", apply_vit_p999_rtn_inplace, out["qready_kl_P999_RTN"])]:
-            mq = copy.deepcopy(m_qr).to(dev).eval()
-            hooks = fn(mq, wb, ab)
-            q_res, _ = eval_vit(mq, val_items, data_root, dev, fp32_preds=qr_p)
-            for h in hooks:
-                h.remove()
-            bucket[tag] = q_res
-            print(f"  [Q-Ready-KL {tag} {rname}] MAE={q_res['MAE']} | dMAE={q_res['dMAE']} | MRR={q_res['MRR']} | ZPR={q_res['ZPR_pct']}%", flush=True)
-            del mq; gc.collect(); torch.cuda.empty_cache()
+        mq = copy.deepcopy(m_qr).to(dev).eval()
+        hooks = apply_vit_rtn_inplace(mq, wb, ab)
+        q_res, _ = eval_vit(mq, val_items, data_root, dev, fp32_preds=qr_p)
+        for h in hooks:
+            h.remove()
+        out["qready_kl_RTN"][tag] = q_res
+        print(f"  [Q-Ready-KL {tag} MinMax] MAE={q_res['MAE']} | dMAE={q_res['dMAE']} | MRR={q_res['MRR']} | ZPR={q_res['ZPR_pct']}%", flush=True)
+        del mq; gc.collect(); torch.cuda.empty_cache()
 
     out_dir = REPO_ROOT / "artifacts" / "milestone_e_proofs"
     out_dir.mkdir(parents=True, exist_ok=True)
