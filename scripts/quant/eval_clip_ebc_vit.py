@@ -65,7 +65,6 @@ def load_clip_ebc_vit(device: torch.device) -> nn.Module:
         num_vpt=cfg["num_vpt"],
         vpt_drop=cfg["vpt_drop"],
         deep_vpt=cfg["deep_vpt"],
-        load_from_pretrained=False,
     )
     sd = {k.replace("model.", ""): v for k, v in load_file(str(wdir / "model.safetensors")).items()}
     model.load_state_dict(sd, strict=True)
