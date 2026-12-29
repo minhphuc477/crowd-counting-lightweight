@@ -280,8 +280,10 @@ def run_vit_qready(orig_m: nn.Module, train_items: List[Dict], data_root: Path, 
             act_terms.clear()
             with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
                 y0 = orig_m(xb)
+                y0 = y0[1] if isinstance(y0, tuple) else y0
             with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                 y1 = model(xb)
+                y1 = y1[1] if isinstance(y1, tuple) else y1
             l_d, _ = distill_fn(y1, y0)
             w_terms = []
             for _, mod in w_layers:
