@@ -248,7 +248,7 @@ def diagnose_pet(model_raw: nn.Module, test_items, calib_batches, data_root, dev
     return out
 
 
-def condition_pet(orig_ckpt: Path, mode: str, train_items, data_root: Path, device: torch.device, epochs: int = 30, lr: float = 2e-5) -> nn.Module:
+def condition_pet(orig_ckpt: Path, mode: str, train_items, data_root: Path, device: torch.device, epochs: int = 30, lr: float = 1e-5, lam: float = 0.2) -> nn.Module:
     teacher = build_and_load_pet(orig_ckpt, device).eval()
     for p in teacher.parameters():
         p.requires_grad_(False)
@@ -259,7 +259,7 @@ def condition_pet(orig_ckpt: Path, mode: str, train_items, data_root: Path, devi
             m.eval()
 
     if mode == "qready":
-        reg = DualHingeAblationLoss(model, enable_w=True, enable_a=True, lambda_w=1.5, lambda_a=1.5, tau_w=3.0, tau_a=3.0).to(device)
+        reg = DualHingeAblationLoss(model, enable_w=True, enable_a=True, lambda_w=lam, lambda_a=lam, tau_w=3.5, tau_a=3.5).to(device)
     elif mode == "kure":
         reg = KURELoss(model, lambda_kure=1.0).to(device)
     elif mode == "tweo":
@@ -306,7 +306,7 @@ def condition_pet(orig_ckpt: Path, mode: str, train_items, data_root: Path, devi
             feats, _ = model.backbone(samples)
             f4 = model.input_proj[0](feats["4x"].tensors)
             f8 = model.input_proj[1](feats["8x"].tensors)
-            l_dist = (
+            l_dist = 10.0 * (
                 F.mse_loss(f4, t_f4) / (t_f4.var().clamp(min=1e-5))
                 + F.mse_loss(f8, t_f8) / (t_f8.var().clamp(min=1e-5))
             )
@@ -338,6 +338,9 @@ def condition_pet(orig_ckpt: Path, mode: str, train_items, data_root: Path, devi
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--only-mode", type=str, default="")
+    parser.add_argument("--lr", type=float, default=1e-5)
+    parser.add_argument("--lam", type=float, default=0.2)
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -347,20 +350,24 @@ def main() -> None:
     test_items = load_manifest(data_root / "sha_a_test.jsonl")
     calib_batches = make_sha_crops(train_items, data_root, n_samples=32, bs=1)
 
-    orig_m = build_and_load_pet(ckpt, device)
-    n_params = sum(p.numel() for p in orig_m.parameters())
-    print(f"=== PET (ICCV'23, VGG16-BN + Quadtree Transformer) Params={n_params:,} ===", flush=True)
+    out_p = REPO_ROOT / "artifacts/milestone_e_tcsvt/pet_sha_diagnosis_and_qready.json"
+    out = json.loads(out_p.read_text(encoding="utf-8")) if (args.only_mode and out_p.exists()) else {}
 
-    out = {"params": n_params}
-    out["orig"] = diagnose_pet(
-        orig_m, test_items, calib_batches, data_root, device,
-        [("W8A8", 8, 8), ("W6A6", 6, 6), ("W4A8", 4, 8), ("W4A4", 4, 4)],
-    )
-    print("[Orig]", json.dumps(out["orig"]), flush=True)
-    del orig_m; gc.collect(); torch.cuda.empty_cache()
+    if not args.only_mode:
+        orig_m = build_and_load_pet(ckpt, device)
+        n_params = sum(p.numel() for p in orig_m.parameters())
+        print(f"=== PET (ICCV'23, VGG16-BN + Quadtree Transformer) Params={n_params:,} ===", flush=True)
+        out["params"] = n_params
+        out["orig"] = diagnose_pet(
+            orig_m, test_items, calib_batches, data_root, device,
+            [("W8A8", 8, 8), ("W6A6", 6, 6), ("W4A8", 4, 8), ("W4A4", 4, 4)],
+        )
+        print("[Orig]", json.dumps(out["orig"]), flush=True)
+        del orig_m; gc.collect(); torch.cuda.empty_cache()
 
-    for mode in ("qready", "kure", "tweo"):
-        ema_m = condition_pet(ckpt, mode, train_items, data_root, device, epochs=args.epochs)
+    modes = [args.only_mode] if args.only_mode else ["qready", "kure", "tweo"]
+    for mode in modes:
+        ema_m = condition_pet(ckpt, mode, train_items, data_root, device, epochs=args.epochs, lr=args.lr, lam=args.lam)
         save_dir = REPO_ROOT / f"runs_e_tcsvt/pet_sha_{mode}"
         save_dir.mkdir(parents=True, exist_ok=True)
         torch.save({"ema_model": ema_m.state_dict()}, save_dir / "last.pt")
@@ -371,7 +378,6 @@ def main() -> None:
         print(f"[{mode}]", json.dumps(out[mode]), flush=True)
         del ema_m; gc.collect(); torch.cuda.empty_cache()
 
-    out_p = REPO_ROOT / "artifacts/milestone_e_tcsvt/pet_sha_diagnosis_and_qready.json"
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"Saved {out_p}")
