@@ -156,8 +156,8 @@ def run_p2p_all(device: torch.device, out_path: Path) -> None:
     from eval_p2pnet_qready import TRANSFORM, _open_rgb, build_and_load_p2pnet, eval_p2pnet
 
     data_root = REPO_ROOT / "data"
-    train_items = load_manifest(REPO_ROOT / "data/sha_train.jsonl")
-    test_items = load_manifest(REPO_ROOT / "data/sha_test.jsonl")
+    train_items = load_manifest(REPO_ROOT / "data/sha_a_train_all.jsonl")
+    test_items = load_manifest(REPO_ROOT / "data/sha_a_test.jsonl")
     orig_ckpt = REPO_ROOT / "pretrained_external/P2PNet/SHTechA.pth"
 
     imgs_ram = [TRANSFORM(_open_rgb(it, data_root)) for it in train_items]
@@ -250,8 +250,8 @@ def run_pet_all(device: torch.device, out_path: Path) -> None:
     from util.misc import nested_tensor_from_tensor_list
 
     data_root = REPO_ROOT / "data"
-    train_items = load_manifest(REPO_ROOT / "data/sha_train.jsonl")
-    test_items = load_manifest(REPO_ROOT / "data/sha_test.jsonl")
+    train_items = load_manifest(REPO_ROOT / "data/sha_a_train_all.jsonl")
+    test_items = load_manifest(REPO_ROOT / "data/sha_a_test.jsonl")
     orig_ckpt = REPO_ROOT / "pretrained_external/PET/SHA_model.pth"
 
     imgs_ram = [TRANSFORM(_open_rgb(it, data_root)) for it in train_items]
@@ -398,10 +398,10 @@ def main() -> None:
             ("dmcount_tweo", "dmcount", "pretrained_external/DM-Count/dmcount_qnrf.pth", "runs_e2/dmcount_tweo_cvpr26/last.pt", "data/qnrf_train.jsonl", "data/qnrf_test.jsonl", "qnrf", 2e-5, 2e-3),
             ("bl_kure", "bl", "pretrained_external/Bayesian/bl_qnrf_official.pth", "runs_c1/bl_qnrf_kure/last.pt", "data/qnrf_train.jsonl", "data/qnrf_test.jsonl", "qnrf", 2e-5, 2e-3),
             ("bl_tweo", "bl", "pretrained_external/Bayesian/bl_qnrf_official.pth", "runs_e_tcsvt/bl_qnrf_tweo_cvpr26/last.pt", "data/qnrf_train.jsonl", "data/qnrf_test.jsonl", "qnrf", 2e-5, 2e-3),
-            ("csrnet_orig", "csrnet", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "data/sha_train.jsonl", "data/sha_test.jsonl", "sha", 1e-5, 5e-4),
-            ("csrnet_kure", "csrnet", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "runs_c1/csrnet_sha_kure/last.pt", "data/sha_train.jsonl", "data/sha_test.jsonl", "sha", 1e-5, 5e-4),
-            ("csrnet_tweo", "csrnet", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "runs_e_tcsvt/csrnet_sha_tweo_cvpr26/last.pt", "data/sha_train.jsonl", "data/sha_test.jsonl", "sha", 1e-5, 5e-4),
-            ("csrnet_qready", "csrnet", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "runs_c1/csrnet_sha_qready_v2/last.pt", "data/sha_train.jsonl", "data/sha_test.jsonl", "sha", 1e-5, 5e-4),
+            ("csrnet_orig", "csrnet", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "data/sha_a_train_all.jsonl", "data/sha_a_test.jsonl", "sha", 1e-5, 5e-4),
+            ("csrnet_kure", "csrnet", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "runs_c1/csrnet_sha_kure/last.pt", "data/sha_a_train_all.jsonl", "data/sha_a_test.jsonl", "sha", 1e-5, 5e-4),
+            ("csrnet_tweo", "csrnet", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "runs_e_tcsvt/csrnet_sha_tweo_cvpr26/last.pt", "data/sha_a_train_all.jsonl", "data/sha_a_test.jsonl", "sha", 1e-5, 5e-4),
+            ("csrnet_qready", "csrnet", "pretrained_external/CSRNet/csrnet_sha_official.pth.tar", "runs_c1/csrnet_sha_qready_v2/last.pt", "data/sha_a_train_all.jsonl", "data/sha_a_test.jsonl", "sha", 1e-5, 5e-4),
         ]
         for tag, arch, o_ck, i_ck, tr_m, te_m, ds, lr, lrs in specs:
             if tag in results:
