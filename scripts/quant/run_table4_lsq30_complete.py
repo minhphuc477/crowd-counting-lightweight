@@ -37,7 +37,7 @@ from convert_qready_universal import (  # noqa: E402
     update_ema,
     wrap_model_for_fixed_lsq,
 )
-from run_milestone_b_diagnosis import eval_external, load_manifest  # noqa: E402
+from run_milestone_b_diagnosis import eval_ext, load_manifest  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 
 
@@ -131,12 +131,13 @@ def run_vgg_one(
 
     n_hard = verify_all_fixed_lsq(ema)
     test_items = load_manifest(REPO_ROOT / test_manifest)
-    fp32_res, fp32_p = eval_external(teacher, test_items, REPO_ROOT / "data", dataset_name, arch, device)
+    min_sz, max_sz = (512, 2048) if dataset_name == "qnrf" else (None, None)
+    fp32_res, fp32_p = eval_ext(teacher, test_items, REPO_ROOT / "data", min_sz, max_sz, device)
     teacher.cpu()
     gc.collect()
     torch.cuda.empty_cache()
 
-    q_res, _ = eval_external(ema, test_items, REPO_ROOT / "data", dataset_name, arch, device, fp32_preds=fp32_p)
+    q_res, _ = eval_ext(ema, test_items, REPO_ROOT / "data", min_sz, max_sz, device, fp32_preds=fp32_p)
     print(f"  [DONE {tag}] verified={n_hard} | FP32={fp32_res['MAE']:.2f} | W4A4_LSQ30={q_res['MAE']:.2f} | MRR={q_res['MRR']:.4f} | ZPR={q_res['ZPR_pct']:.1f}%", flush=True)
 
     save_dir = REPO_ROOT / "runs_e_tcsvt" / f"lsq30_{tag}"
