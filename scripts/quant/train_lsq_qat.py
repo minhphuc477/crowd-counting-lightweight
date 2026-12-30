@@ -207,6 +207,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--eval-every", type=int, default=5)
+    parser.add_argument("--eval-test-curve", action="store_true", help="Also evaluate test_ds at each eval_every epoch and log history")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -273,9 +274,14 @@ def main() -> None:
                 break
             _ = model(batch["image"].to(device), uniform_reliability=True, solver_strength=0.0)
     init_q_res = evaluate_lsq(model, val_ds, device, fp32_preds=fp32_val_preds)
+    init_q_test = (
+        evaluate_lsq(model, test_ds, device, fp32_preds=fp32_test_preds)
+        if (args.eval_test_curve and args.test_manifest)
+        else init_q_res
+    )
     print(
         f"[Init W{args.w_bits}A{args.a_bits}] layers={len(wrapped)} | val MAE={init_q_res['MAE']:.2f} | "
-        f"MRR={init_q_res['MRR']:.4f} | ZPR={init_q_res['ZPR_pct']:.1f}%",
+        f"test MAE={init_q_test['MAE']:.2f} | MRR={init_q_test['MRR']:.4f} | ZPR={init_q_test['ZPR_pct']:.1f}%",
         flush=True,
     )
 
@@ -295,6 +301,7 @@ def main() -> None:
 
     best_val_mae = float("inf")
     best_val_res: Dict[str, float] = {}
+    history: List[Dict] = [{"epoch": 0, "val": init_q_res, "test": init_q_test}]
     t0 = time.time()
 
     for epoch in range(1, args.epochs + 1):
@@ -338,6 +345,14 @@ def main() -> None:
                     best_val_mae = q_res["MAE"]
                     best_val_res = q_res
                     torch.save({"model": model.state_dict(), "epoch": epoch, "metrics": q_res}, out_dir / "best_val_mae.pt")
+                if args.eval_test_curve:
+                    t_res = evaluate_lsq(model, test_ds, device, fp32_preds=fp32_test_preds) if args.test_manifest else q_res
+                    print(
+                        f"   -> [Curve Ep {epoch:2d}] test MAE={t_res['MAE']:6.2f} (dMAE={t_res['MAE']-fp32_test_res['MAE']:+6.2f}) | "
+                        f"RMSE={t_res['RMSE']:6.2f} | MRR={t_res['MRR']:.4f} | ZPR={t_res['ZPR_pct']:4.1f}%",
+                        flush=True,
+                    )
+                    history.append({"epoch": epoch, "val": q_res, "test": t_res})
             gc.collect()
             torch.cuda.empty_cache()
 
@@ -372,6 +387,7 @@ def main() -> None:
         "best_q_val": best_val_res,
         "best_epoch": best_ckpt["epoch"],
         "final_test": final_test_res,
+        "history": history,
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Saved LSQ-QAT summary to {out_dir / 'summary.json'}")
