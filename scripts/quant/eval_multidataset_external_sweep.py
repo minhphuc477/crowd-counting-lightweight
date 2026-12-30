@@ -185,7 +185,7 @@ def run_pet_suite(device: torch.device, data_root: Path) -> Dict:
         te_items = load_manifest(data_root / te_j)
         calib = make_crops(tr_items, data_root, n_samples=16, bs=1)
         xray = xray_conv_linear(m, calib, device)
-        fp32_res, fp32_p = eval_pet(m, te_items, data_root, device)
+        fp32_res, fp32_p = eval_pet(m, te_items, data_root, device, max_size=1536)
         m.cpu(); gc.collect(); torch.cuda.empty_cache()
 
         entry = {
@@ -204,7 +204,7 @@ def run_pet_suite(device: torch.device, data_root: Path) -> Dict:
             mq = copy.deepcopy(m).to(device).eval()
             disable_inplace_activations(mq)
             hooks = apply_rtn_inplace(mq, w_bits=wb, a_bits=ab, keep_first_last_8bit=True)
-            q_res, _ = eval_pet(mq, te_items, data_root, device, fp32_preds=fp32_p)
+            q_res, _ = eval_pet(mq, te_items, data_root, device, fp32_preds=fp32_p, max_size=1536)
             for h in hooks:
                 h.remove()
             entry["RTN"][tag] = q_res

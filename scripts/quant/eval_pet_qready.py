@@ -163,12 +163,17 @@ def eval_pet(
     data_root: Path,
     device: torch.device,
     fp32_preds: List[float] | None = None,
+    max_size: int = 1536,
 ) -> Tuple[Dict[str, float], List[float]]:
     model.eval()
     preds: List[float] = []
     gts: List[float] = []
     for idx, it in enumerate(items):
         img = _open_rgb(it, data_root)
+        w, h = img.size
+        if max(w, h) > max_size:
+            sc = max_size / float(max(w, h))
+            img = img.resize((max(32, int(round(w * sc))), max(32, int(round(h * sc)))), Image.BICUBIC)
         samples = nested_tensor_from_tensor_list([TRANSFORM(img)]).to(device)
         try:
             out = model(samples, test=True)
