@@ -226,6 +226,25 @@ def main() -> None:
                     r["W4A4"]["MAE"], r["W4A4"]["RMSE"], r["W4A4"]["MRR"], r["W4A4"]["ZPR_pct"],
                     source_json="milestone_e_tcsvt/clip_ebc_r50_sha_diagnosis_and_qready.json")
 
+    # 7. ZIP-N (MobileNetV4-Conv-S, 3.37M) & ZIP-T (MobileNetV4-Conv-M, 12.40M) on SHA
+    zip_nt = jload_opt("milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json")
+    if zip_nt:
+        for zkey, pname, arch in [
+            ("zip_n_sha", "ZIP-N (MobileNetV4-S)", "MobileNetV4-Conv-S"),
+            ("zip_t_sha", "ZIP-T (MobileNetV4-M)", "MobileNetV4-Conv-M"),
+        ]:
+            if zkey in zip_nt:
+                zd = zip_nt[zkey]
+                pm = round(zd["params"] / 1e6, 2)
+                for key, label in [("orig", "Orig"), ("kure", "KURE (NeurIPS'20)"), ("tweo", "TWEO (CVPR'26)"), ("qready", "Q-Ready (Ours, 0 GT)")]:
+                    if key in zd:
+                        d = zd[key]; r = d["RTN"]
+                        add(pname, "HF'25", arch, "BN/ZIP-Bins", pm, "SHA (182)", label,
+                            d["crest_max"], d["act_max_med"], d["FP32"]["MAE"], d["FP32"]["RMSE"],
+                            r["W8A8"]["MAE"], r["W4A8"]["MAE"], r["W4A8"]["MRR"],
+                            r["W4A4"]["MAE"], r["W4A4"]["RMSE"], r["W4A4"]["MRR"], r["W4A4"]["ZPR_pct"],
+                            source_json="milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json")
+
     fieldnames = list(rows[0].keys())
     with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames)
