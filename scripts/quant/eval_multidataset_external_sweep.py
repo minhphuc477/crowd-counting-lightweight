@@ -170,6 +170,7 @@ def run_pet_suite(device: torch.device, data_root: Path) -> Dict:
     specs = [
         ("pet_shb", "SHB (316)", "pretrained_external/PET/SHB_model.pth", "shb_train_all.jsonl", "shb_test.jsonl"),
         ("pet_qnrf", "UCF-QNRF (334)", "pretrained_external/PET/UCF_QNRF.pth", "qnrf_train.jsonl", "qnrf_test.jsonl"),
+        ("pet_nwpu", "NWPU-val (500)", "pretrained_external/PET/NWPU_Crowd.pth", "nwpu_train.jsonl", "nwpu_val.jsonl"),
     ]
     out = {}
     for key, ds_label, ckpt_rel, tr_j, te_j in specs:
@@ -220,13 +221,20 @@ def run_pet_suite(device: torch.device, data_root: Path) -> Dict:
 
 
 def main() -> None:
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--suite", choices=["zip", "pet"], required=True)
+    args = parser.parse_args()
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     data_root = REPO_ROOT / "data"
-    out = {}
-    out.update(run_zip_suite(device, data_root))
-    out.update(run_pet_suite(device, data_root))
     out_p = REPO_ROOT / "artifacts/milestone_e_tcsvt/multidataset_external_sweep.json"
     out_p.parent.mkdir(parents=True, exist_ok=True)
+    out = json.loads(out_p.read_text(encoding="utf-8")) if out_p.exists() else {}
+    if args.suite == "zip":
+        out.update(run_zip_suite(device, data_root))
+    else:
+        out.update(run_pet_suite(device, data_root))
     out_p.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"Saved {out_p} ({len(out)} multi-dataset models)")
 
