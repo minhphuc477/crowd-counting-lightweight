@@ -142,7 +142,7 @@ def main() -> None:
         "FP32_local": _metrics(fp32_arr, gts_arr, fp32_arr),
     }
 
-    for prec in ("FP16", "W8A8", "W4A8"):
+    for prec in ("FP16", "W8A8", "W4A8", "W8A16", "W4A16"):
         if prec == "FP16":
             comp_job = hub.submit_compile_job(
                 model=str(onnx_p), device=device, input_specs=input_specs,
@@ -150,12 +150,13 @@ def main() -> None:
             )
             target_model = comp_job.get_target_model()
         else:
-            w_dtype = hub.QuantizeDtype.INT4 if prec == "W4A8" else hub.QuantizeDtype.INT8
+            w_dtype = hub.QuantizeDtype.INT4 if prec.startswith("W4") else hub.QuantizeDtype.INT8
+            a_dtype = hub.QuantizeDtype.INT16 if prec.endswith("A16") else hub.QuantizeDtype.INT8
             q_job = hub.submit_quantize_job(
                 model=str(onnx_p),
                 calibration_data=calib_data,
                 weights_dtype=w_dtype,
-                activations_dtype=hub.QuantizeDtype.INT8,
+                activations_dtype=a_dtype,
             )
             q_model = q_job.get_target_model()
             comp_job = hub.submit_compile_job(
@@ -164,19 +165,27 @@ def main() -> None:
             )
             target_model = comp_job.get_target_model()
 
+        prof_job = hub.submit_profile_job(model=target_model, device=device)
         inf_job = hub.submit_inference_job(
             model=target_model, device=device, inputs=eval_inputs,
         )
+        prof = prof_job.download_profile()
+        est_us = prof.get("execution_summary", {}).get("estimated_inference_time", 0.0)
+        layers = prof.get("execution_detail", [])
+        npu_pct = round(100.0 * sum(1 for l in layers if l.get("compute_unit", "").upper() == "NPU") / max(len(layers), 1), 1)
         out_dict = inf_job.download_output_data()
         out_key = next(iter(out_dict.keys()))
         outs = out_dict[out_key]
         npu_preds = np.asarray([float(np.asarray(y, dtype=np.float64).sum()) for y in outs], dtype=np.float64)
         m = _metrics(npu_preds, gts_arr, fp32_arr)
+        m["lat_ms"] = round(est_us / 1000.0, 2)
+        m["npu_pct"] = npu_pct
         m["inference_job_id"] = inf_job.job_id
+        m["profile_job_id"] = prof_job.job_id
         results[prec] = m
         print(
             f"[NPU {prec}] MAE={m['MAE']:.2f} | MAE_vs_FP32={m['MAE_vs_FP32']:.2f} | "
-            f"MRR={m['MRR']:.4f} | ZPR={m['ZPR_pct']:.1f}% | job={inf_job.job_id}",
+            f"MRR={m['MRR']:.4f} | ZPR={m['ZPR_pct']:.1f}% | lat={m['lat_ms']}ms | NPU={npu_pct}%",
             flush=True,
         )
 
