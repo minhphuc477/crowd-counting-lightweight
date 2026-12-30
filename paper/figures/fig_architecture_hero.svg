@@ -168,6 +168,7 @@
   <path d="M 1050 99 L 1110 99 L 1110 141" fill="none" stroke="#B85A52" stroke-width="1.15" marker-end="url(#arr-rose)"/>
   <line x1="1050" y1="155" x2="1096" y2="155" stroke="#B58E2E" stroke-width="1.15" marker-end="url(#arr-amber)"/>
   <path d="M 1050 211 L 1110 211 L 1110 169" fill="none" stroke="#4A7CB0" stroke-width="1.15" marker-end="url(#arr-blue)"/>
+  <line x1="1122" y1="155" x2="1138" y2="155" stroke="#B85A52" stroke-width="1.15" marker-end="url(#arr-rose)"/>
   <text x="1146" y="155" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="700" font-style="italic" fill="#8C3B35">L</text>
 
   <!-- Explicit Backprop Update Arrow: L -> ∇_θ L -> Pretrained Counter f_θ -->
