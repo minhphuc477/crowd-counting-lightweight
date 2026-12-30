@@ -1,0 +1,70 @@
+{
+  "p2pnet_orig": {
+    "FP32": {
+      "MAE": 53.11,
+      "RMSE": 88.55,
+      "mean_pred": 415.75,
+      "MRR": 1.0,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_LSQ30": {
+      "MAE": 61.03,
+      "RMSE": 95.72,
+      "mean_pred": 405.68,
+      "MRR": 0.9758,
+      "ZPR_pct": 0.0
+    },
+    "verified_hard": 29
+  },
+  "p2pnet_kure": {
+    "FP32": {
+      "MAE": 53.11,
+      "RMSE": 88.55,
+      "mean_pred": 415.75,
+      "MRR": 1.0,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_LSQ30": {
+      "MAE": 64.42,
+      "RMSE": 106.77,
+      "mean_pred": 385.55,
+      "MRR": 0.9274,
+      "ZPR_pct": 0.0
+    },
+    "verified_hard": 29
+  },
+  "p2pnet_tweo": {
+    "FP32": {
+      "MAE": 53.11,
+      "RMSE": 88.55,
+      "mean_pred": 415.75,
+      "MRR": 1.0,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_LSQ30": {
+      "MAE": 59.87,
+      "RMSE": 95.92,
+      "mean_pred": 396.49,
+      "MRR": 0.9537,
+      "ZPR_pct": 0.0
+    },
+    "verified_hard": 29
+  },
+  "p2pnet_qready": {
+    "FP32": {
+      "MAE": 53.11,
+      "RMSE": 88.55,
+      "mean_pred": 415.75,
+      "MRR": 1.0,
+      "ZPR_pct": 0.0
+    },
+    "W4A4_LSQ30": {
+      "MAE": 56.18,
+      "RMSE": 88.57,
+      "mean_pred": 409.81,
+      "MRR": 0.9857,
+      "ZPR_pct": 0.0
+    },
+    "verified_hard": 29
+  }
+}

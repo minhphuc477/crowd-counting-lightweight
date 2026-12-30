@@ -1,0 +1,74 @@
+{
+  "checkpoint": "runs_d_plus1/sha_mv4_lf_qready/last.pt",
+  "w_bits": 4,
+  "a_bits": 4,
+  "epochs": 50,
+  "ema_decay": 0.995,
+  "lambda_anchor": 0.5,
+  "fp32_val": {
+    "n_imgs": 182,
+    "MAE": 62.41,
+    "RMSE": 102.16,
+    "Bias": 0.59,
+    "mean_pred": 433.9
+  },
+  "fp32_test": {
+    "n_imgs": 182,
+    "MAE": 62.41,
+    "RMSE": 102.16,
+    "Bias": 0.59,
+    "mean_pred": 433.9
+  },
+  "init_q_val": {
+    "n_imgs": 182,
+    "MAE": 427.86,
+    "RMSE": 554.46,
+    "Bias": -427.86,
+    "mean_pred": 5.45,
+    "MRR": 0.0126,
+    "ZPR_pct": 98.35
+  },
+  "best_q_val": {
+    "n_imgs": 182,
+    "MAE": 81.69,
+    "RMSE": 123.06,
+    "Bias": 6.93,
+    "mean_pred": 440.24,
+    "MRR": 1.0146,
+    "ZPR_pct": 0.0
+  },
+  "best_epoch": 45,
+  "final_test": {
+    "n_imgs": 182,
+    "MAE": 81.69,
+    "RMSE": 123.06,
+    "Bias": 6.93,
+    "mean_pred": 440.24,
+    "MRR": 1.0146,
+    "ZPR_pct": 0.0,
+    "dMAE": 19.28
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "val": {
+        "n_imgs": 182,
+        "MAE": 427.86,
+        "RMSE": 554.46,
+        "Bias": -427.86,
+        "mean_pred": 5.45,
+        "MRR": 0.0126,
+        "ZPR_pct": 98.35
+      },
+      "test": {
+        "n_imgs": 182,
+        "MAE": 427.86,
+        "RMSE": 554.46,
+        "Bias": -427.86,
+        "mean_pred": 5.45,
+        "MRR": 0.0126,
+        "ZPR_pct": 98.35
+      }
+    }
+  ]
+}
