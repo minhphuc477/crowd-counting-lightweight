@@ -245,6 +245,19 @@ def main() -> None:
                             r["W4A4"]["MAE"], r["W4A4"]["RMSE"], r["W4A4"]["MRR"], r["W4A4"]["ZPR_pct"],
                             source_json="milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json")
 
+    # 8. Multi-dataset sweep (SHB, UCF-QNRF, NWPU-val) for PET, ZIP-N, ZIP-T
+    mds = jload_opt("milestone_e_tcsvt/multidataset_external_sweep.json")
+    if mds:
+        for k, d in mds.items():
+            r = d["RTN"]
+            venue = "ICCV'23" if k.startswith("pet") else "HF'25"
+            add(d["paper"], venue, d["arch"], d["norm_head"], round(d["params"] / 1e6, 2),
+                d["dataset"], "Orig", d["crest_max"], d["act_max_med"],
+                d["FP32"]["MAE"], d["FP32"]["RMSE"],
+                r["W8A8"]["MAE"], r["W4A8"]["MAE"], r["W4A8"]["MRR"],
+                r["W4A4"]["MAE"], r["W4A4"]["RMSE"], r["W4A4"]["MRR"], r["W4A4"]["ZPR_pct"],
+                source_json="milestone_e_tcsvt/multidataset_external_sweep.json")
+
     fieldnames = list(rows[0].keys())
     with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames)
