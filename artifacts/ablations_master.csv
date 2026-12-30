@@ -1,0 +1,13 @@
+ablation_id,crest_max,act_max_med,FP32_MAE,W4A8_RTN_MAE,W4A4_RTN_MAE,W4A4_MRR,W4A4_ZPR_pct,notes
+A1_dm_no_anchor,6.59,2999877.93,4726.8,4722.84,4726.58,1.0,0.0,
+A2_dm_pixel_mse_only,6.45,3451538.09,1539.59,1521.08,1517.37,0.9873,0.0,
+A3_dm_global_anscombe_only,14.77,51586914.06,95.3,98.57,115.56,1.0101,0.0,
+B1_bl_l2_hinge,148.28,10569763.18,104.68,135.75,225.43,1.2894,0.0,
+B2_dm_act_channel_only,10.82,2.98,88.71,89.68,101.47,0.977,0.0,
+B3_dm_act_pixel_only,11.04,7.48,88.88,91.29,104.06,0.9824,0.0,
+C1_dm_epoch_curve,10.97,3.03,88.58,90.15,105.75,0.9671,0.0,
+C1_dm_epoch_curve_ep10,21.8,8.96,113.03,115.3,147.19,1.0526,0.0,Conditioning epoch curve
+C1_dm_epoch_curve_ep25,14.41,3.13,98.11,96.69,119.72,0.9882,0.0,Conditioning epoch curve
+C1_dm_epoch_curve_ep50,10.97,3.03,88.58,90.15,105.75,0.9671,0.0,Conditioning epoch curve
+zip_n_sha_qready_fixed,45.22,24.57,64.6,491.54,405.76,0.0645,79.12,
+zip_t_sha_qready_fixed,239.38,692187500.0,64.7,80.42,279.02,0.6137,11.54,
