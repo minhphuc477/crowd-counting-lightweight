@@ -11,3 +11,9 @@ CrowdCC_QNRF_334,Std_FP32,,,,,,,,,,,,,,94.71,167.78,198.65,209.01,173.52,150.79,
 CrowdCC_QNRF_334,QReady_FP32,,,,,,,,,,,,,,95.85,170.07,195.2,204.71,192.85,141.48,116.09
 CrowdCC_QNRF_334,Std_W4A4_LSQ,,,,,,,,,,,,,,111.13,180.98,203.9,210.83,214.38,132.19,143.6
 CrowdCC_QNRF_334,QReady_W4A4_LSQ,,,,,,,,,,,,,,107.59,195.21,224.85,223.03,256.99,139.19,131.97
+NPU_OnDevice_Accuracy_JHU20,mv4_jhu_qready_FP32_local,,,,,,,,,,,,,,31.14,0.0,1.0,0.0,,,
+NPU_OnDevice_Accuracy_JHU20,mv4_jhu_qready_FP16,,,,,,,,3.38,,,,,,30.88,0.63,1.0061,0.0,,,
+NPU_OnDevice_Accuracy_JHU20,mv4_jhu_qready_W8A8,,,,,,,,1.31,,,,,,124.15,102.64,0.0,100.0,,,
+NPU_OnDevice_Accuracy_JHU20,mv4_jhu_qready_W4A8,,,,,,,,1.32,,,,,,124.13,102.61,0.0002,100.0,,,
+NPU_OnDevice_Accuracy_JHU20,mv4_jhu_qready_W8A16,,,,,,,,3.47,,,,,,33.79,5.86,0.9465,0.0,,,
+NPU_OnDevice_Accuracy_JHU20,mv4_jhu_qready_W4A16,,,,,,,,3.45,,,,,,116.68,94.62,0.0781,50.0,,,

@@ -110,6 +110,7 @@ def build_02_mv4() -> int:
     ptq_sha_q = jload("milestone_d_plus1/ptq_sha_lf_qready.json")
     ptq_shb_s = jload("milestone_c2/ptq_shb_std.json")
     ptq_shb_q = jload("milestone_c2/ptq_shb_qready.json")
+    ptq_qnrf_s = jload_opt("milestone_e_tcsvt/ptq_qnrf_std.json")
     ptq_nwpu_s = jload("milestone_c2/ptq_nwpu_std.json")
     ptq_qnrf_q_w8 = jload("milestone_d/qnrf_mv4_qready_w8a8.json")
 
@@ -135,7 +136,7 @@ def build_02_mv4() -> int:
         {"dataset": "SHA (182)", "method": "Q-Ready (0 GT)", "FP32_MAE": round(ptq_sha_q["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_sha_q["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_sha_q[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_sha_q[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_sha_q[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["sha_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["sha_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["sha_q"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
         {"dataset": "SHB (316)", "method": "Std / Direct", "FP32_MAE": round(ptq_shb_s["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_shb_s["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_shb_s[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_shb_s[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_shb_s[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["shb_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["shb_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["shb_d"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
         {"dataset": "SHB (316)", "method": "Q-Ready+ (Task+Anc)", "FP32_MAE": round(ptq_shb_q["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_shb_q["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_shb_q[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_shb_q[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_shb_q[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["shb_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["shb_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["shb_q"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
-        {"dataset": "UCF-QNRF (334)", "method": "Std / Direct", "FP32_MAE": lsq["qnrf_d"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["qnrf_d"]["fp32_test"]["RMSE"], "W8A8_PTQ": "", "W4A8_PTQ": "", "W4A4_PTQ": "", "W4A4_LSQ50_MAE": lsq["qnrf_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["qnrf_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["qnrf_d"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(qnrf_d3.mean()), 2), "seed3_std": round(float(qnrf_d3.std()), 2)},
+        {"dataset": "UCF-QNRF (334)", "method": "Std / Direct", "FP32_MAE": lsq["qnrf_d"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["qnrf_d"]["fp32_test"]["RMSE"], "W8A8_PTQ": round(ptq_qnrf_s[k_w8]["MAE"], 2) if ptq_qnrf_s else "", "W4A8_PTQ": round(ptq_qnrf_s[k_w48]["MAE"], 2) if ptq_qnrf_s else "", "W4A4_PTQ": round(ptq_qnrf_s[k_w44]["MAE"], 2) if ptq_qnrf_s else "", "W4A4_LSQ50_MAE": lsq["qnrf_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["qnrf_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["qnrf_d"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(qnrf_d3.mean()), 2), "seed3_std": round(float(qnrf_d3.std()), 2)},
         {"dataset": "UCF-QNRF (334)", "method": "Q-Ready+ (Task+Anc)", "FP32_MAE": lsq["qnrf_q"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["qnrf_q"]["fp32_test"]["RMSE"], "W8A8_PTQ": round(ptq_qnrf_q_w8[k_w8]["MAE"], 2), "W4A8_PTQ": 106.98, "W4A4_PTQ": 112.42, "W4A4_LSQ50_MAE": lsq["qnrf_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["qnrf_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["qnrf_q"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(qnrf_q3.mean()), 2), "seed3_std": round(float(qnrf_q3.std()), 2)},
         {"dataset": "JHU++ test (1600)", "method": "Std / Direct", "FP32_MAE": lsq["jhu_d"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["jhu_d"]["fp32_test"]["RMSE"], "W8A8_PTQ": 72.41, "W4A8_PTQ": 90.02, "W4A4_PTQ": 122.29, "W4A4_LSQ50_MAE": lsq["jhu_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["jhu_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["jhu_d"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(jhu_d3.mean()), 2), "seed3_std": round(float(jhu_d3.std()), 2)},
         {"dataset": "JHU++ test (1600)", "method": "Q-Ready+ (Task+Anc)", "FP32_MAE": lsq["jhu_q"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["jhu_q"]["fp32_test"]["RMSE"], "W8A8_PTQ": 71.30, "W4A8_PTQ": 79.28, "W4A4_PTQ": 94.08, "W4A4_LSQ50_MAE": lsq["jhu_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["jhu_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["jhu_q"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(jhu_q3.mean()), 2), "seed3_std": round(float(jhu_q3.std()), 2)},
@@ -206,6 +207,20 @@ def build_03_ablations() -> int:
     for r in cmv["rows"]:
         rows.append({"group": "G8_Causal_MV4_JHU", "variant": f"alpha={r['alpha']}", "FP32_MAE": round(r["fp32_mae"], 2), "W4A8_MAE": "", "W4A4_MAE": round(r["w4a4"]["MAE"], 2), "W4A4_MRR": round(r["w4a4"]["MRR"], 4), "W4A4_ZPR_pct": round(r["w4a4"]["ZPR_pct"], 2), "source_json": "milestone_c1/causal_jhu_mv4.json"})
 
+    # G11: Fast Low-Epoch LSQ-QAT Convergence Curves (5 / 10 / 15 / 20 ep on JHU++ & QNRF)
+    for tag, rel in [
+        ("JHU_Direct", "milestone_e_tcsvt/lsq20_curve_jhu_direct/summary.json"),
+        ("JHU_QReady+", "milestone_e_tcsvt/lsq20_curve_jhu_qready/summary.json"),
+        ("QNRF_Direct", "milestone_e_tcsvt/lsq20_curve_qnrf_direct/summary.json"),
+        ("QNRF_QReady+", "milestone_e_tcsvt/lsq20_curve_qnrf_qready/summary.json"),
+    ]:
+        c = jload_opt(rel)
+        if c and "history" in c:
+            fp32_m = c["fp32_test"]["MAE"]
+            for h in c["history"]:
+                t = h["test"]
+                rows.append({"group": "G11_Fast_LSQ_Convergence", "variant": f"{tag}_ep{h['epoch']}", "FP32_MAE": fp32_m, "W4A8_MAE": "", "W4A4_MAE": t["MAE"], "W4A4_MRR": t.get("MRR", ""), "W4A4_ZPR_pct": t.get("ZPR_pct", ""), "source_json": rel})
+
     write_csv(OUT / "03_ablations_all.csv", rows)
     return len(rows)
 
@@ -251,6 +266,20 @@ def build_04_hardware() -> int:
                 "CrowdCC_fog": mv["fog"]["MAE"],
                 "CrowdCC_mcMAE": mv["mCE"],
             })
+    npu_acc = jload_opt("milestone_e_tcsvt/qai_hub_w4a8_accuracy_jhu20.json")
+    if npu_acc:
+        for prec in ("FP32_local", "FP16", "W8A8", "W4A8", "W8A16", "W4A16"):
+            if prec in npu_acc:
+                pv = npu_acc[prec]
+                rows.append({
+                    "section": "NPU_OnDevice_Accuracy_JHU20",
+                    "model": f"mv4_jhu_qready_{prec}",
+                    "S24_NPU_FP16_ms": pv.get("lat_ms", ""),
+                    "CrowdCC_clean": pv["MAE"],
+                    "CrowdCC_mcMAE": pv["MAE_vs_FP32"],
+                    "CrowdCC_noise": pv["MRR"],
+                    "CrowdCC_blur": pv["ZPR_pct"],
+                })
     write_csv(OUT / "04_hardware_and_crowdcc.csv", rows)
     return len(rows)
 
