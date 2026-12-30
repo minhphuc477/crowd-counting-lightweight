@@ -133,7 +133,7 @@ Outlier-Aware SR~\cite{outlier_sr2025} (ICCV'25) & Super-Res. & 4-bit & -- & Dua
 TWEO~\cite{liang2026tweo} (CVPR'26) & Cls. / LLM & FP8/INT & -- & Act. Power $p=4$ & -- \\
 COD-TDQ~\cite{codtdq2026} (ECCV'26) & Camouflaged Det. & W4A4 & -- & Zero-Bin $\rho_0$ & -- \\
 MiCrowd~\cite{son2023microwd} (Sensors'23) & Crowd (MCU) & INT8 & -- & -- & ESP32-S3 \\
-Abdalla et al.~\cite{abdalla2026lfqa} (ECCV'26W) & Crowd (MCU) & INT8 & -- & -- & STM32N6 \\
+Abdalla~\cite{abdalla2026lfqa} (ECCV'26W) & Crowd (MCU) & INT8 & -- & -- & STM32N6 \\
 CrowdCC~\cite{hasan2027crowdcc} (WACV'27) & Crowd Bench. & INT8 & -- & -- & Orin NX \\
 \midrule
 Q-Ready (Ours) & Crowd (CNN+ViT) & W4A8/W4A4 & Yes ($\Delta$FP32=0) & Dual-Hinge (0 FLOP) & Hexagon NPU \\
@@ -371,7 +371,7 @@ NWPU-val (500) & Q-Ready (0 GT) & \textbf{{{lsq_nwpu_q['fp32_test']['MAE']:.2f}}
 \centering
 \scriptsize
 \setlength{{\tabcolsep}}{{6pt}}
-\caption{{Symmetric 7-row component ablation across both failure regimes: BN+Softplus (JHU++ MV4-S, $n=1600$) and VGG19+ReLU (DM-Count QNRF, $n=334$). Bold denotes first place; underline denotes second place per column. Neither one-sided hinge suffices for both regimes; only Dual-Hinge Q-Ready achieves the lowest W4A4 error on both.}}
+\caption{{Symmetric 7-row component ablation across both failure regimes: BN+Softplus (JHU++ MV4-S, $n=1600$, BN-folded FP32) and VGG19+ReLU (DM-Count QNRF, $n=334$). Bold denotes first place; underline denotes second place per column. Neither one-sided hinge suffices for both regimes; only Dual-Hinge Q-Ready achieves the lowest W4A4 error on both.}}
 \label{{tab:ablation_symmetric}}
 \begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}}l|rrr|rrr}}
 \toprule
@@ -431,7 +431,7 @@ QNN Profile & Latency (ms)$\downarrow$ & MAE$\downarrow$ & MRR & ZPR\%$\downarro
 \midrule
 FP16 (NPU) & {s24_acc['FP16']['lat_ms']:.2f} & \textbf{{{s24_acc['FP16']['MAE']:.2f}}} & \textbf{{{s24_acc['FP16']['MRR']:.3f}}} & \textbf{{0.0\%}} \\
 Default QNN W8A8 & \textbf{{{s24_acc['W8A8']['lat_ms']:.2f}}} & {s24_acc['W8A8']['MAE']:.2f} & {s24_acc['W8A8']['MRR']:.3f} & 100.0\% \\
-Default QNN W4A8 & \underline{{{s24_acc['W4A8']['lat_ms']:.2f}}} & {s24_acc['W4A8']['MAE']:.2f} & {s24_acc['W4A8']['MRR']:.4f} & 100.0\% \\
+Default QNN W4A8 & \underline{{{s24_acc['W4A8']['lat_ms']:.2f}}} & {s24_acc['W4A8']['MAE']:.2f} & {s24_acc['W4A8']['MRR']:.3f} & 100.0\% \\
 W8A16 (16-bit Act.) & 3.47 & \underline{{{s24_acc['W8A16']['MAE']:.2f}}} & \underline{{{s24_acc['W8A16']['MRR']:.3f}}} & \textbf{{0.0\%}} \\
 All-Layer W4A16 RTN & 3.45 & {s24_acc['W4A16']['MAE']:.2f} & {s24_acc['W4A16']['MRR']:.3f} & 50.0\% \\
 \bottomrule
@@ -460,12 +460,15 @@ DM-Count~\cite{{wang2020dmcount}} (NeurIPS'20) & FP32 & 21.50M & 86.0\,MB & \tex
 MobileCount~\cite{{wang2020mobilecount}} (Neurocomp.'20) & FP32 & 3.40M & 13.6\,MB & 89.4 & \underline{{9.0}} & 131.1 \\
 LSANet~\cite{{zhu2022lsanet}} (Neurocomp.'22) & FP32 & 0.200M & 0.80\,MB & \textbf{{66.1}} & \textbf{{8.6}} & \underline{{112.3}} \\
 Lw-Count~\cite{{liu2022lwcount}} (TCSVT'22) & FP32 & 0.071M & 0.28\,MB & \underline{{69.7}} & 10.1 & 149.7 \\
-TinyCount~\cite{{lee2024tinycount}} (JRTIP'24) & FP32 & \textbf{{0.060M}} & \underline{{0.24\,MB}} & 78.2 & -- & -- \\
+TinyCount~\cite{{lee2024tinycount}} (JRTIP'24) & FP32 & \textbf{{0.060M}} & \underline{{0.24\,MB}} & 78.2 & 10.8 & 134.7 \\
 \midrule
 MiCrowd~\cite{{son2023microwd}} (Sensors'23) & INT8 & 0.070M & \underline{{0.137\,MB}} & --$^\dagger$ & --$^\dagger$ & --$^\dagger$ \\
-Q-Ready MV4-S (Ours) & W8A8 & 0.223M & 0.23\,MB & \textbf{{62.08}} & \textbf{{9.86}} & \underline{{98.63}} \\
+ZIP-Pico~\cite{{hasan2027crowdcc}} (WACV'27) & INT8 & 0.82M & 0.82\,MB & 74.9 & \textbf{{9.8}} & 115.4 \\
+FFNet-MNv3~\cite{{hasan2027crowdcc}} (WACV'27) & INT8 & 3.29M & 3.29\,MB & 68.8 & 11.4 & 109.3 \\
+CSRNet~\cite{{hasan2027crowdcc}} (WACV'27) & INT8 & 16.26M & 16.26\,MB & \underline{{68.2}} & 11.1 & \underline{{96.7}} \\
+Q-Ready MV4-S (Ours) & W8A8 & 0.223M--0.227M & 0.23\,MB & \textbf{{62.08}} & \underline{{9.86}} & 98.63 \\
 Q-Ready DM-Count (Ours) & W4A4 & 21.50M & 10.27\,MB & -- & -- & \textbf{{86.56}} \\
-Q-Ready+ MV4-S (Ours) & W4A4 & 0.223M & \textbf{{0.118\,MB}} & \underline{{77.51}} & \underline{{10.46}} & 108.84 \\
+Q-Ready+ MV4-S (Ours) & W4A4 & 0.223M--0.227M & \textbf{{0.118\,MB}} & 77.51 & 10.46 & 108.84 \\
 \bottomrule
 \end{{tabular}}}}
 \end{{table}}
