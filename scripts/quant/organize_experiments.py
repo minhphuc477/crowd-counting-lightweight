@@ -47,6 +47,33 @@ def build_01_external() -> int:
     # Start from existing external_models_master.csv, then update ZIP-N/T fixed + add remaining Milestone B checkpoints
     base_rows = list(csv.DictReader((ART / "external_models_master.csv").open(encoding="utf-8")))
     abcd = jload_opt("milestone_e_tcsvt/ablations_abcd.json") or {}
+    l_vgg = jload_opt("milestone_e_tcsvt/table4_lsq30_vgg.json") or {}
+    l_p2p = jload_opt("milestone_e_tcsvt/table4_lsq30_p2p.json") or {}
+    l_pet = jload_opt("milestone_e_tcsvt/table4_lsq30_pet.json") or {}
+    lsq_map = {
+        ("DM-Count", "KURE (NeurIPS'20)"): l_vgg.get("dmcount_kure"),
+        ("DM-Count", "TWEO (CVPR'26)"): l_vgg.get("dmcount_tweo"),
+        ("BL", "KURE (NeurIPS'20)"): l_vgg.get("bl_kure"),
+        ("BL", "TWEO (CVPR'26)"): l_vgg.get("bl_tweo"),
+        ("CSRNet", "Orig"): l_vgg.get("csrnet_orig"),
+        ("CSRNet", "KURE (NeurIPS'20)"): l_vgg.get("csrnet_kure"),
+        ("CSRNet", "TWEO (CVPR'26)"): l_vgg.get("csrnet_tweo"),
+        ("CSRNet", "Q-Ready (Ours, 0 GT)"): l_vgg.get("csrnet_qready"),
+        ("P2PNet", "Orig"): l_p2p.get("p2pnet_orig"),
+        ("P2PNet", "KURE (NeurIPS'20)"): l_p2p.get("p2pnet_kure"),
+        ("P2PNet", "TWEO (CVPR'26)"): l_p2p.get("p2pnet_tweo"),
+        ("P2PNet", "Q-Ready (Ours, 0 GT)"): l_p2p.get("p2pnet_qready"),
+        ("PET", "Orig"): l_pet.get("pet_orig"),
+        ("PET", "KURE (NeurIPS'20)"): l_pet.get("pet_kure"),
+        ("PET", "TWEO (CVPR'26)"): l_pet.get("pet_tweo"),
+        ("PET", "Q-Ready (Ours, 0 GT)"): l_pet.get("pet_qready"),
+    }
+    for r in base_rows:
+        if r["dataset"] in ("SHA (182)", "UCF-QNRF (334)") and (r["paper"], r["method"]) in lsq_map:
+            lv = lsq_map[(r["paper"], r["method"])]
+            if lv and "W4A4_LSQ30" in lv:
+                r["W4A4_LSQ30_MAE"] = lv["W4A4_LSQ30"]["MAE"]
+                r["W4A4_LSQ30_MRR"] = lv["W4A4_LSQ30"]["MRR"]
 
     # Replace old drifted ZIP-N/T Q-Ready rows with Ablation D fixed rows (keep old noted if needed, or cleanly update)
     for r in base_rows:
@@ -112,6 +139,7 @@ def build_02_mv4() -> int:
     ptq_shb_q = jload("milestone_c2/ptq_shb_qready.json")
     ptq_qnrf_s = jload_opt("milestone_e_tcsvt/ptq_qnrf_std.json")
     ptq_nwpu_s = jload("milestone_c2/ptq_nwpu_std.json")
+    ptq_nwpu_q = jload_opt("milestone_e_tcsvt/ptq_nwpu_lf_qready_v2.json")
     ptq_qnrf_q_w8 = jload("milestone_d/qnrf_mv4_qready_w8a8.json")
 
     lsq = {
@@ -126,22 +154,28 @@ def build_02_mv4() -> int:
         "nwpu_d": jload("milestone_c2/lsq50_nwpu_direct/summary.json"),
         "nwpu_q": jload("milestone_d_plus1/lsq50_nwpu_lf_qready/summary.json"),
     }
+    sha_d3 = np.array([lsq["sha_d"]["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_sha_direct_s123/summary.json")["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_sha_direct_s2024/summary.json")["final_test"]["MAE"]])
+    sha_q3 = np.array([lsq["sha_q"]["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_sha_qready_s123/summary.json")["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_sha_qready_s2024/summary.json")["final_test"]["MAE"]])
+    shb_d3 = np.array([lsq["shb_d"]["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_shb_direct_s123/summary.json")["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_shb_direct_s2024/summary.json")["final_test"]["MAE"]])
+    shb_q3 = np.array([lsq["shb_q"]["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_shb_qready_s123/summary.json")["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_shb_qready_s2024/summary.json")["final_test"]["MAE"]])
+    nwpu_d3 = np.array([lsq["nwpu_d"]["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_nwpu_direct_s123/summary.json")["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_nwpu_direct_s2024/summary.json")["final_test"]["MAE"]])
+    nwpu_q3 = np.array([lsq["nwpu_q"]["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_nwpu_qready_s123/summary.json")["final_test"]["MAE"], jload("milestone_e_tcsvt/lsq50_nwpu_qready_s2024/summary.json")["final_test"]["MAE"]])
     jhu_d3 = np.array([lsq["jhu_d"]["final_test"]["MAE"], jload("milestone_d_plus2/lsq50_jhu_direct_s123/summary.json")["final_test"]["MAE"], jload("milestone_d_plus2/lsq50_jhu_direct_s2024/summary.json")["final_test"]["MAE"]])
     jhu_q3 = np.array([lsq["jhu_q"]["final_test"]["MAE"], jload("milestone_d_plus2/lsq50_jhu_qready_s123/summary.json")["final_test"]["MAE"], jload("milestone_d_plus2/lsq50_jhu_qready_s2024/summary.json")["final_test"]["MAE"]])
     qnrf_d3 = np.array([lsq["qnrf_d"]["final_test"]["MAE"], jload("milestone_d_plus2/lsq50_qnrf_direct_s123/summary.json")["final_test"]["MAE"], jload("milestone_d_plus2/lsq50_qnrf_direct_s2024/summary.json")["final_test"]["MAE"]])
     qnrf_q3 = np.array([lsq["qnrf_q"]["final_test"]["MAE"], jload("milestone_d_plus2/lsq50_qnrf_qready_s123/summary.json")["final_test"]["MAE"], jload("milestone_d_plus2/lsq50_qnrf_qready_s2024/summary.json")["final_test"]["MAE"]])
 
     rows = [
-        {"dataset": "SHA (182)", "method": "Std / Direct", "FP32_MAE": round(ptq_sha_s["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_sha_s["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_sha_s[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_sha_s[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_sha_s[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["sha_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["sha_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["sha_d"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
-        {"dataset": "SHA (182)", "method": "Q-Ready (0 GT)", "FP32_MAE": round(ptq_sha_q["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_sha_q["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_sha_q[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_sha_q[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_sha_q[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["sha_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["sha_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["sha_q"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
-        {"dataset": "SHB (316)", "method": "Std / Direct", "FP32_MAE": round(ptq_shb_s["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_shb_s["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_shb_s[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_shb_s[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_shb_s[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["shb_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["shb_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["shb_d"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
-        {"dataset": "SHB (316)", "method": "Q-Ready+ (Task+Anc)", "FP32_MAE": round(ptq_shb_q["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_shb_q["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_shb_q[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_shb_q[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_shb_q[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["shb_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["shb_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["shb_q"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
+        {"dataset": "SHA (182)", "method": "Std / Direct", "FP32_MAE": round(ptq_sha_s["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_sha_s["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_sha_s[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_sha_s[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_sha_s[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["sha_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["sha_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["sha_d"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(sha_d3.mean()), 2), "seed3_std": round(float(sha_d3.std()), 2)},
+        {"dataset": "SHA (182)", "method": "Q-Ready (0 GT)", "FP32_MAE": round(ptq_sha_q["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_sha_q["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_sha_q[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_sha_q[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_sha_q[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["sha_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["sha_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["sha_q"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(sha_q3.mean()), 2), "seed3_std": round(float(sha_q3.std()), 2)},
+        {"dataset": "SHB (316)", "method": "Std / Direct", "FP32_MAE": round(ptq_shb_s["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_shb_s["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_shb_s[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_shb_s[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_shb_s[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["shb_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["shb_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["shb_d"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(shb_d3.mean()), 2), "seed3_std": round(float(shb_d3.std()), 2)},
+        {"dataset": "SHB (316)", "method": "Q-Ready+ (Task+Anc)", "FP32_MAE": round(ptq_shb_q["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_shb_q["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_shb_q[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_shb_q[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_shb_q[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["shb_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["shb_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["shb_q"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(shb_q3.mean()), 2), "seed3_std": round(float(shb_q3.std()), 2)},
         {"dataset": "UCF-QNRF (334)", "method": "Std / Direct", "FP32_MAE": lsq["qnrf_d"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["qnrf_d"]["fp32_test"]["RMSE"], "W8A8_PTQ": round(ptq_qnrf_s[k_w8]["MAE"], 2) if ptq_qnrf_s else "", "W4A8_PTQ": round(ptq_qnrf_s[k_w48]["MAE"], 2) if ptq_qnrf_s else "", "W4A4_PTQ": round(ptq_qnrf_s[k_w44]["MAE"], 2) if ptq_qnrf_s else "", "W4A4_LSQ50_MAE": lsq["qnrf_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["qnrf_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["qnrf_d"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(qnrf_d3.mean()), 2), "seed3_std": round(float(qnrf_d3.std()), 2)},
         {"dataset": "UCF-QNRF (334)", "method": "Q-Ready+ (Task+Anc)", "FP32_MAE": lsq["qnrf_q"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["qnrf_q"]["fp32_test"]["RMSE"], "W8A8_PTQ": round(ptq_qnrf_q_w8[k_w8]["MAE"], 2), "W4A8_PTQ": 106.98, "W4A4_PTQ": 112.42, "W4A4_LSQ50_MAE": lsq["qnrf_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["qnrf_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["qnrf_q"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(qnrf_q3.mean()), 2), "seed3_std": round(float(qnrf_q3.std()), 2)},
         {"dataset": "JHU++ test (1600)", "method": "Std / Direct", "FP32_MAE": lsq["jhu_d"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["jhu_d"]["fp32_test"]["RMSE"], "W8A8_PTQ": 72.41, "W4A8_PTQ": 90.02, "W4A4_PTQ": 122.29, "W4A4_LSQ50_MAE": lsq["jhu_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["jhu_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["jhu_d"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(jhu_d3.mean()), 2), "seed3_std": round(float(jhu_d3.std()), 2)},
         {"dataset": "JHU++ test (1600)", "method": "Q-Ready+ (Task+Anc)", "FP32_MAE": lsq["jhu_q"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["jhu_q"]["fp32_test"]["RMSE"], "W8A8_PTQ": 71.30, "W4A8_PTQ": 79.28, "W4A4_PTQ": 94.08, "W4A4_LSQ50_MAE": lsq["jhu_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["jhu_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["jhu_q"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(jhu_q3.mean()), 2), "seed3_std": round(float(jhu_q3.std()), 2)},
-        {"dataset": "NWPU-val (500)", "method": "Std / Direct", "FP32_MAE": round(ptq_nwpu_s["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_nwpu_s["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_nwpu_s[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_nwpu_s[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_nwpu_s[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["nwpu_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["nwpu_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["nwpu_d"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
-        {"dataset": "NWPU-val (500)", "method": "Q-Ready (0 GT)", "FP32_MAE": lsq["nwpu_q"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["nwpu_q"]["fp32_test"]["RMSE"], "W8A8_PTQ": "", "W4A8_PTQ": "", "W4A4_PTQ": "", "W4A4_LSQ50_MAE": lsq["nwpu_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["nwpu_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["nwpu_q"]["final_test"]["ZPR_pct"], "seed3_mean": "", "seed3_std": ""},
+        {"dataset": "NWPU-val (500)", "method": "Std / Direct", "FP32_MAE": round(ptq_nwpu_s["FP32"]["MAE"], 2), "FP32_RMSE": round(ptq_nwpu_s["FP32"]["RMSE"], 2), "W8A8_PTQ": round(ptq_nwpu_s[k_w8]["MAE"], 2), "W4A8_PTQ": round(ptq_nwpu_s[k_w48]["MAE"], 2), "W4A4_PTQ": round(ptq_nwpu_s[k_w44]["MAE"], 2), "W4A4_LSQ50_MAE": lsq["nwpu_d"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["nwpu_d"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["nwpu_d"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(nwpu_d3.mean()), 2), "seed3_std": round(float(nwpu_d3.std()), 2)},
+        {"dataset": "NWPU-val (500)", "method": "Q-Ready (0 GT)", "FP32_MAE": lsq["nwpu_q"]["fp32_test"]["MAE"], "FP32_RMSE": lsq["nwpu_q"]["fp32_test"]["RMSE"], "W8A8_PTQ": round(ptq_nwpu_q[k_w8]["MAE"], 2) if ptq_nwpu_q else "", "W4A8_PTQ": round(ptq_nwpu_q[k_w48]["MAE"], 2) if ptq_nwpu_q else "", "W4A4_PTQ": round(ptq_nwpu_q[k_w44]["MAE"], 2) if ptq_nwpu_q else "", "W4A4_LSQ50_MAE": lsq["nwpu_q"]["final_test"]["MAE"], "W4A4_LSQ50_RMSE": lsq["nwpu_q"]["final_test"]["RMSE"], "LSQ50_ZPR_pct": lsq["nwpu_q"]["final_test"]["ZPR_pct"], "seed3_mean": round(float(nwpu_q3.mean()), 2), "seed3_std": round(float(nwpu_q3.std()), 2)},
     ]
     write_csv(OUT / "02_mv4_5datasets.csv", rows)
     return len(rows)

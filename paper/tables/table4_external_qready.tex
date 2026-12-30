@@ -2,39 +2,36 @@
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3.8pt}
-\caption{Label-free (0 GT labels) \textbf{Q-Ready} conversion on official external CNN, point-based, hybrid Transformer, and ViT crowd counters. RTN and 30-epoch label-free LSQ-QAT Mass Retention Ratios are reported in separate columns. Bold indicates first place; underline indicates second place within each model group.}
+\caption{Label-free (0 GT labels) Q-Ready conditioning on official external CNN, point-based, and hybrid Transformer crowd counters across round-to-nearest (RTN) PTQ and 30-epoch label-free W4A4 LSQ-QAT. Bold indicates first place; underline indicates second place per model group.}
 \label{tab:external_qready}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr}
 \toprule
 Model (Dataset) & Method & FP32 & W4A8 RTN & W4A4 RTN & MRR (RTN) & W4A4 LSQ30 & MRR (LSQ) \\
 \midrule
-DM-Count (QNRF, VGG19) & Orig & 84.71 & 89.87 & 145.17 & 1.115 & \underline{88.54} & \underline{0.987} \\
-DM-Count (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{84.61} & \textbf{85.53} & 143.41 & 1.107 & -- & -- \\
-DM-Count (QNRF, VGG19) & TWEO (CVPR'26) & \textbf{82.84} & \underline{85.99} & \underline{115.73} & \underline{1.063} & -- & -- \\
-DM-Count (QNRF, VGG19) & \textbf{Q-Ready (Ours, 0 GT)} & 84.72 & 86.97 & \textbf{101.49} & \textbf{1.037} & \textbf{86.56} & \textbf{0.995} \\
+DM-Count (QNRF, VGG19) & Orig & 84.71 & 89.87 & 145.17 & 1.115 & 88.54 & 0.987 \\
+DM-Count (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{84.61} & \textbf{85.53} & 143.41 & 1.107 & 88.23 & \underline{0.995} \\
+DM-Count (QNRF, VGG19) & TWEO (CVPR'26) & \textbf{82.84} & \underline{85.99} & \underline{115.73} & \underline{1.063} & \underline{87.08} & \textbf{1.005} \\
+DM-Count (QNRF, VGG19) & Q-Ready (Ours, 0 GT) & 84.72 & 86.97 & \textbf{101.49} & \textbf{1.037} & \textbf{86.56} & \underline{0.995} \\
 \midrule
-BL (QNRF, VGG19) & Orig & \textbf{87.04} & \textbf{88.84} & 290.39 & 1.379 & \underline{95.25} & \underline{0.996} \\
-BL (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{87.48} & 90.36 & 314.52 & 1.408 & -- & -- \\
-BL (QNRF, VGG19) & TWEO (CVPR'26) & 87.52 & \underline{89.68} & \underline{259.23} & \underline{1.328} & -- & -- \\
-BL (QNRF, VGG19) & \textbf{Q-Ready (Ours, 0 GT)} & 89.81 & 91.76 & \textbf{152.56} & \textbf{1.174} & \textbf{94.35} & \textbf{1.000} \\
+BL (QNRF, VGG19) & Orig & \textbf{87.04} & \textbf{88.84} & 290.39 & 1.379 & 95.25 & \underline{0.996} \\
+BL (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{87.48} & 90.36 & 314.52 & 1.408 & \textbf{94.21} & 1.010 \\
+BL (QNRF, VGG19) & TWEO (CVPR'26) & 87.52 & \underline{89.68} & \underline{259.23} & \underline{1.328} & 98.81 & 1.018 \\
+BL (QNRF, VGG19) & Q-Ready (Ours, 0 GT) & 89.81 & 91.76 & \textbf{152.56} & \textbf{1.174} & \underline{94.35} & \textbf{1.000} \\
 \midrule
-CSRNet (SHA, VGG16) & Orig & \textbf{66.95} & 82.49 & 131.49 & 1.284 & -- & -- \\
-CSRNet (SHA, VGG16) & KURE (NeurIPS'20) & \underline{67.18} & \underline{80.66} & 122.56 & 1.274 & -- & -- \\
-CSRNet (SHA, VGG16) & TWEO (CVPR'26) & 70.52 & 85.54 & \underline{111.41} & \underline{1.200} & -- & -- \\
-CSRNet (SHA, VGG16) & \textbf{Q-Ready (Ours, 0 GT)} & 69.26 & \textbf{77.27} & \textbf{81.77} & \textbf{0.996} & -- & -- \\
+CSRNet (SHA, VGG16) & Orig & \textbf{66.95} & 82.49 & 131.49 & 1.284 & 86.23 & 1.043 \\
+CSRNet (SHA, VGG16) & KURE (NeurIPS'20) & \underline{67.18} & \underline{80.66} & 122.56 & 1.274 & \textbf{70.26} & \underline{1.006} \\
+CSRNet (SHA, VGG16) & TWEO (CVPR'26) & 70.52 & 85.54 & \underline{111.41} & \underline{1.200} & \underline{74.72} & 1.028 \\
+CSRNet (SHA, VGG16) & Q-Ready (Ours, 0 GT) & 69.26 & \textbf{77.27} & \textbf{81.77} & \textbf{0.996} & 76.97 & \textbf{1.004} \\
 \midrule
-P2PNet (SHA, VGG16-BN) & Orig & 53.11 & 62.72 & 154.07 & 1.166 & -- & -- \\
-P2PNet (SHA, VGG16-BN) & KURE (NeurIPS'20) & \underline{52.96} & 58.75 & 135.98 & 1.140 & -- & -- \\
-P2PNet (SHA, VGG16-BN) & TWEO (CVPR'26) & \textbf{52.55} & \underline{58.57} & \underline{109.75} & \underline{1.109} & -- & -- \\
-P2PNet (SHA, VGG16-BN) & \textbf{Q-Ready (Ours, 0 GT)} & 53.15 & \textbf{57.75} & \textbf{85.31} & \textbf{1.013} & -- & -- \\
+P2PNet (SHA, VGG16-BN) & Orig & 53.11 & 62.72 & 154.07 & 1.166 & 61.03 & \underline{0.976} \\
+P2PNet (SHA, VGG16-BN) & KURE (NeurIPS'20) & \underline{52.96} & 58.75 & 135.98 & 1.140 & 64.42 & 0.927 \\
+P2PNet (SHA, VGG16-BN) & TWEO (CVPR'26) & \textbf{52.55} & \underline{58.57} & \underline{109.75} & \underline{1.109} & \underline{59.87} & 0.954 \\
+P2PNet (SHA, VGG16-BN) & Q-Ready (Ours, 0 GT) & 53.15 & \textbf{57.75} & \textbf{85.31} & \textbf{1.013} & \textbf{56.18} & \textbf{0.986} \\
 \midrule
-PET (SHA, VGG16-BN+Tr.) & Orig & \underline{48.88} & \underline{69.74} & 162.37 & 0.730 & -- & -- \\
-PET (SHA, VGG16-BN+Tr.) & KURE (NeurIPS'20) & \textbf{47.44} & \textbf{52.18} & \textbf{104.62} & \underline{0.854} & -- & -- \\
-PET (SHA, VGG16-BN+Tr.) & TWEO (CVPR'26) & 49.43 & 69.82 & 149.99 & 0.746 & -- & -- \\
-PET (SHA, VGG16-BN+Tr.) & \textbf{Q-Ready (Ours, 0 GT)} & \underline{48.88} & 104.57 & \underline{140.53} & \textbf{1.015} & -- & -- \\
-\midrule
-CLIP-EBC ViT-B/16 (NWPU) & Orig (P99.9) & \textbf{43.64} & 97.86 & \textbf{364.50} & 0.081 & -- & -- \\
-CLIP-EBC ViT-B/16 (NWPU) & \textbf{Q-Ready-KL (Ours, 0 GT)} & 52.55 & \textbf{80.92} & 385.96 & 0.877 (W4A8) & -- & -- \\
+PET (SHA, VGG16-BN+Tr.) & Orig & \underline{48.88} & \underline{69.74} & 162.37 & 0.730 & 53.76 & \underline{0.948} \\
+PET (SHA, VGG16-BN+Tr.) & KURE (NeurIPS'20) & \textbf{47.44} & \textbf{52.18} & \textbf{104.62} & \underline{0.854} & 54.42 & 0.947 \\
+PET (SHA, VGG16-BN+Tr.) & TWEO (CVPR'26) & 49.43 & 69.82 & 149.99 & 0.746 & \textbf{52.92} & 0.938 \\
+PET (SHA, VGG16-BN+Tr.) & Q-Ready (Ours, 0 GT) & \underline{48.88} & 104.57 & \underline{140.53} & \textbf{1.015} & \underline{53.63} & \textbf{1.000} \\
 \bottomrule
 \end{tabular*}
 \end{table*}

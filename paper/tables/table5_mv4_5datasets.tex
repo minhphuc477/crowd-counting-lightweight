@@ -1,27 +1,27 @@
 \begin{table*}[t]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\caption{MobileNetV4-S (0.225M--0.229M, 118.12\,KB packed W4A4) across all five crowd-counting benchmarks (100\% verified JSON measurements, reporting MAE and LSQ-QAT RMSE), including 3-seed ($\{42,123,2024\}$) W4A4 LSQ-QAT statistics on JHU++ and UCF-QNRF.}
+\setlength{\tabcolsep}{3.4pt}
+\caption{MobileNetV4-S (0.225M--0.229M, 118.12\,KB packed W4A4) across all five crowd-counting benchmarks, reporting FP32, PTQ (W8A8, W4A8, W4A4), 50-epoch W4A4 LSQ-QAT (seed 42 MAE / RMSE and ZPR\%), and 3-seed ($\{42,123,2024\}$) W4A4 LSQ-QAT mean $\pm$ std. Bold indicates first place per dataset.}
 \label{tab:mv4_5datasets}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr}
 \toprule
 Dataset ($n$) & Method & FP32 (MAE / RMSE) & W8A8 PTQ & W4A8 PTQ & W4A4 PTQ & W4A4 LSQ50 (MAE / RMSE) & ZPR\% & 3-Seed Mean $\pm$ Std \\
 \midrule
-SHA (182) & Std / Direct & \textbf{61.59} / 99.2 & \textbf{61.54} & 99.97 & 125.13 & 79.68 / \textbf{119.6} & 0.0\% & -- \\
-SHA (182) & \textbf{Q-Ready (0 GT)} & 62.42 / 102.2 & 62.08 & \textbf{70.90} & \textbf{97.25} & \textbf{77.51} / 128.4 & 0.0\% & -- \\
+SHA (182) & Std / Direct & \textbf{61.59} / \textbf{99.2} & \textbf{61.54} & 99.97 & 125.13 & 79.68 / \textbf{119.6} & 0.0\% & 83.31 $\pm$ 3.46 \\
+SHA (182) & Q-Ready (0 GT) & 62.42 / 102.2 & 62.08 & \textbf{70.90} & \textbf{97.25} & \textbf{77.51} / 128.4 & 0.0\% & \textbf{81.28 $\pm$ 2.92} \\
 \midrule
-SHB (316) & Std / Direct & \textbf{8.07} / 12.7 & \textbf{9.63} & 23.62 & 53.56 & 11.07 / 18.7 & 0.0\% & -- \\
-SHB (316) & \textbf{Q-Ready+ (Task+Anc)} & 8.55 / 13.3 & 9.86 & \textbf{17.59} & \textbf{51.89} & \textbf{10.46} / \textbf{18.3} & 0.0\% & -- \\
+SHB (316) & Std / Direct & \textbf{8.07} / \textbf{12.7} & \textbf{9.63} & 23.62 & 53.56 & 11.07 / 18.7 & 0.0\% & 11.43 $\pm$ 0.27 \\
+SHB (316) & Q-Ready+ (Task+Anc) & 8.55 / 13.3 & 9.86 & \textbf{17.59} & \textbf{51.89} & \textbf{10.46} / \textbf{18.3} & 0.0\% & \textbf{10.86 $\pm$ 0.43} \\
 \midrule
-UCF-QNRF (334) & Std / Direct & \textbf{95.40} / 167.7 & 99.43 & 158.95 & 297.39 & 110.55 / 200.4 & 0.0\% & 113.43 $\pm$ 3.45 \\
-UCF-QNRF (334) & \textbf{Q-Ready+ (Task+Anc)} & 96.45 / 173.1 & \textbf{98.63} & \textbf{106.98} & \textbf{112.42} & \textbf{108.84} / \textbf{196.4} & 0.0\% & \textbf{111.85 $\pm$ 2.13} \\
+UCF-QNRF (334) & Std / Direct & \textbf{95.40} / \textbf{167.7} & 99.43 & 158.95 & 297.39 & 110.55 / 200.4 & 0.0\% & 113.43 $\pm$ 3.45 \\
+UCF-QNRF (334) & Q-Ready+ (Task+Anc) & 96.45 / 173.1 & \textbf{98.63} & \textbf{106.98} & \textbf{112.42} & \textbf{108.84} / \textbf{196.4} & 0.0\% & \textbf{111.85 $\pm$ 2.13} \\
 \midrule
 JHU++ test (1600) & Std / Direct & 71.99 / 307.9 & 72.41 & 90.02 & 122.29 & 83.47 / 332.9 & 0.1\% & 83.40 $\pm$ 0.80 \\
-JHU++ test (1600) & \textbf{Q-Ready+ (Task+Anc)} & \textbf{71.84} / \textbf{300.9} & \textbf{71.30} & \textbf{79.28} & \textbf{94.08} & \textbf{77.48} / \textbf{312.4} & \textbf{0.0\%} & \textbf{77.54 $\pm$ 0.75} \\
+JHU++ test (1600) & Q-Ready+ (Task+Anc) & \textbf{71.84} / \textbf{300.9} & \textbf{71.30} & \textbf{79.28} & \textbf{94.08} & \textbf{77.48} / \textbf{312.4} & \textbf{0.0\%} & \textbf{77.54 $\pm$ 0.75} \\
 \midrule
-NWPU-val (500) & Std / Direct & 78.88 / 588.2 & \textbf{82.27} & 92.42 & 338.76 & \textbf{86.44} / \textbf{565.1} & 0.2\% & -- \\
-NWPU-val (500) & \textbf{Q-Ready (0 GT)} & \textbf{77.67} / 592.5 & -- & -- & -- & 87.21 / 598.3 & \textbf{0.0\%} & -- \\
+NWPU-val (500) & Std / Direct & 78.88 / \textbf{588.2} & 82.27 & \textbf{92.42} & 338.76 & \textbf{86.44} / \textbf{565.1} & 0.2\% & \textbf{87.98 $\pm$ 1.20} \\
+NWPU-val (500) & Q-Ready (0 GT) & \textbf{77.67} / 592.5 & \textbf{79.32} & 105.89 & \textbf{246.30} & 87.21 / 598.3 & \textbf{0.0\%} & 89.97 $\pm$ 1.98 \\
 \bottomrule
 \end{tabular*}
 \end{table*}
