@@ -1,0 +1,158 @@
+{
+  "checkpoint": "runs_fixed/benchmarks/dsimr_matrix/m1_datasets/m1_qnrf_hdc_std_s42/best_val_mae.pt",
+  "w_bits": 4,
+  "a_bits": 4,
+  "epochs": 20,
+  "ema_decay": 0.995,
+  "lambda_anchor": 0.5,
+  "fp32_val": {
+    "n_imgs": 334,
+    "MAE": 95.44,
+    "RMSE": 167.74,
+    "Bias": -35.83,
+    "mean_pred": 682.94
+  },
+  "fp32_test": {
+    "n_imgs": 334,
+    "MAE": 95.44,
+    "RMSE": 167.74,
+    "Bias": -35.83,
+    "mean_pred": 682.94
+  },
+  "init_q_val": {
+    "n_imgs": 334,
+    "MAE": 718.1,
+    "RMSE": 1035.88,
+    "Bias": -718.1,
+    "mean_pred": 0.68,
+    "MRR": 0.001,
+    "ZPR_pct": 100.0
+  },
+  "best_q_val": {
+    "n_imgs": 334,
+    "MAE": 128.78,
+    "RMSE": 219.65,
+    "Bias": -61.97,
+    "mean_pred": 656.8,
+    "MRR": 0.9617,
+    "ZPR_pct": 0.0
+  },
+  "best_epoch": 20,
+  "final_test": {
+    "n_imgs": 334,
+    "MAE": 128.78,
+    "RMSE": 219.65,
+    "Bias": -61.97,
+    "mean_pred": 656.8,
+    "MRR": 0.9617,
+    "ZPR_pct": 0.0,
+    "dMAE": 33.34
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "val": {
+        "n_imgs": 334,
+        "MAE": 718.1,
+        "RMSE": 1035.88,
+        "Bias": -718.1,
+        "mean_pred": 0.68,
+        "MRR": 0.001,
+        "ZPR_pct": 100.0
+      },
+      "test": {
+        "n_imgs": 334,
+        "MAE": 718.1,
+        "RMSE": 1035.88,
+        "Bias": -718.1,
+        "mean_pred": 0.68,
+        "MRR": 0.001,
+        "ZPR_pct": 100.0
+      }
+    },
+    {
+      "epoch": 5,
+      "val": {
+        "n_imgs": 334,
+        "MAE": 178.59,
+        "RMSE": 303.68,
+        "Bias": -129.12,
+        "mean_pred": 589.66,
+        "MRR": 0.8634,
+        "ZPR_pct": 0.9
+      },
+      "test": {
+        "n_imgs": 334,
+        "MAE": 178.59,
+        "RMSE": 303.68,
+        "Bias": -129.12,
+        "mean_pred": 589.66,
+        "MRR": 0.8634,
+        "ZPR_pct": 0.9
+      }
+    },
+    {
+      "epoch": 10,
+      "val": {
+        "n_imgs": 334,
+        "MAE": 201.53,
+        "RMSE": 334.46,
+        "Bias": -169.97,
+        "mean_pred": 548.8,
+        "MRR": 0.8036,
+        "ZPR_pct": 0.3
+      },
+      "test": {
+        "n_imgs": 334,
+        "MAE": 201.53,
+        "RMSE": 334.46,
+        "Bias": -169.97,
+        "mean_pred": 548.8,
+        "MRR": 0.8036,
+        "ZPR_pct": 0.3
+      }
+    },
+    {
+      "epoch": 15,
+      "val": {
+        "n_imgs": 334,
+        "MAE": 151.09,
+        "RMSE": 258.99,
+        "Bias": -113.28,
+        "mean_pred": 605.49,
+        "MRR": 0.8866,
+        "ZPR_pct": 0.0
+      },
+      "test": {
+        "n_imgs": 334,
+        "MAE": 151.09,
+        "RMSE": 258.99,
+        "Bias": -113.28,
+        "mean_pred": 605.49,
+        "MRR": 0.8866,
+        "ZPR_pct": 0.0
+      }
+    },
+    {
+      "epoch": 20,
+      "val": {
+        "n_imgs": 334,
+        "MAE": 128.78,
+        "RMSE": 219.65,
+        "Bias": -61.97,
+        "mean_pred": 656.8,
+        "MRR": 0.9617,
+        "ZPR_pct": 0.0
+      },
+      "test": {
+        "n_imgs": 334,
+        "MAE": 128.78,
+        "RMSE": 219.65,
+        "Bias": -61.97,
+        "mean_pred": 656.8,
+        "MRR": 0.9617,
+        "ZPR_pct": 0.0
+      }
+    }
+  ]
+}

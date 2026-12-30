@@ -1,0 +1,81 @@
+{
+  "device": "Samsung Galaxy S24 (Family)",
+  "model": "MobileNetV4-S (JHU Q-Ready+)",
+  "res": "512x512",
+  "n_calib": 16,
+  "n_eval": 20,
+  "FP32_local": {
+    "n_imgs": 20,
+    "MAE": 31.14,
+    "RMSE": 59.58,
+    "MAE_vs_FP32": 0.0,
+    "MRR": 1.0,
+    "ZPR_pct": 0.0,
+    "mean_pred": 102.64
+  },
+  "FP16": {
+    "n_imgs": 20,
+    "MAE": 30.88,
+    "RMSE": 58.45,
+    "MAE_vs_FP32": 0.63,
+    "MRR": 1.0061,
+    "ZPR_pct": 0.0,
+    "mean_pred": 103.26,
+    "lat_ms": 3.38,
+    "npu_pct": 100.0,
+    "inference_job_id": "jgzejyozg",
+    "profile_job_id": "jp3k17vx5"
+  },
+  "W8A8": {
+    "n_imgs": 20,
+    "MAE": 124.15,
+    "RMSE": 242.48,
+    "MAE_vs_FP32": 102.64,
+    "MRR": 0.0,
+    "ZPR_pct": 100.0,
+    "mean_pred": 0.0,
+    "lat_ms": 1.31,
+    "npu_pct": 100.0,
+    "inference_job_id": "jp4qd48vg",
+    "profile_job_id": "j5wo3zx6p"
+  },
+  "W4A8": {
+    "n_imgs": 20,
+    "MAE": 124.13,
+    "RMSE": 242.46,
+    "MAE_vs_FP32": 102.61,
+    "MRR": 0.0002,
+    "ZPR_pct": 100.0,
+    "mean_pred": 0.03,
+    "lat_ms": 1.32,
+    "npu_pct": 100.0,
+    "inference_job_id": "jprk2d775",
+    "profile_job_id": "jpxv6rzlg"
+  },
+  "W8A16": {
+    "n_imgs": 20,
+    "MAE": 33.79,
+    "RMSE": 72.32,
+    "MAE_vs_FP32": 5.86,
+    "MRR": 0.9465,
+    "ZPR_pct": 0.0,
+    "mean_pred": 97.14,
+    "lat_ms": 3.47,
+    "npu_pct": 100.0,
+    "inference_job_id": "jpv3rmxz5",
+    "profile_job_id": "jgoynwq15"
+  },
+  "W4A16": {
+    "n_imgs": 20,
+    "MAE": 116.68,
+    "RMSE": 237.77,
+    "MAE_vs_FP32": 94.62,
+    "MRR": 0.0781,
+    "ZPR_pct": 50.0,
+    "mean_pred": 8.02,
+    "lat_ms": 3.45,
+    "npu_pct": 100.0,
+    "inference_job_id": "jgzej0jzg",
+    "profile_job_id": "jp3k1r1x5"
+  }
+}
