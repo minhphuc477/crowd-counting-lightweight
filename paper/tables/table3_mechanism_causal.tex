@@ -7,7 +7,7 @@
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
-Model (Orig $\to$ Q-Ready) & \% Zeroed $w_4$ & Bg Pixel Bias & Count Bias ($\Delta C$) \\
+Model (Orig $\to$ Q-Ready) & \% Zeroed $w_4\downarrow$ & Bg Pixel Bias$\downarrow$ & Count Bias ($\Delta C$)$\downarrow$ \\
 \midrule
 MV4-S JHU++ & 28.95\% $\to$ \textbf{19.47\%} & -- & -- \\
 DM-Count QNRF & 27.94\% $\to$ \textbf{20.91\%} & +0.0017 $\to$ \textbf{+0.0011} & +82.8 $\to$ \textbf{+32.2} \\
@@ -20,13 +20,13 @@ BL QNRF & 29.08\% $\to$ \textbf{25.53\%} & +0.0052 $\to$ \textbf{+0.0027} & +267
 \begin{tabular}{r|cc|cc}
 \toprule
 & \multicolumn{2}{c|}{BL UCF-QNRF ($n=334$, FP32=89.81)} & \multicolumn{2}{c}{MV4-S JHU++ ($n=200$, FP32=54.76)} \\
-$\alpha$ & $\Delta$FP32 & W4A4 RTN (MRR) & $\Delta$FP32 & W4A4 RTN (MRR) \\
+$\alpha$ & $\Delta$FP32 & W4A4 RTN$\downarrow$ (MRR) & $\Delta$FP32 & W4A4 RTN$\downarrow$ (MRR) \\
 \midrule
    1.0 & +0.000 & 154.51 (1.175) & +0.000 & 244.68 (1.223) \\
    3.0 & +0.000 & 155.27 (1.177) & +0.000 & 242.90 (1.218) \\
    5.0 & +0.000 & 195.66 (1.239) & +0.000 & 248.12 (1.232) \\
   10.0 & +0.000 & 345.29 (1.478) & +0.000 & 274.14 (1.321) \\
-  15.0 & +0.000 & 326.43 (1.443) & -0.000 & 296.96 (1.326) \\
+  15.0 & +0.000 & 326.43 (1.443) & +0.000 & 296.96 (1.326) \\
   25.0 & +0.000 & 294.01 (1.348) & +0.000 & 513.93 (2.483) \\
 \bottomrule
 \end{tabular}}
