@@ -130,7 +130,7 @@ Work (Venue) & Domain & Bit-Width & Causal Proof & Zero-Cost Cond. & Edge Target
 KURE~\cite{shkolnik2020kure} (NeurIPS'20) & ImageNet Cls. & 4-bit & -- & Weight Kurt. & -- \\
 QuartDepth~\cite{quartdepth2025} (CVPR'25) & Depth Est. & 4-bit & -- & LogNP Act. & -- \\
 Outlier-Aware SR~\cite{outlier_sr2025} (ICCV'25) & Super-Res. & 4-bit & -- & Dual-Region Q. & -- \\
-TWEO~\cite{liang2026tweo} (CVPR'26) & Cls. / LLM & 4/8-bit & -- & Act. Power $p=4$ & -- \\
+TWEO~\cite{liang2026tweo} (CVPR'26) & Cls. / LLM & FP8/INT & -- & Act. Power $p=4$ & -- \\
 COD-TDQ~\cite{codtdq2026} (ECCV'26) & Camouflaged Det. & W4A4 & -- & Zero-Bin $\rho_0$ & -- \\
 MiCrowd~\cite{son2023microwd} (Sensors'23) & Crowd (MCU) & INT8 & -- & -- & ESP32-S3 \\
 Abdalla et al.~\cite{abdalla2026lfqa} (ECCV'26W) & Crowd (MCU) & INT8 & -- & -- & STM32N6 \\
