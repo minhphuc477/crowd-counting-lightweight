@@ -1,0 +1,158 @@
+{
+  "params": 20909385,
+  "orig": {
+    "n_fused_bn": 13,
+    "crest_max": 23.95,
+    "top_w_layer": "backbone.0.body3.1",
+    "act_max_med": 29.14,
+    "top_a_layer": "backbone.0.body1.3",
+    "FP32": {
+      "MAE": 48.88,
+      "RMSE": 76.6,
+      "mean_pred": 439.64,
+      "MRR": 1.0,
+      "ZPR_pct": 0.0
+    },
+    "RTN": {
+      "W8A8": {
+        "MAE": 49.15,
+        "RMSE": 77.39,
+        "mean_pred": 439.71,
+        "MRR": 1.0002,
+        "ZPR_pct": 0.0
+      },
+      "W6A6": {
+        "MAE": 48.89,
+        "RMSE": 77.23,
+        "mean_pred": 431.84,
+        "MRR": 0.9823,
+        "ZPR_pct": 0.0
+      },
+      "W4A8": {
+        "MAE": 69.74,
+        "RMSE": 115.25,
+        "mean_pred": 436.7,
+        "MRR": 0.9933,
+        "ZPR_pct": 0.0
+      },
+      "W4A4": {
+        "MAE": 162.37,
+        "RMSE": 292.57,
+        "mean_pred": 321.1,
+        "MRR": 0.7304,
+        "ZPR_pct": 13.74
+      }
+    }
+  },
+  "qready": {
+    "n_fused_bn": 13,
+    "crest_max": 18.25,
+    "top_w_layer": "backbone.0.body2.1",
+    "act_max_med": 102.01,
+    "top_a_layer": "context_encoder.encoder.layers.3.linear2",
+    "FP32": {
+      "MAE": 433.9,
+      "RMSE": 559.81,
+      "mean_pred": 0.0,
+      "MRR": 1.0,
+      "ZPR_pct": 0.0
+    },
+    "RTN": {
+      "W8A8": {
+        "MAE": 433.9,
+        "RMSE": 559.81,
+        "mean_pred": 0.0,
+        "MRR": 0.0,
+        "ZPR_pct": 0.0
+      },
+      "W4A8": {
+        "MAE": 433.9,
+        "RMSE": 559.81,
+        "mean_pred": 0.0,
+        "MRR": 0.0,
+        "ZPR_pct": 0.0
+      },
+      "W4A4": {
+        "MAE": 433.9,
+        "RMSE": 559.81,
+        "mean_pred": 0.0,
+        "MRR": 0.0,
+        "ZPR_pct": 0.0
+      }
+    }
+  },
+  "kure": {
+    "n_fused_bn": 13,
+    "crest_max": 23.93,
+    "top_w_layer": "backbone.0.body3.1",
+    "act_max_med": 33.26,
+    "top_a_layer": "backbone.0.body1.3",
+    "FP32": {
+      "MAE": 47.44,
+      "RMSE": 75.1,
+      "mean_pred": 436.97,
+      "MRR": 1.0,
+      "ZPR_pct": 0.0
+    },
+    "RTN": {
+      "W8A8": {
+        "MAE": 47.59,
+        "RMSE": 75.15,
+        "mean_pred": 437.2,
+        "MRR": 1.0005,
+        "ZPR_pct": 0.0
+      },
+      "W4A8": {
+        "MAE": 52.18,
+        "RMSE": 85.5,
+        "mean_pred": 411.48,
+        "MRR": 0.9417,
+        "ZPR_pct": 0.0
+      },
+      "W4A4": {
+        "MAE": 104.62,
+        "RMSE": 233.16,
+        "mean_pred": 372.95,
+        "MRR": 0.8535,
+        "ZPR_pct": 2.75
+      }
+    }
+  },
+  "tweo": {
+    "n_fused_bn": 13,
+    "crest_max": 23.95,
+    "top_w_layer": "backbone.0.body3.1",
+    "act_max_med": 29.15,
+    "top_a_layer": "backbone.0.body1.3",
+    "FP32": {
+      "MAE": 49.43,
+      "RMSE": 77.5,
+      "mean_pred": 440.19,
+      "MRR": 1.0,
+      "ZPR_pct": 0.0
+    },
+    "RTN": {
+      "W8A8": {
+        "MAE": 49.76,
+        "RMSE": 78.14,
+        "mean_pred": 441.33,
+        "MRR": 1.0026,
+        "ZPR_pct": 0.0
+      },
+      "W4A8": {
+        "MAE": 69.82,
+        "RMSE": 114.64,
+        "mean_pred": 435.21,
+        "MRR": 0.9887,
+        "ZPR_pct": 0.0
+      },
+      "W4A4": {
+        "MAE": 149.99,
+        "RMSE": 269.79,
+        "mean_pred": 328.52,
+        "MRR": 0.7463,
+        "ZPR_pct": 12.09
+      }
+    }
+  }
+}
