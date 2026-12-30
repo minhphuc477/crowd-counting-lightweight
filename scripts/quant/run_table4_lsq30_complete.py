@@ -72,7 +72,7 @@ def run_vgg_one(
     init_model = load_verified_model(arch, init_ckpt, device)
 
     train_ds = UnlabeledCrowdCropDataset(
-        REPO_ROOT / train_manifest, REPO_ROOT / "data",
+        REPO_ROOT / train_manifest,
         crop_size=512, min_size=512, max_size=2048,
     )
     loader = DataLoader(train_ds, batch_size=bs, shuffle=True, num_workers=2, pin_memory=True, drop_last=True)
