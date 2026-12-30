@@ -34,7 +34,7 @@ from models import build_model as build_pet_model  # noqa: E402
 from util.misc import nested_tensor_from_tensor_list  # noqa: E402
 from probe_mpq_path import disable_inplace_activations  # noqa: E402
 from probe_quantization import fold_conv_bn_in_place  # noqa: E402
-from run_milestone_b_diagnosis import load_manifest  # noqa: E402
+from run_milestone_b_diagnosis import apply_rtn_inplace, load_manifest  # noqa: E402
 from convert_qready_universal import KURELoss  # noqa: E402
 from rmr_v3.losses.quant_ablation_losses import (  # noqa: E402
     DualHingeAblationLoss,
@@ -239,7 +239,7 @@ def diagnose_pet(model_raw: nn.Module, test_items, calib_batches, data_root, dev
     for tag, wb, ab in bits_list:
         mq = copy.deepcopy(m_fold).to(device).eval()
         disable_inplace_activations(mq)
-        hooks = apply_rtn_conv_linear_inplace(mq, w_bits=wb, a_bits=ab, keep_first_last_8bit=True)
+        hooks = apply_rtn_inplace(mq, w_bits=wb, a_bits=ab, keep_first_last_8bit=True)
         q_res, _ = eval_pet(mq, test_items, data_root, device, fp32_preds=fp32_p)
         for h in hooks:
             h.remove()
@@ -295,18 +295,21 @@ def condition_pet(orig_ckpt: Path, mode: str, train_items, data_root: Path, devi
                     _, h, w = x.shape
                 y0, x0 = rng.randint(0, h - 256 + 1), rng.randint(0, w - 256 + 1)
                 crops.append(x[:, y0:y0 + 256, x0:x0 + 256])
-            xb = torch.stack(crops, dim=0).to(device)
+            samples = nested_tensor_from_tensor_list([c for c in crops]).to(device)
 
             with torch.no_grad():
-                t_out = teacher(xb, train=True, epoch=0)
-                t_p_div = F.softmax(t_out["pred_logits"], dim=-1)
-                t_split = t_out["split_map_raw"]
+                t_feats, _ = teacher.backbone(samples)
+                t_f4 = teacher.input_proj[0](t_feats["4x"].tensors)
+                t_f8 = teacher.input_proj[1](t_feats["8x"].tensors)
 
             opt.zero_grad(set_to_none=True)
-            out = model(xb, train=True, epoch=0)
-            l_kl = F.kl_div(F.log_softmax(out["pred_logits"], dim=-1), t_p_div, reduction="batchmean")
-            l_sp = F.mse_loss(out["split_map_raw"], t_split)
-            l_dist = l_kl + 1.0 * l_sp
+            feats, _ = model.backbone(samples)
+            f4 = model.input_proj[0](feats["4x"].tensors)
+            f8 = model.input_proj[1](feats["8x"].tensors)
+            l_dist = (
+                F.mse_loss(f4, t_f4) / (t_f4.var().clamp(min=1e-5))
+                + F.mse_loss(f8, t_f8) / (t_f8.var().clamp(min=1e-5))
+            )
             l_reg, _ = reg(device)
             loss = l_dist + l_reg
             loss.backward()
