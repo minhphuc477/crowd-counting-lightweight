@@ -32,7 +32,7 @@ for p in (str(REPO_ROOT), str(DIAG_DIR), str(QUANT_DIR)):
 from convert_qready_universal import (  # noqa: E402
     FixedLSQQuantConv2d,
     FP32MeasureDistillLoss,
-    UnlabeledCropDataset,
+    UnlabeledCrowdCropDataset,
     load_verified_model,
     update_ema,
     wrap_model_for_fixed_lsq,
@@ -71,7 +71,7 @@ def run_vgg_one(
         p.requires_grad_(False)
     init_model = load_verified_model(arch, init_ckpt, device)
 
-    train_ds = UnlabeledCropDataset(
+    train_ds = UnlabeledCrowdCropDataset(
         REPO_ROOT / train_manifest, REPO_ROOT / "data",
         crop_size=512, min_size=512, max_size=2048,
     )
