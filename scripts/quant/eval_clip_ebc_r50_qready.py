@@ -67,7 +67,7 @@ def build_and_load_clip_r50(ckpt_path: Path, device: torch.device) -> nn.Module:
     wt_dir.mkdir(parents=True, exist_ok=True)
     img_cfg = {
         "embed_dim": 1024, "image_resolution": 224,
-        "vision_layers": [3, 4, 6, 3], "vision_width": 64, "vision_patch_size": None,
+        "vision_layers": [3, 4, 6, 3], "vision_width": 64, "vision_heads": 32, "vision_patch_size": None,
     }
     txt_cfg = {
         "embed_dim": 1024, "context_length": 77, "vocab_size": 49408,
