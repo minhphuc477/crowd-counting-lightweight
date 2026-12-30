@@ -334,7 +334,7 @@ def main() -> None:
     ckpt = REPO_ROOT / "pretrained_external/PET/SHA_model.pth"
     train_items = load_manifest(data_root / "sha_a_train_all.jsonl")
     test_items = load_manifest(data_root / "sha_a_test.jsonl")
-    calib_batches = make_sha_crops(train_items, data_root, n_samples=32, bs=4)
+    calib_batches = make_sha_crops(train_items, data_root, n_samples=32, bs=1)
 
     orig_m = build_and_load_pet(ckpt, device)
     n_params = sum(p.numel() for p in orig_m.parameters())
