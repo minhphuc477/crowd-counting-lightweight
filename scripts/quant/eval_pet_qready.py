@@ -170,9 +170,14 @@ def eval_pet(
     for idx, it in enumerate(items):
         img = _open_rgb(it, data_root)
         samples = nested_tensor_from_tensor_list([TRANSFORM(img)]).to(device)
-        out = model(samples, test=True)
-        scores = F.softmax(out["pred_logits"], dim=-1)[0, :, 1]
-        cnt = float(len(scores))
+        try:
+            out = model(samples, test=True)
+            scores = F.softmax(out["pred_logits"], dim=-1)[0, :, 1]
+            cnt = float(len(scores))
+        except AttributeError:
+            # Both quadtree branches collapsed to None (0 predicted points)
+            out, scores = None, None
+            cnt = 0.0
         preds.append(cnt)
         gts.append(float(it.get("count", len(it.get("points", [])))))
         del samples, out, scores
@@ -219,6 +224,7 @@ def diagnose_pet(model_raw: nn.Module, test_items, calib_batches, data_root, dev
     n_fused = fold_conv_bn_in_place(m_fold)
     xray = xray_conv_linear(m_fold, calib_batches, device)
     fp32_res, fp32_p = eval_pet(m_fold, test_items, data_root, device)
+    print(f"  [PET FP32] MAE={fp32_res['MAE']:.2f} RMSE={fp32_res['RMSE']:.2f} crest={xray['top3_weight'][0]['crest_max']} act={xray['top3_act'][0]['max_med']}x", flush=True)
     m_fold.cpu(); gc.collect(); torch.cuda.empty_cache()
 
     out = {

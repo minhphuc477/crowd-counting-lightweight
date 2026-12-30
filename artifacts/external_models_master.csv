@@ -1,0 +1,19 @@
+paper,venue,arch,norm_head,params_M,dataset,method,crest_max,act_max_med,FP32_MAE,FP32_RMSE,W8A8_RTN_MAE,W4A8_RTN_MAE,W4A8_RTN_MRR,W4A4_RTN_MAE,W4A4_RTN_RMSE,W4A4_RTN_MRR,W4A4_RTN_ZPR_pct,W4A4_LSQ30_MAE,W4A4_LSQ30_MRR,source_json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHA (182),Orig,29.52,11.83,66.95,107.18,67.29,82.49,1.1031,131.49,187.71,1.2839,0.0,,,milestone_b_external/diag_csrnet_sha.json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHA (182),KURE (NeurIPS'20),28.17,14.72,67.18,108.06,67.3,80.66,1.1024,122.56,177.39,1.2736,0.0,,,milestone_c1/c1_external_eval.json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHA (182),TWEO (CVPR'26),29.18,23.13,70.52,110.73,70.41,85.54,1.1011,111.41,170.16,1.2003,0.0,,,milestone_e_tcsvt/g1_g2_external_parity.json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHA (182),"Q-Ready (Ours, 0 GT)",26.5,3.44,69.26,111.44,69.31,77.27,0.9598,81.77,121.69,0.9963,0.0,,,milestone_c2/c2_external_and_mixed.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,UCF-QNRF (334),Orig,29.19,4.05,84.71,145.99,84.29,89.87,1.0047,145.17,213.99,1.1153,0.0,88.54,0.9868,milestone_b_external/diag_dmcount_qnrf.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,UCF-QNRF (334),KURE (NeurIPS'20),28.56,4.13,84.61,144.47,84.71,85.53,0.9858,143.41,250.57,1.1071,0.0,,,milestone_c1/c1_external_eval.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,UCF-QNRF (334),TWEO (CVPR'26),29.16,4.38,82.84,142.61,,85.99,0.9917,115.73,170.03,1.0627,0.0,,,milestone_e_proofs/e2_dmcount_tweo_cvpr26.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,UCF-QNRF (334),"Q-Ready (Ours, 0 GT)",27.31,2.72,84.72,148.59,85.25,86.97,1.0092,101.49,161.06,1.0373,0.0,86.56,0.9945,milestone_c1/c1_external_eval.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,UCF-QNRF (334),Orig,148.28,17.21,87.04,152.02,87.08,88.84,0.9978,290.39,422.04,1.3785,0.0,95.25,0.9957,milestone_b_external/diag_bl_qnrf.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,UCF-QNRF (334),KURE (NeurIPS'20),84.43,18.62,87.48,152.93,87.92,90.36,1.0141,314.52,602.86,1.4075,0.0,,,milestone_c1/c1_external_eval.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,UCF-QNRF (334),TWEO (CVPR'26),148.28,17.7,87.52,152.49,87.52,89.68,0.988,259.23,394.37,1.3284,0.0,,,milestone_e_tcsvt/g1_g2_external_parity.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,UCF-QNRF (334),"Q-Ready (Ours, 0 GT)",148.28,15.77,89.81,155.26,89.61,91.76,1.0361,152.56,241.52,1.1737,0.0,94.35,0.9997,milestone_c2/c2_external_and_mixed.json
+CLIP-EBC ViT-B/16,ICME'25,ViT-B/16,LN/EBC-Bins,86.0,NWPU-val (500),Orig (P99.9),31.13,19.11,43.64,,43.66,97.86,0.7964,364.5,,0.0809,31.4,,,milestone_e_proofs/e4_clip_ebc_kl.json
+CLIP-EBC ViT-B/16,ICME'25,ViT-B/16,LN/EBC-Bins,86.0,NWPU-val (500),"Q-Ready-KL (Ours, 0 GT)",,,52.55,186.37,,80.92,0.8773,385.96,1052.06,0.0302,78.49,,,milestone_e_proofs/e4_clip_ebc_kl.json
+P2PNet,ICCV'21,VGG16-BN+FPN,BN/PointHead,21.58,SHA (182),Orig,93.43,27.16,53.11,88.52,53.5,62.72,1.0643,154.07,290.66,1.1663,2.75,,,milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json
+P2PNet,ICCV'21,VGG16-BN+FPN,BN/PointHead,21.58,SHA (182),KURE (NeurIPS'20),91.34,26.93,52.96,88.31,53.73,58.75,1.0103,135.98,321.95,1.1395,0.55,,,milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json
+P2PNet,ICCV'21,VGG16-BN+FPN,BN/PointHead,21.58,SHA (182),TWEO (CVPR'26),90.72,27.46,52.55,87.37,53.28,58.57,1.0402,109.75,229.99,1.1086,1.1,,,milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json
+P2PNet,ICCV'21,VGG16-BN+FPN,BN/PointHead,21.58,SHA (182),"Q-Ready (Ours, 0 GT)",45.33,27.6,53.15,88.57,53.51,57.75,1.0252,85.31,140.63,1.013,0.0,,,milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json
