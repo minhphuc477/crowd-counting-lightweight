@@ -57,9 +57,28 @@ def build_and_load_clip_r50(ckpt_path: Path, device: torch.device) -> nn.Module:
     bins = [(float(b[0]), float(b[1])) for b in cfg["bins"]["fine"]]
     anchors = [float(a) for a in cfg["anchor_points"]["fine"]["average"]]
 
-    # Pre-populate clip_ebc's internal weights/configs if needed so get_model does not re-download
+    # Pre-populate clip_ebc's internal weights/configs from best_mae.pth so get_model does not re-download
     ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     sd = ck["ema_model"] if isinstance(ck, dict) and "ema_model" in ck else ck
+
+    cfg_dir = CLIP_EBC_DIR / "models" / "clip" / "_clip" / "configs"
+    wt_dir = CLIP_EBC_DIR / "models" / "clip" / "_clip" / "weights"
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    wt_dir.mkdir(parents=True, exist_ok=True)
+    img_cfg = {
+        "embed_dim": 1024, "image_resolution": 224,
+        "vision_layers": [3, 4, 6, 3], "vision_width": 64, "vision_patch_size": None,
+    }
+    txt_cfg = {
+        "embed_dim": 1024, "context_length": 77, "vocab_size": 49408,
+        "transformer_width": 512, "transformer_heads": 8, "transformer_layers": 12,
+    }
+    (cfg_dir / "clip_image_encoder_resnet50.json").write_text(json.dumps(img_cfg, indent=2), encoding="utf-8")
+    (cfg_dir / "clip_text_encoder_resnet50.json").write_text(json.dumps(txt_cfg, indent=2), encoding="utf-8")
+    img_sd = {k[len("image_encoder."):]: v for k, v in sd.items() if k.startswith("image_encoder.")}
+    txt_sd = {k[len("text_encoder."):]: v for k, v in sd.items() if k.startswith("text_encoder.")}
+    torch.save(img_sd, wt_dir / "clip_image_encoder_resnet50.pth")
+    torch.save(txt_sd, wt_dir / "clip_text_encoder_resnet50.pth")
 
     model = get_model(
         backbone="clip_resnet50",
