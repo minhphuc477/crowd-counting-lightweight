@@ -31,6 +31,7 @@ for p in (str(REPO_ROOT), str(DIAG_DIR), str(QUANT_DIR), str(PET_REPO)):
         sys.path.insert(0, p)
 
 from models import build_model as build_pet_model  # noqa: E402
+from util.misc import nested_tensor_from_tensor_list  # noqa: E402
 from probe_mpq_path import disable_inplace_activations  # noqa: E402
 from probe_quantization import fold_conv_bn_in_place  # noqa: E402
 from run_milestone_b_diagnosis import load_manifest  # noqa: E402
@@ -138,7 +139,8 @@ def xray_conv_linear(model: nn.Module, calib_batches: List[torch.Tensor], device
         hooks.append(m.register_forward_pre_hook(_mk(n)))
 
     for xb in calib_batches:
-        _ = model(xb.to(device))
+        samples = nested_tensor_from_tensor_list([xb[0]]).to(device)
+        _ = model(samples, test=True)
     for h in hooks:
         h.remove()
 
@@ -167,13 +169,13 @@ def eval_pet(
     gts: List[float] = []
     for idx, it in enumerate(items):
         img = _open_rgb(it, data_root)
-        x = TRANSFORM(img).unsqueeze(0).to(device)
-        out = model(x, test=True)
+        samples = nested_tensor_from_tensor_list([TRANSFORM(img)]).to(device)
+        out = model(samples, test=True)
         scores = F.softmax(out["pred_logits"], dim=-1)[0, :, 1]
         cnt = float(len(scores))
         preds.append(cnt)
         gts.append(float(it.get("count", len(it.get("points", [])))))
-        del x, out, scores
+        del samples, out, scores
         if (idx + 1) % 32 == 0:
             torch.cuda.empty_cache()
 
