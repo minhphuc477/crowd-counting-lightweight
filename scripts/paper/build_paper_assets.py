@@ -70,7 +70,11 @@ def build_tables() -> None:
     # Optional newly-running TCSVT gap-closing JSONs
     g12 = jload_opt("milestone_e_tcsvt/g1_g2_external_parity.json")
     g3 = jload_opt("milestone_e_tcsvt/g3_jhu_multibit_sweep.json")
-    nwpu_ptq_fixed = jload_opt("milestone_e_tcsvt/ptq_nwpu_lf_qready_fixed.json")
+    ptq_qnrf_std = jload_opt("milestone_e_tcsvt/ptq_qnrf_std.json")
+    p2p_j = jload("milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json")
+    pet_j = jload("milestone_e_tcsvt/pet_sha_diagnosis_and_qready.json")
+    zip_j = jload("milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json")
+    abcd_j = jload("milestone_e_tcsvt/ablations_abcd.json")
 
     # MV4-S 5-dataset PTQ + LSQ JSONs
     ptq_sha_std = jload("milestone_c2/ptq_sha_std.json")
@@ -170,25 +174,25 @@ CrowdCC~\cite{hasan2027crowdcc} (WACV'27) & Crowd Bench. & INT8 & -- & -- & Orin
             f"{w48['MAE']:.2f} ({w48['MRR']:.3f}) & {w44['MAE']:.2f} ({w44['MRR']:.3f} / {w44['ZPR_pct']:.1f}\\%) \\\\"
         )
 
-    if g3 and "mv4_qnrf_std" in g3:
-        r_mv4_qnrf = _row_g3("MobileNetV4-S (QNRF)", "0.229M", "BN / Softplus", g3["mv4_qnrf_std"])
-    else:
-        r_mv4_qnrf = "MobileNetV4-S (QNRF) & 0.229M & BN / Softplus & 9.78 & 6.85$\\times$ & 95.40 & -- & -- & -- \\\\"
-
-    if g3 and "mv4_jhu_std" in g3:
-        r_mv4_jhu = _row_g3("MobileNetV4-S (JHU++)", "0.225M", "BN / Softplus", g3["mv4_jhu_std"])
-    else:
-        diag_p1 = jload("milestone_d_plus1/diag_p1_jhu_anomaly.json")["orig"]
-        r_mv4_jhu = (
-            f"MobileNetV4-S (JHU++) & 0.225M & BN / Softplus & {diag_p1['folded_crest_max']:.2f} & "
-            f"{diag_p1['act_max_med']:.2f}$\\times$ & 71.99 & -- & -- & "
-            f"{diag_p1['w4a4_rtn_200_mae']:.1f}* ({diag_p1['w4a4_rtn_mrr']:.3f} / {diag_p1['w4a4_rtn_zpr_pct']:.1f}\\%) \\\\"
+    def _row_ext2(label: str, params: str, norm_head: str, d: dict) -> str:
+        cw = d["crest_max"]
+        ca = d["act_max_med"]
+        ca_str = f"{ca:.1e}$\\times$" if ca > 1000 else f"{ca:.2f}$\\times$"
+        fp = d["FP32"]["MAE"]
+        w8 = d["RTN"]["W8A8"]["MAE"]
+        w48 = d["RTN"]["W4A8"]
+        w44 = d["RTN"]["W4A4"]
+        return (
+            f"{label} & {params} & {norm_head} & {cw:.2f} & {ca_str} & {fp:.2f} & {w8:.2f} & "
+            f"{w48['MAE']:.2f} ({w48['MRR']:.3f}) & {w44['MAE']:.2f} ({w44['MRR']:.3f} / {w44['ZPR_pct']:.1f}\\%) \\\\"
         )
 
-    if g3 and "resnet18_jhu_std" in g3:
-        r_r18 = _row_g3("ResNet18-C16 (JHU++)", "2.82M", "BN / Softplus", g3["resnet18_jhu_std"])
-    else:
-        r_r18 = "ResNet18-C16 (JHU++) & 2.82M & BN / Softplus & -- & -- & -- & -- & -- & -- \\\\"
+    r_mv4_qnrf = _row_g3("MobileNetV4-S (QNRF)", "0.229M", "BN / Softplus", g3["mv4_qnrf_std"])
+    r_mv4_jhu = _row_g3("MobileNetV4-S (JHU++)", "0.225M", "BN / Softplus", g3["mv4_jhu_std"])
+    r_zip_n = _row_ext2("ZIP-N (SHA, MV4-S)", "3.37M", "BN / ZIP-Bins", zip_j["zip_n_sha"]["orig"])
+    r_zip_t = _row_ext2("ZIP-T (SHA, MV4-M)", "12.40M", "BN / ZIP-Bins", zip_j["zip_t_sha"]["orig"])
+    r_pet = _row_ext2("PET (SHA, VGG16-BN+Tr.)", "20.91M", "BN+LN / Quadtree", pet_j["orig"])
+    r_p2p = _row_ext2("P2PNet (SHA, VGG16-BN)", "21.58M", "BN / PointHead", p2p_j["orig"])
 
     cw_clip = clip_orig["orig_xray"]["top3_weight"][0]["crest_max"]
     ca_clip = clip_orig["orig_xray"]["top3_act"][0]["max_med"]
@@ -207,8 +211,8 @@ CrowdCC~\cite{hasan2027crowdcc} (WACV'27) & Crowd Bench. & INT8 & -- & -- & Orin
     t2 = rf"""\begin{{table*}}[t]
 \centering
 \scriptsize
-\setlength{{\tabcolsep}}{{4.5pt}}
-\caption{{Bidirectional 4-bit collapse spectrum across six crowd-counting architectures (0.225M--86.0M parameters, CNN and ViT, first/last layers kept at 8-bit). BN+Softplus and ViT-EBC counters suffer \emph{{count annihilation}} ($\mathrm{{MRR}} \to 0$), whereas unnormalized VGG+ReLU counters suffer \emph{{background over-counting}} ($\mathrm{{MRR}} = 1.12\text{{--}}1.38$).}}
+\setlength{{\tabcolsep}}{{4pt}}
+\caption{{Bidirectional 4-bit collapse spectrum across nine verified crowd-counting models spanning eight families (0.225M--86.0M parameters, CNN, hybrid, and ViT; first/last layers kept at 8-bit). BN+Softplus, ZIP-Bins, Quadtree, and ViT-EBC counters suffer \emph{{count annihilation}} ($\mathrm{{MRR}} \to 0.001\text{{--}}0.730$), whereas VGG+ReLU and point-based counters suffer \emph{{background over-counting}} ($\mathrm{{MRR}} = 1.12\text{{--}}1.38$).}}
 \label{{tab:collapse_spectrum}}
 \begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}}llrrrrrrr}}
 \toprule
@@ -216,9 +220,12 @@ Model (Dataset) & Params & Norm / Head & CrestMax & Act Max/Med & FP32 & W8A8 & 
 \midrule
 {r_mv4_qnrf}
 {r_mv4_jhu}
-{r_r18}
+{r_zip_n}
+{r_zip_t}
+{r_pet}
 {r_clip}
 \midrule
+{r_p2p}
 {r_csr}
 {r_dm}
 {r_bl}
@@ -288,15 +295,13 @@ $\alpha$ & $\Delta$FP32 & W4A4 RTN (MRR) & $\Delta$FP32 & W4A4 RTN (MRR) \\
 
     bl_tweo = g12["bl_qnrf_tweo_cvpr26"] if (g12 and "bl_qnrf_tweo_cvpr26" in g12) else None
     csr_tweo = g12["csrnet_sha_tweo_cvpr26"] if (g12 and "csrnet_sha_tweo_cvpr26" in g12) else None
-    csr_lsq_d = g12["csrnet_lsq30_direct"]["W4A4_LSQ30"] if (g12 and "csrnet_lsq30_direct" in g12) else None
-    csr_lsq_q = g12["csrnet_lsq30_qready"]["W4A4_LSQ30"] if (g12 and "csrnet_lsq30_qready" in g12) else None
 
     def _bl_tweo_row() -> str:
         if bl_tweo is None:
             return "BL (QNRF, VGG19) & TWEO (CVPR'26) & -- & -- & -- & -- & -- & -- \\\\"
         return (
-            f"BL (QNRF, VGG19) & TWEO (CVPR'26) & {bl_tweo['FP32']['MAE']:.2f} & {bl_tweo['RTN']['W4A8']['MAE']:.2f} & "
-            f"{bl_tweo['RTN']['W4A4']['MAE']:.2f} & {bl_tweo['RTN']['W4A4']['MRR']:.3f} & -- & -- \\\\"
+            f"BL (QNRF, VGG19) & TWEO (CVPR'26) & {bl_tweo['FP32']['MAE']:.2f} & \\underline{{{bl_tweo['RTN']['W4A8']['MAE']:.2f}}} & "
+            f"\\underline{{{bl_tweo['RTN']['W4A4']['MAE']:.2f}}} & \\underline{{{bl_tweo['RTN']['W4A4']['MRR']:.3f}}} & -- & -- \\\\"
         )
 
     def _csr_tweo_row() -> str:
@@ -304,19 +309,17 @@ $\alpha$ & $\Delta$FP32 & W4A4 RTN (MRR) & $\Delta$FP32 & W4A4 RTN (MRR) \\
             return "CSRNet (SHA, VGG16) & TWEO (CVPR'26) & -- & -- & -- & -- & -- & -- \\\\"
         return (
             f"CSRNet (SHA, VGG16) & TWEO (CVPR'26) & {csr_tweo['FP32']['MAE']:.2f} & {csr_tweo['RTN']['W4A8']['MAE']:.2f} & "
-            f"{csr_tweo['RTN']['W4A4']['MAE']:.2f} & {csr_tweo['RTN']['W4A4']['MRR']:.3f} & -- & -- \\\\"
+            f"\\underline{{{csr_tweo['RTN']['W4A4']['MAE']:.2f}}} & \\underline{{{csr_tweo['RTN']['W4A4']['MRR']:.3f}}} & -- & -- \\\\"
         )
 
-    csr_lsq_d_str = f"{csr_lsq_d['MAE']:.2f}" if csr_lsq_d else "--"
-    csr_lsq_d_mrr = f"{csr_lsq_d['MRR']:.3f}" if csr_lsq_d else "--"
-    csr_lsq_q_str = rf"\textbf{{{csr_lsq_q['MAE']:.2f}}}" if csr_lsq_q else "--"
-    csr_lsq_q_mrr = rf"\textbf{{{csr_lsq_q['MRR']:.3f}}}" if csr_lsq_q else "--"
+    p2p_o, p2p_k, p2p_t, p2p_q = p2p_j["orig"], p2p_j["kure"], p2p_j["tweo"], p2p_j["qready"]
+    pet_o, pet_k, pet_t, pet_q = pet_j["orig"], pet_j["kure"], pet_j["tweo"], pet_j["qready"]
 
     t4 = rf"""\begin{{table*}}[t]
 \centering
 \scriptsize
-\setlength{{\tabcolsep}}{{4pt}}
-\caption{{Label-free (0 GT labels) \textbf{{Q-Ready}} conversion on official external VGG counters and CLIP-EBC ViT-B/16. RTN and 30-epoch label-free LSQ-QAT Mass Retention Ratios are reported in separate columns. Bold indicates first place; underline indicates second place within each model group.}}
+\setlength{{\tabcolsep}}{{3.8pt}}
+\caption{{Label-free (0 GT labels) \textbf{{Q-Ready}} conversion on official external CNN, point-based, hybrid Transformer, and ViT crowd counters. RTN and 30-epoch label-free LSQ-QAT Mass Retention Ratios are reported in separate columns. Bold indicates first place; underline indicates second place within each model group.}}
 \label{{tab:external_qready}}
 \begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}}llrrrrrr}}
 \toprule
@@ -327,15 +330,25 @@ DM-Count (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{{{dm_kure['FP32']['MAE']
 DM-Count (QNRF, VGG19) & TWEO (CVPR'26) & \textbf{{{e2_dm_t['FP32']['MAE']:.2f}}} & \underline{{{e2_dm_t['RTN']['W4A8']['MAE']:.2f}}} & \underline{{{e2_dm_t['RTN']['W4A4']['MAE']:.2f}}} & \underline{{{e2_dm_t['RTN']['W4A4']['MRR']:.3f}}} & -- & -- \\
 DM-Count (QNRF, VGG19) & \textbf{{Q-Ready (Ours, 0 GT)}} & 84.72 & 86.97 & \textbf{{{dm_qr['sweep']['W4A4_RTN']['MAE']:.2f}}} & \textbf{{{dm_qr['sweep']['W4A4_RTN']['MRR']:.3f}}} & \textbf{{{p3_vgg['dmcount_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{p3_vgg['dmcount_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
 \midrule
-BL (QNRF, VGG19) & Orig & \textbf{{{b_bl['FP32']['MAE']:.2f}}} & \textbf{{{b_bl['sweep']['W4A8_RTN']['MAE']:.2f}}} & \underline{{{b_bl['sweep']['W4A4_RTN']['MAE']:.2f}}} & \underline{{{b_bl['sweep']['W4A4_RTN']['MRR']:.3f}}} & \underline{{{p3_vgg['bl_direct']['W4A4_LSQ30']['MAE']:.2f}}} & \underline{{{p3_vgg['bl_direct']['W4A4_LSQ30']['MRR']:.3f}}} \\
-BL (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{{{bl_kure['FP32']['MAE']:.2f}}} & \underline{{{bl_kure['sweep']['W4A8_RTN']['MAE']:.2f}}} & 314.52 & 1.408 & -- & -- \\
+BL (QNRF, VGG19) & Orig & \textbf{{{b_bl['FP32']['MAE']:.2f}}} & \textbf{{{b_bl['sweep']['W4A8_RTN']['MAE']:.2f}}} & 290.39 & 1.379 & \underline{{{p3_vgg['bl_direct']['W4A4_LSQ30']['MAE']:.2f}}} & \underline{{{p3_vgg['bl_direct']['W4A4_LSQ30']['MRR']:.3f}}} \\
+BL (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{{{bl_kure['FP32']['MAE']:.2f}}} & 90.36 & 314.52 & 1.408 & -- & -- \\
 {_bl_tweo_row()}
 BL (QNRF, VGG19) & \textbf{{Q-Ready (Ours, 0 GT)}} & 89.81 & 91.76 & \textbf{{{bl_qr['sweep']['W4A4_RTN']['MAE']:.2f}}} & \textbf{{{bl_qr['sweep']['W4A4_RTN']['MRR']:.3f}}} & \textbf{{{p3_vgg['bl_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{p3_vgg['bl_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
 \midrule
-CSRNet (SHA, VGG16) & Orig & \textbf{{{b_csr['FP32']['MAE']:.2f}}} & 82.49 & 131.49 & 1.284 & {csr_lsq_d_str} & {csr_lsq_d_mrr} \\
-CSRNet (SHA, VGG16) & KURE (NeurIPS'20) & \underline{{{csr_kure['FP32']['MAE']:.2f}}} & \underline{{{csr_kure['sweep']['W4A8_RTN']['MAE']:.2f}}} & \underline{{{csr_kure['sweep']['W4A4_RTN']['MAE']:.2f}}} & \underline{{{csr_kure['sweep']['W4A4_RTN']['MRR']:.3f}}} & -- & -- \\
+CSRNet (SHA, VGG16) & Orig & \textbf{{{b_csr['FP32']['MAE']:.2f}}} & 82.49 & 131.49 & 1.284 & -- & -- \\
+CSRNet (SHA, VGG16) & KURE (NeurIPS'20) & \underline{{{csr_kure['FP32']['MAE']:.2f}}} & \underline{{{csr_kure['sweep']['W4A8_RTN']['MAE']:.2f}}} & 122.56 & 1.274 & -- & -- \\
 {_csr_tweo_row()}
-CSRNet (SHA, VGG16) & \textbf{{Q-Ready (Ours, 0 GT)}} & 69.26 & \textbf{{{csr_qr['sweep']['W4A8_RTN']['MAE']:.2f}}} & \textbf{{{csr_qr['sweep']['W4A4_RTN']['MAE']:.2f}}} & \textbf{{{csr_qr['sweep']['W4A4_RTN']['MRR']:.3f}}} & {csr_lsq_q_str} & {csr_lsq_q_mrr} \\
+CSRNet (SHA, VGG16) & \textbf{{Q-Ready (Ours, 0 GT)}} & 69.26 & \textbf{{{csr_qr['sweep']['W4A8_RTN']['MAE']:.2f}}} & \textbf{{{csr_qr['sweep']['W4A4_RTN']['MAE']:.2f}}} & \textbf{{{csr_qr['sweep']['W4A4_RTN']['MRR']:.3f}}} & -- & -- \\
+\midrule
+P2PNet (SHA, VGG16-BN) & Orig & 53.11 & 62.72 & 154.07 & 1.166 & -- & -- \\
+P2PNet (SHA, VGG16-BN) & KURE (NeurIPS'20) & \underline{{{p2p_k['FP32']['MAE']:.2f}}} & 58.75 & 135.98 & 1.140 & -- & -- \\
+P2PNet (SHA, VGG16-BN) & TWEO (CVPR'26) & \textbf{{{p2p_t['FP32']['MAE']:.2f}}} & \underline{{{p2p_t['RTN']['W4A8']['MAE']:.2f}}} & \underline{{{p2p_t['RTN']['W4A4']['MAE']:.2f}}} & \underline{{{p2p_t['RTN']['W4A4']['MRR']:.3f}}} & -- & -- \\
+P2PNet (SHA, VGG16-BN) & \textbf{{Q-Ready (Ours, 0 GT)}} & 53.15 & \textbf{{{p2p_q['RTN']['W4A8']['MAE']:.2f}}} & \textbf{{{p2p_q['RTN']['W4A4']['MAE']:.2f}}} & \textbf{{{p2p_q['RTN']['W4A4']['MRR']:.3f}}} & -- & -- \\
+\midrule
+PET (SHA, VGG16-BN+Tr.) & Orig & \underline{{{pet_o['FP32']['MAE']:.2f}}} & \underline{{{pet_o['RTN']['W4A8']['MAE']:.2f}}} & 162.37 & 0.730 & -- & -- \\
+PET (SHA, VGG16-BN+Tr.) & KURE (NeurIPS'20) & \textbf{{{pet_k['FP32']['MAE']:.2f}}} & \textbf{{{pet_k['RTN']['W4A8']['MAE']:.2f}}} & \textbf{{{pet_k['RTN']['W4A4']['MAE']:.2f}}} & \underline{{{pet_k['RTN']['W4A4']['MRR']:.3f}}} & -- & -- \\
+PET (SHA, VGG16-BN+Tr.) & TWEO (CVPR'26) & 49.43 & 69.82 & 149.99 & 0.746 & -- & -- \\
+PET (SHA, VGG16-BN+Tr.) & \textbf{{Q-Ready (Ours, 0 GT)}} & \underline{{{pet_q['FP32']['MAE']:.2f}}} & 104.57 & \underline{{{pet_q['RTN']['W4A4']['MAE']:.2f}}} & \textbf{{{pet_q['RTN']['W4A4']['MRR']:.3f}}} & -- & -- \\
 \midrule
 CLIP-EBC ViT-B/16 (NWPU) & Orig (P99.9) & \textbf{{{e4['orig_FP32']['MAE']:.2f}}} & 97.86 & \textbf{{{e4['orig_P999_RTN']['W4A4']['MAE']:.2f}}} & 0.081 & -- & -- \\
 CLIP-EBC ViT-B/16 (NWPU) & \textbf{{Q-Ready-KL (Ours, 0 GT)}} & 52.55 & \textbf{{{e4['qready_kl_RTN']['W4A8']['MAE']:.2f}}} & {e4['qready_kl_RTN']['W4A4']['MAE']:.2f} & 0.877 (W4A8) & -- & -- \\
@@ -353,12 +366,10 @@ CLIP-EBC ViT-B/16 (NWPU) & \textbf{{Q-Ready-KL (Ours, 0 GT)}} & 52.55 & \textbf{
     k_w44 = "W4A4_BRECQ+QDrop (old alpha>=0.65)"
     k_w44_cle = "W4A4_+ ReLU-CLE + LSQ-W (0 FLOP)"
 
-    if nwpu_ptq_fixed:
-        nwpu_q_w8 = f"{nwpu_ptq_fixed[k_w8]['MAE']:.2f}"
-        nwpu_q_w48 = f"{nwpu_ptq_fixed[k_w48]['MAE']:.2f}"
-        nwpu_q_w44 = f"{nwpu_ptq_fixed[k_w44]['MAE']:.2f}"
-    else:
-        nwpu_q_w8, nwpu_q_w48, nwpu_q_w44 = "--", "--", "--"
+    qnrf_s_w8 = f"{ptq_qnrf_std[k_w8]['MAE']:.2f}" if ptq_qnrf_std else "--"
+    qnrf_s_w48 = f"{ptq_qnrf_std[k_w48]['MAE']:.2f}" if ptq_qnrf_std else "--"
+    qnrf_s_w44 = f"{ptq_qnrf_std[k_w44]['MAE']:.2f}" if ptq_qnrf_std else "--"
+    nwpu_q_w8, nwpu_q_w48, nwpu_q_w44 = "--", "--", "--"
 
     t5 = rf"""\begin{{table*}}[t]
 \centering
@@ -376,7 +387,7 @@ SHA (182) & \textbf{{Q-Ready (0 GT)}} & 62.42 / 102.2 & 62.08 & \textbf{{{ptq_sh
 SHB (316) & Std / Direct & \textbf{{{ptq_shb_std['FP32']['MAE']:.2f}}} / 12.7 & \textbf{{{ptq_shb_std[k_w8]['MAE']:.2f}}} & 23.62 & 53.56 & 11.07 / 18.7 & 0.0\% & -- \\
 SHB (316) & \textbf{{Q-Ready+ (Task+Anc)}} & 8.55 / 13.3 & 9.86 & \textbf{{{ptq_shb_q[k_w48]['MAE']:.2f}}} & \textbf{{{ptq_shb_q[k_w44]['MAE']:.2f}}} & \textbf{{{lsq_shb_q['final_test']['MAE']:.2f}}} / \textbf{{18.3}} & 0.0\% & -- \\
 \midrule
-UCF-QNRF (334) & Std / Direct & \textbf{{{lsq_qnrf_d['fp32_test']['MAE']:.2f}}} / 167.7 & -- & -- & -- & 110.55 / 200.4 & 0.0\% & {qnrf_d_3.mean():.2f} $\pm$ {qnrf_d_3.std():.2f} \\
+UCF-QNRF (334) & Std / Direct & \textbf{{{lsq_qnrf_d['fp32_test']['MAE']:.2f}}} / 167.7 & {qnrf_s_w8} & {qnrf_s_w48} & {qnrf_s_w44} & 110.55 / 200.4 & 0.0\% & {qnrf_d_3.mean():.2f} $\pm$ {qnrf_d_3.std():.2f} \\
 UCF-QNRF (334) & \textbf{{Q-Ready+ (Task+Anc)}} & 96.45 / 173.1 & \textbf{{{ptq_qnrf_q_w8[k_w8]['MAE']:.2f}}} & \textbf{{106.98}} & \textbf{{112.42}} & \textbf{{{lsq_qnrf_q['final_test']['MAE']:.2f}}} / \textbf{{196.4}} & 0.0\% & \textbf{{{qnrf_q_3.mean():.2f} $\pm$ {qnrf_q_3.std():.2f}}} \\
 \midrule
 JHU++ test (1600) & Std / Direct & 71.99 / 307.9 & 72.41 & 90.02 & 122.29 & 83.47 / 332.9 & 0.1\% & {jhu_d_3.mean():.2f} $\pm$ {jhu_d_3.std():.2f} \\
@@ -471,7 +482,6 @@ DM-Count~\cite{{wang2020dmcount}} (NeurIPS'20) & FP32 & 21.50M & 86.0\,MB & \tex
 MobileCount~\cite{{wang2020mobilecount}} (Neurocomp.'20) & FP32 & 3.40M & 13.6\,MB & 89.4 & 9.0 & 131.1 & -- & -- \\
 LSANet~\cite{{zhu2022lsanet}} (Neurocomp.'22) & FP32 & 0.20M & 0.80\,MB & 66.1 & 8.6 & 112.3 & -- & -- \\
 Lw-Count~\cite{{liu2022lwcount}} (TCSVT'22) & FP32 & 0.071M & 0.28\,MB & 69.7 & 10.1 & 149.7 & -- & -- \\
-MiCrowd~\cite{{son2023microwd}} (Sensors'23) & INT8 & 0.070M & 0.07\,MB & -- & -- & -- & -- & -- \\
 \midrule
 \textbf{{Q-Ready+ MV4-S (Ours)}} & \textbf{{W4A4}} & \textbf{{0.225M}} & \textbf{{0.118\,MB}} & 77.51 & 10.46 & 108.84 & \textbf{{77.48}} & \underline{{87.21}} \\
 \textbf{{Q-Ready DM-Count (Ours)}} & \textbf{{W4A4}} & 21.50M & 10.27\,MB & -- & -- & \underline{{{p3_vgg['dmcount_qready']['W4A4_LSQ30']['MAE']:.2f}}} & -- & -- \\
@@ -605,6 +615,38 @@ def build_figures() -> None:
     axes[1].grid(alpha=0.22)
     plt.tight_layout(w_pad=2.5)
     plt.savefig(OUT_FIG / "fig4_sensitivity_tradeoff.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+    # Fig 3: Fast Low-Epoch LSQ-QAT Convergence Curve (UCF-QNRF & JHU++)
+    c_qd = jload("milestone_e_tcsvt/lsq20_curve_qnrf_direct/summary.json")
+    c_qq = jload("milestone_e_tcsvt/lsq20_curve_qnrf_qready/summary.json")
+    c_jd = jload("milestone_e_tcsvt/lsq20_curve_jhu_direct/summary.json")
+    c_jq = jload("milestone_e_tcsvt/lsq20_curve_jhu_qready/summary.json")
+    jhu_d50 = jload("milestone_a/lsq50_jhu_direct/summary.json")["final_test"]["MAE"]
+    jhu_q50 = jload("milestone_a/lsq50_jhu_qready/summary.json")["final_test"]["MAE"]
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.0, 3.1), dpi=300)
+    eps = [5, 10, 15, 20, 50]
+    qd_y = [h["test"]["MAE"] for h in c_qd["history"] if h["epoch"] > 0] + [qnrf_d["final_test"]["MAE"]]
+    qq_y = [h["test"]["MAE"] for h in c_qq["history"] if h["epoch"] > 0] + [qnrf_q["final_test"]["MAE"]]
+    jd_y = [h["test"]["MAE"] for h in c_jd["history"] if h["epoch"] > 0] + [jhu_d50]
+    jq_y = [h["test"]["MAE"] for h in c_jq["history"] if h["epoch"] > 0] + [jhu_q50]
+
+    for ax, d_y, q_y, fp_val, title in [
+        (axes[0], qd_y, qq_y, qnrf_d["fp32_test"]["MAE"], "UCF-QNRF (n=334): W4A4 LSQ-QAT"),
+        (axes[1], jd_y, jq_y, 71.99, "JHU-CROWD++ (n=1600): W4A4 LSQ-QAT"),
+    ]:
+        ax.plot(eps, d_y, "o--", color="#64748B", linewidth=1.9, markersize=5.5, label="Direct LSQ-QAT")
+        ax.plot(eps, q_y, "s-", color="#DC2626", linewidth=2.1, markersize=5.5, label="Q-Ready+ -> LSQ-QAT (Ours)")
+        ax.axhline(fp_val, color="#2563EB", linestyle=":", linewidth=1.3, label=f"FP32 Baseline ({fp_val:.1f})")
+        ax.set_xticks(eps)
+        ax.set_xlabel("LSQ-QAT Epochs")
+        ax.set_ylabel("Test MAE (Lower is Better)")
+        ax.set_title(title, fontweight="bold", pad=7)
+        ax.legend(fontsize=7.8, loc="upper right", framealpha=0.95, edgecolor="#CBD5E1")
+        ax.grid(alpha=0.22)
+    plt.tight_layout(w_pad=2.5)
+    plt.savefig(OUT_FIG / "fig3_fast_lsq_curve.pdf", bbox_inches="tight")
     plt.close(fig)
     print(f"Generated vector PDF figures in {OUT_FIG}")
 

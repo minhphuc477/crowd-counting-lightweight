@@ -1,18 +1,21 @@
 \begin{table*}[t]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{4.5pt}
-\caption{Bidirectional 4-bit collapse spectrum across six crowd-counting architectures (0.225M--86.0M parameters, CNN and ViT, first/last layers kept at 8-bit). BN+Softplus and ViT-EBC counters suffer \emph{count annihilation} ($\mathrm{MRR} \to 0$), whereas unnormalized VGG+ReLU counters suffer \emph{background over-counting} ($\mathrm{MRR} = 1.12\text{--}1.38$).}
+\setlength{\tabcolsep}{4pt}
+\caption{Bidirectional 4-bit collapse spectrum across nine verified crowd-counting models spanning eight families (0.225M--86.0M parameters, CNN, hybrid, and ViT; first/last layers kept at 8-bit). BN+Softplus, ZIP-Bins, Quadtree, and ViT-EBC counters suffer \emph{count annihilation} ($\mathrm{MRR} \to 0.001\text{--}0.730$), whereas VGG+ReLU and point-based counters suffer \emph{background over-counting} ($\mathrm{MRR} = 1.12\text{--}1.38$).}
 \label{tab:collapse_spectrum}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr}
 \toprule
 Model (Dataset) & Params & Norm / Head & CrestMax & Act Max/Med & FP32 & W8A8 & W4A8 RTN (MRR) & W4A4 RTN (MRR / ZPR\%) \\
 \midrule
-MobileNetV4-S (QNRF) & 0.229M & BN / Softplus & 9.78 & 6.85$\times$ & 95.40 & -- & -- & -- \\
-MobileNetV4-S (JHU++) & 0.225M & BN / Softplus & 10.02 & 12.49$\times$ & 71.99 & -- & -- & 341.8* (0.002 / 97.5\%) \\
-ResNet18-C16 (JHU++) & 2.82M & BN / Softplus & -- & -- & -- & -- & -- & -- \\
+MobileNetV4-S (QNRF) & 0.229M & BN / Softplus & 41.42 & 6.84$\times$ & 104.15 & 103.52 & 700.27 (0.030) & 536.49 (0.651 / 8.4\%) \\
+MobileNetV4-S (JHU++) & 0.225M & BN / Softplus & 38.72 & 13.66$\times$ & 75.62 & 77.94 & 321.58 (0.025) & 290.01 (0.302 / 22.3\%) \\
+ZIP-N (SHA, MV4-S) & 3.37M & BN / ZIP-Bins & 45.21 & 24.71$\times$ & 67.20 & 66.43 & 415.80 (1.837) & 411.71 (0.067 / 87.9\%) \\
+ZIP-T (SHA, MV4-M) & 12.40M & BN / ZIP-Bins & 239.38 & 1.9e+09$\times$ & 65.35 & 64.68 & 82.46 (0.997) & 285.39 (0.561 / 12.1\%) \\
+PET (SHA, VGG16-BN+Tr.) & 20.91M & BN+LN / Quadtree & 23.95 & 29.14$\times$ & 48.88 & 49.15 & 69.74 (0.993) & 162.37 (0.730 / 13.7\%) \\
 CLIP-EBC ViT-B/16 (NWPU) & 86.0M & LN / EBC-Bins & 31.13 & 19.11$\times$ & 43.64 & 43.66 & 97.86 (0.796) & 364.50 (0.081 / 31.4\%) \\
 \midrule
+P2PNet (SHA, VGG16-BN) & 21.58M & BN / PointHead & 93.43 & 27.16$\times$ & 53.11 & 53.50 & 62.72 (1.064) & 154.07 (1.166 / 2.8\%) \\
 CSRNet (SHA, VGG16) & 16.26M & None / ReLU & 29.52 & 11.83$\times$ & 66.95 & 67.29 & 82.49 (1.103) & 131.49 (1.284 / 0.0\%) \\
 DM-Count (QNRF, VGG19) & 21.50M & None / ReLU & 29.19 & 4.05$\times$ & 84.71 & 84.29 & 89.87 (1.005) & 145.17 (1.115 / 0.0\%) \\
 BL (QNRF, VGG19) & 21.50M & None / ReLU & 148.28 & 17.21$\times$ & 87.04 & 87.08 & 88.84 (0.998) & 290.39 (1.379 / 0.0\%) \\
