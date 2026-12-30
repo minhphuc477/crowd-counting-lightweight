@@ -1,0 +1,43 @@
+paper,venue,arch,norm_head,params_M,dataset,method,crest_max,act_max_med,FP32_MAE,FP32_RMSE,W8A8_RTN_MAE,W4A8_RTN_MAE,W4A8_RTN_MRR,W4A4_RTN_MAE,W4A4_RTN_RMSE,W4A4_RTN_MRR,W4A4_RTN_ZPR_pct,W4A4_LSQ30_MAE,W4A4_LSQ30_MRR,source_json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHA (182),Orig,29.52,11.83,66.95,107.18,67.29,82.49,1.1031,131.49,187.71,1.2839,0.0,,,milestone_b_external/diag_csrnet_sha.json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHA (182),KURE (NeurIPS'20),28.17,14.72,67.18,108.06,67.3,80.66,1.1024,122.56,177.39,1.2736,0.0,,,milestone_c1/c1_external_eval.json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHA (182),TWEO (CVPR'26),29.18,23.13,70.52,110.73,70.41,85.54,1.1011,111.41,170.16,1.2003,0.0,,,milestone_e_tcsvt/g1_g2_external_parity.json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHA (182),"Q-Ready (Ours, 0 GT)",26.5,3.44,69.26,111.44,69.31,77.27,0.9598,81.77,121.69,0.9963,0.0,,,milestone_c2/c2_external_and_mixed.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,UCF-QNRF (334),Orig,29.19,4.05,84.71,145.99,84.29,89.87,1.0047,145.17,213.99,1.1153,0.0,88.54,0.9868,milestone_b_external/diag_dmcount_qnrf.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,UCF-QNRF (334),KURE (NeurIPS'20),28.56,4.13,84.61,144.47,84.71,85.53,0.9858,143.41,250.57,1.1071,0.0,,,milestone_c1/c1_external_eval.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,UCF-QNRF (334),TWEO (CVPR'26),29.16,4.38,82.84,142.61,,85.99,0.9917,115.73,170.03,1.0627,0.0,,,milestone_e_proofs/e2_dmcount_tweo_cvpr26.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,UCF-QNRF (334),"Q-Ready (Ours, 0 GT)",27.31,2.72,84.72,148.59,85.25,86.97,1.0092,101.49,161.06,1.0373,0.0,86.56,0.9945,milestone_c1/c1_external_eval.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,UCF-QNRF (334),Orig,148.28,17.21,87.04,152.02,87.08,88.84,0.9978,290.39,422.04,1.3785,0.0,95.25,0.9957,milestone_b_external/diag_bl_qnrf.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,UCF-QNRF (334),KURE (NeurIPS'20),84.43,18.62,87.48,152.93,87.92,90.36,1.0141,314.52,602.86,1.4075,0.0,,,milestone_c1/c1_external_eval.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,UCF-QNRF (334),TWEO (CVPR'26),148.28,17.7,87.52,152.49,87.52,89.68,0.988,259.23,394.37,1.3284,0.0,,,milestone_e_tcsvt/g1_g2_external_parity.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,UCF-QNRF (334),"Q-Ready (Ours, 0 GT)",148.28,15.77,89.81,155.26,89.61,91.76,1.0361,152.56,241.52,1.1737,0.0,94.35,0.9997,milestone_c2/c2_external_and_mixed.json
+CLIP-EBC ViT-B/16,ICME'25,ViT-B/16,LN/EBC-Bins,86.0,NWPU-val (500),Orig (P99.9),31.13,19.11,43.64,,43.66,97.86,0.7964,364.5,,0.0809,31.4,,,milestone_e_proofs/e4_clip_ebc_kl.json
+CLIP-EBC ViT-B/16,ICME'25,ViT-B/16,LN/EBC-Bins,86.0,NWPU-val (500),"Q-Ready-KL (Ours, 0 GT)",,,52.55,186.37,,80.92,0.8773,385.96,1052.06,0.0302,78.49,,,milestone_e_proofs/e4_clip_ebc_kl.json
+P2PNet,ICCV'21,VGG16-BN+FPN,BN/PointHead,21.58,SHA (182),Orig,93.43,27.16,53.11,88.52,53.5,62.72,1.0643,154.07,290.66,1.1663,2.75,,,milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json
+P2PNet,ICCV'21,VGG16-BN+FPN,BN/PointHead,21.58,SHA (182),KURE (NeurIPS'20),91.34,26.93,52.96,88.31,53.73,58.75,1.0103,135.98,321.95,1.1395,0.55,,,milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json
+P2PNet,ICCV'21,VGG16-BN+FPN,BN/PointHead,21.58,SHA (182),TWEO (CVPR'26),90.72,27.46,52.55,87.37,53.28,58.57,1.0402,109.75,229.99,1.1086,1.1,,,milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json
+P2PNet,ICCV'21,VGG16-BN+FPN,BN/PointHead,21.58,SHA (182),"Q-Ready (Ours, 0 GT)",45.33,27.6,53.15,88.57,53.51,57.75,1.0252,85.31,140.63,1.013,0.0,,,milestone_e_tcsvt/p2pnet_sha_diagnosis_and_qready.json
+PET,ICCV'23,VGG16-BN+Transformer,BN+LN/Quadtree,20.91,SHA (182),Orig,23.95,29.14,48.88,76.6,49.15,69.74,0.9933,162.37,292.57,0.7304,13.74,,,milestone_e_tcsvt/pet_sha_diagnosis_and_qready.json
+PET,ICCV'23,VGG16-BN+Transformer,BN+LN/Quadtree,20.91,SHA (182),KURE (NeurIPS'20),23.93,33.26,47.44,75.1,47.59,52.18,0.9417,104.62,233.16,0.8535,2.75,,,milestone_e_tcsvt/pet_sha_diagnosis_and_qready.json
+PET,ICCV'23,VGG16-BN+Transformer,BN+LN/Quadtree,20.91,SHA (182),TWEO (CVPR'26),23.95,29.15,49.43,77.5,49.76,69.82,0.9887,149.99,269.79,0.7463,12.09,,,milestone_e_tcsvt/pet_sha_diagnosis_and_qready.json
+PET,ICCV'23,VGG16-BN+Transformer,BN+LN/Quadtree,20.91,SHA (182),"Q-Ready (Ours, 0 GT)",18.6,28.43,48.88,76.88,49.21,104.57,1.1237,140.53,239.7,1.0153,3.3,,,milestone_e_tcsvt/pet_sha_diagnosis_and_qready.json
+ZIP-N (MobileNetV4-S),HF'25,MobileNetV4-Conv-S,BN/ZIP-Bins,3.37,SHA (182),Orig,45.21,24.71,67.2,107.08,66.43,415.8,1.8373,411.71,539.16,0.0672,87.91,,,milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json
+ZIP-N (MobileNetV4-S),HF'25,MobileNetV4-Conv-S,BN/ZIP-Bins,3.37,SHA (182),KURE (NeurIPS'20),45.06,25.28,64.28,102.94,64.57,554.5,2.2044,414.19,541.46,0.045,85.16,,,milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json
+ZIP-N (MobileNetV4-S),HF'25,MobileNetV4-Conv-S,BN/ZIP-Bins,3.37,SHA (182),TWEO (CVPR'26),45.3,13.9,63.85,102.31,63.79,292.52,1.5257,403.94,535.05,0.0731,75.82,,,milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json
+ZIP-N (MobileNetV4-S),HF'25,MobileNetV4-Conv-S,BN/ZIP-Bins,3.37,SHA (182),"Q-Ready Fixed (Ours, 0 GT)",45.22,24.57,64.6,103.22,64.47,491.54,2.0095,405.76,536.57,0.0645,79.12,,,milestone_e_tcsvt/ablations_abcd.json
+ZIP-T (MobileNetV4-M),HF'25,MobileNetV4-Conv-M,BN/ZIP-Bins,12.4,SHA (182),Orig,239.38,1931250000.0,65.35,100.54,64.68,82.46,0.9968,285.39,385.61,0.5615,12.09,,,milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json
+ZIP-T (MobileNetV4-M),HF'25,MobileNetV4-Conv-M,BN/ZIP-Bins,12.4,SHA (182),KURE (NeurIPS'20),221.04,870312500.0,62.99,98.12,61.94,78.37,0.9021,323.29,441.88,0.3215,23.08,,,milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json
+ZIP-T (MobileNetV4-M),HF'25,MobileNetV4-Conv-M,BN/ZIP-Bins,12.4,SHA (182),TWEO (CVPR'26),239.38,490625000.0,64.74,100.16,63.75,79.07,0.9282,284.77,401.93,0.4083,14.29,,,milestone_e_tcsvt/zip_nt_sha_diagnosis_and_qready.json
+ZIP-T (MobileNetV4-M),HF'25,MobileNetV4-Conv-M,BN/ZIP-Bins,12.4,SHA (182),"Q-Ready Fixed (Ours, 0 GT)",239.38,692187500.0,64.7,99.68,63.72,80.42,0.9666,279.02,399.6,0.6137,11.54,,,milestone_e_tcsvt/ablations_abcd.json
+PET,ICCV'23,VGG16-BN+Transformer,BN+LN/Quadtree,20.9,SHB (316),Orig,23.39,28.67,6.19,10.7,6.27,8.69,0.9666,23.79,74.89,1.0115,0.0,,,milestone_e_tcsvt/multidataset_external_sweep.json
+PET,ICCV'23,VGG16-BN+Transformer,BN+LN/Quadtree,20.9,UCF-QNRF (334),Orig,23.16,27.54,82.26,153.02,82.43,113.08,0.93,208.48,357.84,0.8568,1.8,,,milestone_e_tcsvt/multidataset_external_sweep.json
+PET,ICCV'23,VGG16-BN+Transformer,BN+LN/Quadtree,20.9,NWPU-val (500),Orig,20.0,50.63,57.34,342.2,58.23,68.52,0.9475,126.02,621.67,0.878,2.15,,,milestone_e_tcsvt/multidataset_external_sweep.json
+ZIP-N (mobilenetv4_conv_small),HF'25,mobilenetv4_conv_small,BN/ZIP-Bins,3.36,SHB (316),Orig,90.3,22.01,8.05,12.95,8.0,121.85,2.0017,92.42,130.66,0.3238,8.86,,,milestone_e_tcsvt/multidataset_external_sweep.json
+ZIP-N (mobilenetv4_conv_small),HF'25,mobilenetv4_conv_small,BN/ZIP-Bins,2.43,UCF-QNRF (334),Orig,44.21,20.94,90.46,156.1,90.63,714.62,0.0059,705.85,1037.9,0.2973,60.18,,,milestone_e_tcsvt/multidataset_external_sweep.json
+ZIP-N (mobilenetv4_conv_small),HF'25,mobilenetv4_conv_small,BN/ZIP-Bins,3.36,NWPU-val (500),Orig,32.01,22.47,71.35,540.66,70.98,321.59,0.2501,373.11,1057.31,0.6147,5.16,,,milestone_e_tcsvt/multidataset_external_sweep.json
+ZIP-T (mobilenetv4_conv_medium),HF'25,mobilenetv4_conv_medium,BN/ZIP-Bins,10.5,SHB (316),Orig,255.9,866406250.0,6.95,10.82,7.04,44.51,1.3536,114.21,146.94,0.0983,67.09,,,milestone_e_tcsvt/multidataset_external_sweep.json
+ZIP-T (mobilenetv4_conv_medium),HF'25,mobilenetv4_conv_medium,BN/ZIP-Bins,8.64,UCF-QNRF (334),Orig,32.24,157.42,77.87,131.0,77.4,118.77,0.909,931.62,1637.88,1.0021,39.22,,,milestone_e_tcsvt/multidataset_external_sweep.json
+ZIP-T (mobilenetv4_conv_medium),HF'25,mobilenetv4_conv_medium,BN/ZIP-Bins,10.5,NWPU-val (500),Orig,224.76,15650000000.0,60.61,446.76,60.9,110.68,0.7852,383.49,1045.3,0.1177,65.16,,,milestone_e_tcsvt/multidataset_external_sweep.json
+BL,ICCV'19,VGG19,None/ReLU,21.5,SHA (182),Orig,29.22,8.54,62.71,97.33,62.62,70.52,0.9493,79.02,117.9,1.035,0.0,,,milestone_b_external/diag_bl_sha.json
+DM-Count,NeurIPS'20,VGG19,None/ReLU,21.5,SHA (182),Orig,29.15,4.27,60.79,97.22,60.76,63.22,1.0126,73.45,115.31,1.0571,0.0,,,milestone_b_external/diag_dmcount_sha.json
+CSRNet,CVPR'18,VGG16,None/ReLU,16.26,SHB (316),Orig,29.54,9.35,9.86,16.0,9.79,12.29,1.0048,16.99,24.84,1.0887,0.0,,,milestone_b_external/diag_csrnet_shb.json
