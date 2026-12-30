@@ -1,0 +1,320 @@
+{
+  "zip_n_sha": {
+    "model_name": "mobilenetv4_conv_small",
+    "params": 3370079,
+    "orig": {
+      "n_fused_bn": 42,
+      "crest_max": 45.21,
+      "top_w_layer": "backbone.encoder.blocks.1.0.conv",
+      "act_max_med": 24.71,
+      "top_a_layer": "backbone.encoder.blocks.3.0.dw_start.conv",
+      "FP32": {
+        "MAE": 67.2,
+        "RMSE": 107.08,
+        "mean_pred": 441.93,
+        "MRR": 1.0,
+        "ZPR_pct": 0.0
+      },
+      "RTN": {
+        "W8A8": {
+          "MAE": 66.43,
+          "RMSE": 104.78,
+          "mean_pred": 438.82,
+          "MRR": 0.993,
+          "ZPR_pct": 0.0
+        },
+        "W6A6": {
+          "MAE": 114.71,
+          "RMSE": 173.23,
+          "mean_pred": 378.54,
+          "MRR": 0.8566,
+          "ZPR_pct": 0.0
+        },
+        "W4A8": {
+          "MAE": 415.8,
+          "RMSE": 573.46,
+          "mean_pred": 811.96,
+          "MRR": 1.8373,
+          "ZPR_pct": 0.0
+        },
+        "W4A4": {
+          "MAE": 411.71,
+          "RMSE": 539.16,
+          "mean_pred": 29.7,
+          "MRR": 0.0672,
+          "ZPR_pct": 87.91
+        }
+      }
+    },
+    "qready": {
+      "n_fused_bn": 42,
+      "crest_max": 45.44,
+      "top_w_layer": "backbone.encoder.blocks.1.0.conv",
+      "act_max_med": 1867187500.0,
+      "top_a_layer": "backbone.encoder.blocks.3.4.pw_proj.conv",
+      "FP32": {
+        "MAE": 114.43,
+        "RMSE": 169.13,
+        "mean_pred": 330.56,
+        "MRR": 1.0,
+        "ZPR_pct": 0.0
+      },
+      "RTN": {
+        "W8A8": {
+          "MAE": 101.95,
+          "RMSE": 160.35,
+          "mean_pred": 346.56,
+          "MRR": 1.0484,
+          "ZPR_pct": 0.0
+        },
+        "W4A8": {
+          "MAE": 284.23,
+          "RMSE": 371.45,
+          "mean_pred": 231.69,
+          "MRR": 0.7009,
+          "ZPR_pct": 6.04
+        },
+        "W4A4": {
+          "MAE": 291.52,
+          "RMSE": 424.68,
+          "mean_pred": 346.75,
+          "MRR": 1.049,
+          "ZPR_pct": 1.1
+        }
+      }
+    },
+    "kure": {
+      "n_fused_bn": 42,
+      "crest_max": 45.06,
+      "top_w_layer": "backbone.encoder.blocks.1.0.conv",
+      "act_max_med": 25.28,
+      "top_a_layer": "backbone.encoder.blocks.3.0.dw_start.conv",
+      "FP32": {
+        "MAE": 64.28,
+        "RMSE": 102.94,
+        "mean_pred": 438.02,
+        "MRR": 1.0,
+        "ZPR_pct": 0.0
+      },
+      "RTN": {
+        "W8A8": {
+          "MAE": 64.57,
+          "RMSE": 102.79,
+          "mean_pred": 441.97,
+          "MRR": 1.009,
+          "ZPR_pct": 0.0
+        },
+        "W4A8": {
+          "MAE": 554.5,
+          "RMSE": 741.98,
+          "mean_pred": 965.57,
+          "MRR": 2.2044,
+          "ZPR_pct": 0.0
+        },
+        "W4A4": {
+          "MAE": 414.19,
+          "RMSE": 541.46,
+          "mean_pred": 19.71,
+          "MRR": 0.045,
+          "ZPR_pct": 85.16
+        }
+      }
+    },
+    "tweo": {
+      "n_fused_bn": 42,
+      "crest_max": 45.3,
+      "top_w_layer": "backbone.encoder.blocks.1.0.conv",
+      "act_max_med": 13.9,
+      "top_a_layer": "backbone.encoder.blocks.3.2.pw_proj.conv",
+      "FP32": {
+        "MAE": 63.85,
+        "RMSE": 102.31,
+        "mean_pred": 437.51,
+        "MRR": 1.0,
+        "ZPR_pct": 0.0
+      },
+      "RTN": {
+        "W8A8": {
+          "MAE": 63.79,
+          "RMSE": 102.09,
+          "mean_pred": 436.94,
+          "MRR": 0.9987,
+          "ZPR_pct": 0.0
+        },
+        "W4A8": {
+          "MAE": 292.52,
+          "RMSE": 454.64,
+          "mean_pred": 667.53,
+          "MRR": 1.5257,
+          "ZPR_pct": 1.65
+        },
+        "W4A4": {
+          "MAE": 403.94,
+          "RMSE": 535.05,
+          "mean_pred": 31.99,
+          "MRR": 0.0731,
+          "ZPR_pct": 75.82
+        }
+      }
+    }
+  },
+  "zip_t_sha": {
+    "model_name": "mobilenetv4_conv_medium",
+    "params": 12396998,
+    "orig": {
+      "n_fused_bn": 77,
+      "crest_max": 239.38,
+      "top_w_layer": "backbone.encoder.blocks.3.9.pw_exp.conv",
+      "act_max_med": 1931250000.0,
+      "top_a_layer": "backbone.encoder.blocks.3.10.pw_proj.conv",
+      "FP32": {
+        "MAE": 65.35,
+        "RMSE": 100.54,
+        "mean_pred": 443.11,
+        "MRR": 1.0,
+        "ZPR_pct": 0.0
+      },
+      "RTN": {
+        "W8A8": {
+          "MAE": 64.68,
+          "RMSE": 100.46,
+          "mean_pred": 436.13,
+          "MRR": 0.9842,
+          "ZPR_pct": 0.0
+        },
+        "W6A6": {
+          "MAE": 95.9,
+          "RMSE": 156.77,
+          "mean_pred": 422.24,
+          "MRR": 0.9529,
+          "ZPR_pct": 0.0
+        },
+        "W4A8": {
+          "MAE": 82.46,
+          "RMSE": 126.95,
+          "mean_pred": 441.71,
+          "MRR": 0.9968,
+          "ZPR_pct": 0.0
+        },
+        "W4A4": {
+          "MAE": 285.39,
+          "RMSE": 385.61,
+          "mean_pred": 248.8,
+          "MRR": 0.5615,
+          "ZPR_pct": 12.09
+        }
+      }
+    },
+    "qready": {
+      "n_fused_bn": 77,
+      "crest_max": 239.38,
+      "top_w_layer": "backbone.encoder.blocks.3.9.pw_exp.conv",
+      "act_max_med": 1632812500.0,
+      "top_a_layer": "backbone.encoder.blocks.3.3.pw_proj.conv",
+      "FP32": {
+        "MAE": 71.89,
+        "RMSE": 108.35,
+        "mean_pred": 451.82,
+        "MRR": 1.0,
+        "ZPR_pct": 0.0
+      },
+      "RTN": {
+        "W8A8": {
+          "MAE": 71.02,
+          "RMSE": 107.65,
+          "mean_pred": 445.68,
+          "MRR": 0.9864,
+          "ZPR_pct": 0.0
+        },
+        "W4A8": {
+          "MAE": 240.22,
+          "RMSE": 301.38,
+          "mean_pred": 193.68,
+          "MRR": 0.4287,
+          "ZPR_pct": 10.44
+        },
+        "W4A4": {
+          "MAE": 389.28,
+          "RMSE": 518.65,
+          "mean_pred": 137.29,
+          "MRR": 0.3039,
+          "ZPR_pct": 54.4
+        }
+      }
+    },
+    "kure": {
+      "n_fused_bn": 77,
+      "crest_max": 221.04,
+      "top_w_layer": "backbone.encoder.blocks.3.7.pw_exp.conv",
+      "act_max_med": 870312500.0,
+      "top_a_layer": "backbone.encoder.blocks.3.10.pw_proj.conv",
+      "FP32": {
+        "MAE": 62.99,
+        "RMSE": 98.12,
+        "mean_pred": 440.42,
+        "MRR": 1.0,
+        "ZPR_pct": 0.0
+      },
+      "RTN": {
+        "W8A8": {
+          "MAE": 61.94,
+          "RMSE": 97.38,
+          "mean_pred": 435.82,
+          "MRR": 0.9896,
+          "ZPR_pct": 0.0
+        },
+        "W4A8": {
+          "MAE": 78.37,
+          "RMSE": 123.46,
+          "mean_pred": 397.29,
+          "MRR": 0.9021,
+          "ZPR_pct": 0.0
+        },
+        "W4A4": {
+          "MAE": 323.29,
+          "RMSE": 441.88,
+          "mean_pred": 141.6,
+          "MRR": 0.3215,
+          "ZPR_pct": 23.08
+        }
+      }
+    },
+    "tweo": {
+      "n_fused_bn": 77,
+      "crest_max": 239.38,
+      "top_w_layer": "backbone.encoder.blocks.3.9.pw_exp.conv",
+      "act_max_med": 490625000.0,
+      "top_a_layer": "backbone.encoder.blocks.3.8.pw_proj.conv",
+      "FP32": {
+        "MAE": 64.74,
+        "RMSE": 100.16,
+        "mean_pred": 442.57,
+        "MRR": 1.0,
+        "ZPR_pct": 0.0
+      },
+      "RTN": {
+        "W8A8": {
+          "MAE": 63.75,
+          "RMSE": 99.0,
+          "mean_pred": 436.12,
+          "MRR": 0.9854,
+          "ZPR_pct": 0.0
+        },
+        "W4A8": {
+          "MAE": 79.07,
+          "RMSE": 119.45,
+          "mean_pred": 410.8,
+          "MRR": 0.9282,
+          "ZPR_pct": 0.0
+        },
+        "W4A4": {
+          "MAE": 284.77,
+          "RMSE": 401.93,
+          "mean_pred": 180.71,
+          "MRR": 0.4083,
+          "ZPR_pct": 14.29
+        }
+      }
+    }
+  }
+}
