@@ -11,8 +11,24 @@
 \apptocmd{\thebibliography}{\scriptsize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}{}{}
 \renewcommand{\baselinestretch}{0.96}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Why Crowd Counters Fail at 4-Bit: Diagnosing and Fixing Outlier-Driven Count Collapse for Edge Deployment},
+  pdfauthor={Minh Phuc Le Tran},
+  pdfsubject={Crowd Counting, 4-Bit Quantization, Edge Deployment},
+  pdfkeywords={Crowd counting, 4-bit quantization, outlier conditioning, post-training quantization, quantization-aware training, edge NPU deployment}
+}
 \usepackage{cite}
 \raggedbottom
+\makeatletter
+\def\ps@IEEEtitlepagestyle{%
+  \def\@oddhead{\scriptsize\centering This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible.\hfill}%
+  \def\@evenhead{\@oddhead}%
+  \def\@oddfoot{\hfill\thepage\hfill}%
+  \def\@evenfoot{\@oddfoot}%
+}
+\makeatother
+\markboth{This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice.}%
+{Le Tran: Why Crowd Counters Fail at 4-Bit}
 \setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
 \setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
 \setlength{\floatsep}{5pt plus 2pt minus 2pt}
@@ -26,13 +42,14 @@
 
 \title{Why Crowd Counters Fail at 4-Bit: Diagnosing and Fixing Outlier-Driven Count Collapse for Edge Deployment}
 
-\author{Anonymous Authors%
+\author{Minh Phuc Le Tran%
+\thanks{Minh Phuc Le Tran is an independent researcher (e-mail: letranminhphuc6@gmail.com; ORCID: \href{https://orcid.org/0009-0009-3780-1761}{0009-0009-3780-1761}).}%
 \thanks{This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible.}}
 
 \maketitle
 
 \begin{abstract}
-Deploying crowd-counting networks on edge neural processing units (NPUs) and microcontrollers requires aggressive compression beyond 8-bit integer (INT8) precision. While 4-bit quantization usually causes gradual accuracy decay in image classification, we observe that crowd counters fail abruptly in two opposite directions across nine convolutional, point-based, hybrid, and Transformer models. BatchNorm+Softplus networks, ZIP-Bin models, quadtree hybrids, and Vision Transformers collapse toward zero predicted count, whereas unnormalized VGG+ReLU and point-based counters systematically over-count across empty background regions. Through quantization error analysis, internal distortion measurements, and an exact FP32-invariant channel rescaling intervention, we show that both failures are causally driven by folded weight spikes and channel-wise activation outliers amplified by spatial density integration. To address both failure modes without adding inference parameters or runtime operations, we introduce Q-Ready, an offline FP32 conditioning stage combining dead-zone Smooth-L1 hinges on folded weight crests and median-normalized activations with an Anscombe-domain measure anchor. Conditioning produces a single bit-agnostic FP32 checkpoint that improves zero-retrain 4-bit post-training quantization, outperforms weight-only (KURE) and activation-only (TWEO) regularizers across both regimes, and accelerates 4-bit LSQ-QAT convergence across five benchmarks. On commercial Qualcomm Hexagon NPUs, our conditioned 223K MobileNetV4-S counter runs at 757.6\,FPS in W4A8 with 100\% NPU coverage, packs into a bit-exact 118\,KB W4A4 binary, and reveals a compiler-level INT8 output underflow resolved by W8A16 execution.
+Deploying crowd-counting networks on edge NPUs and microcontrollers requires compression beyond 8-bit integer (INT8) precision. While 4-bit quantization causes gradual decay in image classification, crowd counters fail abruptly in two opposite directions across nine convolutional, point-based, hybrid, and Transformer models. BatchNorm+Softplus networks, ZIP-Bin models, quadtree hybrids, and Vision Transformers collapse toward zero count, whereas unnormalized VGG+ReLU and point-based counters over-count empty background regions. Through quantization error analysis, internal distortion profiling, and an FP32-invariant channel rescaling intervention, we show that both failures stem causally from folded weight spikes and channel-wise activation outliers amplified by spatial density integration. To fix both modes without extra inference parameters or operations, we introduce Q-Ready, an offline FP32 conditioning stage combining dead-zone Smooth-L1 hinges on folded weight crests and median-normalized activations with an Anscombe-domain measure anchor. Conditioning yields one bit-agnostic FP32 checkpoint that improves zero-retrain 4-bit PTQ, outperforms weight-only (KURE) and activation-only (TWEO) regularizers across both regimes, and accelerates 4-bit LSQ-QAT across five benchmarks. On Qualcomm Hexagon NPUs, our conditioned 223K MobileNetV4-S runs at 757.6\,FPS (W4A8, 100\% NPU coverage), packs into a bit-exact 118\,KB W4A4 binary, and exposes INT8 output underflow resolved by W8A16 execution.
 \end{abstract}
 
 \begin{IEEEkeywords}
