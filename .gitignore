@@ -35,7 +35,6 @@ analysis_smoke/
 eval_smoke*.json
 stats_smoke*.json
 profile*.json
-# Experiment runs and checkpoints are tracked (large CSV traces >50MB excluded below)
 
 # Large per-region diagnostic traces (>50MB)
 *reliability_diagnostics.csv
@@ -57,33 +56,47 @@ build/
 dist/
 *.egg
 
-# Large regenerable Graphify caches (reports, memory, reflections & callflow remain tracked)
+# Large regenerable Graphify caches
 graphify-out/graph.json
 graphify-out/cache/
 graphify-out/.graphify_partition_cache.json
 graphify-out/GRAPH_TREE.html
 
-# Local paper workspace
-Paper/
-paper/
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/best_val_mae.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/best_model.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/last.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_val_mae.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_model.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/last.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/best_val_mae.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/best_model.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/last.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_val_mae.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/best_model.pt
-runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/last.pt
+# Paper build artifacts & large local reference PDFs (track main.tex, references.bib, tables/, figures/)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/01_foundations_and_building_blocks/
+paper/02_frequency_and_fpn_necks/
+paper/03_lightweight_and_edge_crowd_counting/
+paper/04_sota_and_point_architectures/
+paper/05_losses_and_supervision/
+paper/06_benchmarks_and_datasets/
+paper/A-Lightweight-*.pdf
+paper/cheng2021.pdf
+paper/Lw-Count-*.pdf
+paper/Wu_*.pdf
+paper/zhu2022.pdf
+!paper/main.tex
+!paper/references.bib
+!paper/main.pdf
+!paper/tables/
+!paper/tables/*.tex
+!paper/figures/
+!paper/figures/*
 
-# Local AI/agent workflow docs & caches (kept locally, excluded from GitHub)
-AGENTS.md
+# Oversized VGG19 checkpoints
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_std_s42/*.pt
+runs_fixed/benchmarks/dsimr_matrix/m3_plug_and_play/m3_jhu_vgg19bn_dsimr_s42/*.pt
+
+# Legacy/local agent docs & caches
 CLAUDE.md
 GEMINI.md
-RESEARCH_CONTRACT.md
 DEAD_ENDS.md
 DECISIONS.md
 LITERATURE_REVIEW.md

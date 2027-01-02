@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{On-device Samsung Galaxy S24 Hexagon NPU inference accuracy for conditioned MobileNetV4-S on 20 stratified $512^2$ JHU-CROWD++ crops (local FP32 MAE = 31.14, 100\% NPU coverage).}
+\label{tab:s24_silicon}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+QNN Profile & Latency (ms)$\downarrow$ & MAE$\downarrow$ & MRR & ZPR\%$\downarrow$ \\
+\midrule
+FP16 (NPU) & 3.38 & \textbf{30.88} & \textbf{1.006} & \textbf{0.0\%} \\
+Default QNN W8A8 & \textbf{1.31} & 124.15 & 0.000 & 100.0\% \\
+Default QNN W4A8 & \underline{1.32} & 124.13 & 0.000 & 100.0\% \\
+W8A16 (16-bit Act.) & 3.47 & \underline{33.79} & \underline{0.947} & \textbf{0.0\%} \\
+All-Layer W4A16 RTN & 3.45 & 116.68 & 0.078 & 50.0\% \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -131,12 +131,14 @@ KURE~\cite{shkolnik2020kure} (NeurIPS'20) & ImageNet Cls. & 4-bit & -- & Weight 
 QuartDepth~\cite{quartdepth2025} (CVPR'25) & Depth Est. & 4-bit & -- & LogNP Act. & -- \\
 Outlier-Aware SR~\cite{outlier_sr2025} (ICCV'25) & Super-Res. & 4-bit & -- & Dual-Region Q. & -- \\
 TWEO~\cite{liang2026tweo} (CVPR'26) & Cls. / LLM & FP8/INT & -- & Act. Power $p=4$ & -- \\
+SCULPT~\cite{kavuri2026sculpt} (arXiv'26) & Edge Cls. & W8A8/W4A8 & -- & Act. Skew/Kurt.+Clip & -- \\
 COD-TDQ~\cite{codtdq2026} (ECCV'26) & Camouflaged Det. & W4A4 & -- & Zero-Bin $\rho_0$ & -- \\
+DIAPASON~\cite{lomurno2026diapason} (arXiv'26) & Cls./Seg./Depth & W4A8/W2A8 & -- & Bit-Spec. QAT-KD & GAP9 MCU \\
 MiCrowd~\cite{son2023microwd} (Sensors'23) & Crowd (MCU) & INT8 & -- & -- & ESP32-S3 \\
 Abdalla~\cite{abdalla2026lfqa} (ECCV'26W) & Crowd (MCU) & INT8 & -- & -- & STM32N6 \\
 CrowdCC~\cite{hasan2027crowdcc} (WACV'27) & Crowd Bench. & INT8 & -- & -- & Orin NX \\
 \midrule
-Q-Ready (Ours) & Crowd (CNN+ViT) & W4A8/W4A4 & Yes ($\Delta$FP32=0) & Dual-Hinge (0 FLOP) & Hexagon NPU \\
+Q-Ready (Proposed) & Crowd (CNN+ViT) & W4A8/W4A4 & Yes ($\Delta$FP32=0) & Dual-Hinge (0 FLOP) & Hexagon NPU \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -296,30 +298,30 @@ Model (Dataset) & Method & FP32$\downarrow$ & W4A8 RTN$\downarrow$ & W4A4 RTN$\d
 DM-Count (QNRF, VGG19) & Orig & {dm_o['FP32']['MAE']:.2f} & {dm_o['RTN']['W4A8']['MAE']:.2f} & {dm_o['RTN']['W4A4']['MAE']:.2f} & {dm_o['RTN']['W4A4']['MRR']:.3f} & {p3_vgg['dmcount_direct']['W4A4_LSQ30']['MAE']:.2f} & {p3_vgg['dmcount_direct']['W4A4_LSQ30']['MRR']:.3f} \\
 DM-Count (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{{{dm_k['FP32']['MAE']:.2f}}} & \textbf{{{dm_k['RTN']['W4A8']['MAE']:.2f}}} & {dm_k['RTN']['W4A4']['MAE']:.2f} & {dm_k['RTN']['W4A4']['MRR']:.3f} & {lsq30_vgg['dmcount_kure']['W4A4_LSQ30']['MAE']:.2f} & \underline{{{lsq30_vgg['dmcount_kure']['W4A4_LSQ30']['MRR']:.3f}}} \\
 DM-Count (QNRF, VGG19) & TWEO (CVPR'26) & \textbf{{{e2_dm_t['FP32']['MAE']:.2f}}} & \underline{{{e2_dm_t['RTN']['W4A8']['MAE']:.2f}}} & \underline{{{e2_dm_t['RTN']['W4A4']['MAE']:.2f}}} & \underline{{{e2_dm_t['RTN']['W4A4']['MRR']:.3f}}} & \underline{{{lsq30_vgg['dmcount_tweo']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{lsq30_vgg['dmcount_tweo']['W4A4_LSQ30']['MRR']:.3f}}} \\
-DM-Count (QNRF, VGG19) & Q-Ready (Ours, 0 GT) & {dm_q['FP32']['MAE']:.2f} & {dm_q['RTN']['W4A8']['MAE']:.2f} & \textbf{{{dm_q['RTN']['W4A4']['MAE']:.2f}}} & \textbf{{{dm_q['RTN']['W4A4']['MRR']:.3f}}} & \textbf{{{p3_vgg['dmcount_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \underline{{{p3_vgg['dmcount_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
+DM-Count (QNRF, VGG19) & Q-Ready (Proposed, 0 GT) & {dm_q['FP32']['MAE']:.2f} & {dm_q['RTN']['W4A8']['MAE']:.2f} & \textbf{{{dm_q['RTN']['W4A4']['MAE']:.2f}}} & \textbf{{{dm_q['RTN']['W4A4']['MRR']:.3f}}} & \textbf{{{p3_vgg['dmcount_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \underline{{{p3_vgg['dmcount_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
 \midrule
 BL (QNRF, VGG19) & Orig & \textbf{{{b_bl['FP32']['MAE']:.2f}}} & \textbf{{{b_bl['sweep']['W4A8_RTN']['MAE']:.2f}}} & {b_bl['sweep']['W4A4_RTN']['MAE']:.2f} & {b_bl['sweep']['W4A4_RTN']['MRR']:.3f} & {p3_vgg['bl_direct']['W4A4_LSQ30']['MAE']:.2f} & \underline{{{p3_vgg['bl_direct']['W4A4_LSQ30']['MRR']:.3f}}} \\
 BL (QNRF, VGG19) & KURE (NeurIPS'20) & \underline{{{bl_kure['FP32']['MAE']:.2f}}} & {bl_kure['sweep']['W4A8_RTN']['MAE']:.2f} & {bl_kure['sweep']['W4A4_RTN']['MAE']:.2f} & {bl_kure['sweep']['W4A4_RTN']['MRR']:.3f} & \textbf{{{lsq30_vgg['bl_kure']['W4A4_LSQ30']['MAE']:.2f}}} & {lsq30_vgg['bl_kure']['W4A4_LSQ30']['MRR']:.3f} \\
 BL (QNRF, VGG19) & TWEO (CVPR'26) & {bl_tweo['FP32']['MAE']:.2f} & \underline{{{bl_tweo['RTN']['W4A8']['MAE']:.2f}}} & \underline{{{bl_tweo['RTN']['W4A4']['MAE']:.2f}}} & \underline{{{bl_tweo['RTN']['W4A4']['MRR']:.3f}}} & {lsq30_vgg['bl_tweo']['W4A4_LSQ30']['MAE']:.2f} & {lsq30_vgg['bl_tweo']['W4A4_LSQ30']['MRR']:.3f} \\
-BL (QNRF, VGG19) & Q-Ready (Ours, 0 GT) & {bl_qr['FP32']['MAE']:.2f} & {bl_qr['sweep']['W4A8_RTN']['MAE']:.2f} & \textbf{{{bl_qr['sweep']['W4A4_RTN']['MAE']:.2f}}} & \textbf{{{bl_qr['sweep']['W4A4_RTN']['MRR']:.3f}}} & \underline{{{p3_vgg['bl_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{p3_vgg['bl_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
+BL (QNRF, VGG19) & Q-Ready (Proposed, 0 GT) & {bl_qr['FP32']['MAE']:.2f} & {bl_qr['sweep']['W4A8_RTN']['MAE']:.2f} & \textbf{{{bl_qr['sweep']['W4A4_RTN']['MAE']:.2f}}} & \textbf{{{bl_qr['sweep']['W4A4_RTN']['MRR']:.3f}}} & \underline{{{p3_vgg['bl_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{p3_vgg['bl_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
 \midrule
 CSRNet (SHA, VGG16) & Orig & \textbf{{{b_csr['FP32']['MAE']:.2f}}} & {b_csr['sweep']['W4A8_RTN']['MAE']:.2f} & {b_csr['sweep']['W4A4_RTN']['MAE']:.2f} & {b_csr['sweep']['W4A4_RTN']['MRR']:.3f} & {lsq30_vgg['csrnet_orig']['W4A4_LSQ30']['MAE']:.2f} & {lsq30_vgg['csrnet_orig']['W4A4_LSQ30']['MRR']:.3f} \\
 CSRNet (SHA, VGG16) & KURE (NeurIPS'20) & \underline{{{csr_kure['FP32']['MAE']:.2f}}} & \underline{{{csr_kure['sweep']['W4A8_RTN']['MAE']:.2f}}} & {csr_kure['sweep']['W4A4_RTN']['MAE']:.2f} & {csr_kure['sweep']['W4A4_RTN']['MRR']:.3f} & \textbf{{{lsq30_vgg['csrnet_kure']['W4A4_LSQ30']['MAE']:.2f}}} & \underline{{{lsq30_vgg['csrnet_kure']['W4A4_LSQ30']['MRR']:.3f}}} \\
 CSRNet (SHA, VGG16) & TWEO (CVPR'26) & {csr_tweo['FP32']['MAE']:.2f} & {csr_tweo['RTN']['W4A8']['MAE']:.2f} & \underline{{{csr_tweo['RTN']['W4A4']['MAE']:.2f}}} & \underline{{{csr_tweo['RTN']['W4A4']['MRR']:.3f}}} & \underline{{{lsq30_vgg['csrnet_tweo']['W4A4_LSQ30']['MAE']:.2f}}} & {lsq30_vgg['csrnet_tweo']['W4A4_LSQ30']['MRR']:.3f} \\
-CSRNet (SHA, VGG16) & Q-Ready (Ours, 0 GT) & {csr_qr['FP32']['MAE']:.2f} & \textbf{{{csr_qr['sweep']['W4A8_RTN']['MAE']:.2f}}} & \textbf{{{csr_qr['sweep']['W4A4_RTN']['MAE']:.2f}}} & \textbf{{{csr_qr['sweep']['W4A4_RTN']['MRR']:.3f}}} & {lsq30_vgg['csrnet_qready']['W4A4_LSQ30']['MAE']:.2f} & \textbf{{{lsq30_vgg['csrnet_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
+CSRNet (SHA, VGG16) & Q-Ready (Proposed, 0 GT) & {csr_qr['FP32']['MAE']:.2f} & \textbf{{{csr_qr['sweep']['W4A8_RTN']['MAE']:.2f}}} & \textbf{{{csr_qr['sweep']['W4A4_RTN']['MAE']:.2f}}} & \textbf{{{csr_qr['sweep']['W4A4_RTN']['MRR']:.3f}}} & {lsq30_vgg['csrnet_qready']['W4A4_LSQ30']['MAE']:.2f} & \textbf{{{lsq30_vgg['csrnet_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
 \midrule
 P2PNet (SHA, VGG16-BN) & Orig & {p2p_o['FP32']['MAE']:.2f} & {p2p_o['RTN']['W4A8']['MAE']:.2f} & {p2p_o['RTN']['W4A4']['MAE']:.2f} & {p2p_o['RTN']['W4A4']['MRR']:.3f} & {lsq30_p2p['p2pnet_orig']['W4A4_LSQ30']['MAE']:.2f} & \underline{{{lsq30_p2p['p2pnet_orig']['W4A4_LSQ30']['MRR']:.3f}}} \\
 P2PNet (SHA, VGG16-BN) & KURE (NeurIPS'20) & \underline{{{p2p_k['FP32']['MAE']:.2f}}} & {p2p_k['RTN']['W4A8']['MAE']:.2f} & {p2p_k['RTN']['W4A4']['MAE']:.2f} & {p2p_k['RTN']['W4A4']['MRR']:.3f} & {lsq30_p2p['p2pnet_kure']['W4A4_LSQ30']['MAE']:.2f} & {lsq30_p2p['p2pnet_kure']['W4A4_LSQ30']['MRR']:.3f} \\
 P2PNet (SHA, VGG16-BN) & TWEO (CVPR'26) & \textbf{{{p2p_t['FP32']['MAE']:.2f}}} & \underline{{{p2p_t['RTN']['W4A8']['MAE']:.2f}}} & \underline{{{p2p_t['RTN']['W4A4']['MAE']:.2f}}} & \underline{{{p2p_t['RTN']['W4A4']['MRR']:.3f}}} & \underline{{{lsq30_p2p['p2pnet_tweo']['W4A4_LSQ30']['MAE']:.2f}}} & {lsq30_p2p['p2pnet_tweo']['W4A4_LSQ30']['MRR']:.3f} \\
-P2PNet (SHA, VGG16-BN) & Q-Ready (Ours, 0 GT) & {p2p_q['FP32']['MAE']:.2f} & \textbf{{{p2p_q['RTN']['W4A8']['MAE']:.2f}}} & \textbf{{{p2p_q['RTN']['W4A4']['MAE']:.2f}}} & \textbf{{{p2p_q['RTN']['W4A4']['MRR']:.3f}}} & \textbf{{{lsq30_p2p['p2pnet_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{lsq30_p2p['p2pnet_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
+P2PNet (SHA, VGG16-BN) & Q-Ready (Proposed, 0 GT) & {p2p_q['FP32']['MAE']:.2f} & \textbf{{{p2p_q['RTN']['W4A8']['MAE']:.2f}}} & \textbf{{{p2p_q['RTN']['W4A4']['MAE']:.2f}}} & \textbf{{{p2p_q['RTN']['W4A4']['MRR']:.3f}}} & \textbf{{{lsq30_p2p['p2pnet_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{lsq30_p2p['p2pnet_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
 \midrule
 PET (SHA, VGG16-BN+Tr.) & Orig & \underline{{{pet_o['FP32']['MAE']:.2f}}} & \underline{{{pet_o['RTN']['W4A8']['MAE']:.2f}}} & {pet_o['RTN']['W4A4']['MAE']:.2f} & {pet_o['RTN']['W4A4']['MRR']:.3f} & {lsq30_pet['pet_orig']['W4A4_LSQ30']['MAE']:.2f} & \underline{{{lsq30_pet['pet_orig']['W4A4_LSQ30']['MRR']:.3f}}} \\
 PET (SHA, VGG16-BN+Tr.) & KURE (NeurIPS'20) & \textbf{{{pet_k['FP32']['MAE']:.2f}}} & \textbf{{{pet_k['RTN']['W4A8']['MAE']:.2f}}} & \textbf{{{pet_k['RTN']['W4A4']['MAE']:.2f}}} & \underline{{{pet_k['RTN']['W4A4']['MRR']:.3f}}} & {lsq30_pet['pet_kure']['W4A4_LSQ30']['MAE']:.2f} & {lsq30_pet['pet_kure']['W4A4_LSQ30']['MRR']:.3f} \\
 PET (SHA, VGG16-BN+Tr.) & TWEO (CVPR'26) & {pet_t['FP32']['MAE']:.2f} & {pet_t['RTN']['W4A8']['MAE']:.2f} & {pet_t['RTN']['W4A4']['MAE']:.2f} & {pet_t['RTN']['W4A4']['MRR']:.3f} & \textbf{{{lsq30_pet['pet_tweo']['W4A4_LSQ30']['MAE']:.2f}}} & {lsq30_pet['pet_tweo']['W4A4_LSQ30']['MRR']:.3f} \\
-PET (SHA, VGG16-BN+Tr.) & Q-Ready (Ours, 0 GT) & \underline{{{pet_q['FP32']['MAE']:.2f}}} & {pet_q['RTN']['W4A8']['MAE']:.2f} & \underline{{{pet_q['RTN']['W4A4']['MAE']:.2f}}} & \textbf{{{pet_q['RTN']['W4A4']['MRR']:.3f}}} & \underline{{{lsq30_pet['pet_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{lsq30_pet['pet_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
+PET (SHA, VGG16-BN+Tr.) & Q-Ready (Proposed, 0 GT) & \underline{{{pet_q['FP32']['MAE']:.2f}}} & {pet_q['RTN']['W4A8']['MAE']:.2f} & \underline{{{pet_q['RTN']['W4A4']['MAE']:.2f}}} & \textbf{{{pet_q['RTN']['W4A4']['MRR']:.3f}}} & \underline{{{lsq30_pet['pet_qready']['W4A4_LSQ30']['MAE']:.2f}}} & \textbf{{{lsq30_pet['pet_qready']['W4A4_LSQ30']['MRR']:.3f}}} \\
 \midrule
 CLIP-EBC ViT-B/16 (NWPU) & Orig (P99.9) & \textbf{{{e4['orig_FP32']['MAE']:.2f}}} & {e4['orig_P999_RTN']['W4A8']['MAE']:.2f} & \textbf{{{e4['orig_P999_RTN']['W4A4']['MAE']:.2f}}} & {e4['orig_P999_RTN']['W4A4']['MRR']:.3f} & -- & -- \\
-CLIP-EBC ViT-B/16 (NWPU) & Q-Ready-KL (Ours, W4A8) & {e4['qready_kl_FP32']['MAE']:.2f} & \textbf{{{e4['qready_kl_RTN']['W4A8']['MAE']:.2f}}} & {e4['qready_kl_RTN']['W4A4']['MAE']:.2f} & {e4['qready_kl_RTN']['W4A4']['MRR']:.3f} & -- & -- \\
+CLIP-EBC ViT-B/16 (NWPU) & Q-Ready-KL (Proposed, W4A8) & {e4['qready_kl_FP32']['MAE']:.2f} & \textbf{{{e4['qready_kl_RTN']['W4A8']['MAE']:.2f}}} & {e4['qready_kl_RTN']['W4A4']['MAE']:.2f} & {e4['qready_kl_RTN']['W4A4']['MRR']:.3f} & -- & -- \\
 \bottomrule
 \end{{tabular*}}
 \end{{table*}}
@@ -384,7 +386,7 @@ Weight-Only ($\lambda_a=0$) & {e2_w['FP32']['MAE']:.2f} & \underline{{{e2_w[k_w4
 Act-Only ($\lambda_w=0$) & \textbf{{{e2_a['FP32']['MAE']:.2f}}} & {e2_a[k_w48]['MAE']:.2f} & {e2_a[k_w44_cle]['MAE']:.2f} & {p1_dm['act_only']['FP32']['MAE']:.2f} & {p1_dm['act_only']['RTN']['W4A8']['MAE']:.2f} & \underline{{{p1_dm['act_only']['RTN']['W4A4']['MAE']:.2f}}} \\
 KURE~\cite{{shkolnik2020kure}} (NeurIPS'20) & {e2_k['FP32']['MAE']:.2f} & {e2_k[k_w48]['MAE']:.2f} & \underline{{{e2_k[k_w44_cle]['MAE']:.2f}}} & \underline{{{dm_k['FP32']['MAE']:.2f}}} & \textbf{{{dm_k['RTN']['W4A8']['MAE']:.2f}}} & {dm_k['RTN']['W4A4']['MAE']:.2f} \\
 TWEO~\cite{{liang2026tweo}} (CVPR'26, Eq.~3) & \underline{{{e2_t['FP32']['MAE']:.2f}}} & {e2_t[k_w48]['MAE']:.2f} & {e2_t[k_w44_cle]['MAE']:.2f} & \textbf{{{e2_dm_t['FP32']['MAE']:.2f}}} & \underline{{{e2_dm_t['RTN']['W4A8']['MAE']:.2f}}} & {e2_dm_t['RTN']['W4A4']['MAE']:.2f} \\
-Full Q-Ready (Ours) & {incoh_jhu_q['FP32']['MAE']:.2f} & \textbf{{{incoh_jhu_q[k_w48]['MAE']:.2f}}} & \textbf{{{incoh_jhu_q[k_w44_cle]['MAE']:.2f}}} & {dm_q['FP32']['MAE']:.2f} & {dm_q['RTN']['W4A8']['MAE']:.2f} & \textbf{{{dm_q['RTN']['W4A4']['MAE']:.2f}}} \\
+Full Q-Ready (Proposed) & {incoh_jhu_q['FP32']['MAE']:.2f} & \textbf{{{incoh_jhu_q[k_w48]['MAE']:.2f}}} & \textbf{{{incoh_jhu_q[k_w44_cle]['MAE']:.2f}}} & {dm_q['FP32']['MAE']:.2f} & {dm_q['RTN']['W4A8']['MAE']:.2f} & \textbf{{{dm_q['RTN']['W4A4']['MAE']:.2f}}} \\
 \bottomrule
 \end{{tabular*}}
 \end{{table*}}
@@ -405,7 +407,7 @@ Full Q-Ready (Ours) & {incoh_jhu_q['FP32']['MAE']:.2f} & \textbf{{{incoh_jhu_q[k
 \toprule
 Model & Params$\downarrow$ & W4A4 Size$\downarrow$ & GBOPs$\downarrow$ ($512^2$, FP32$\to$W4A4) & ORT-CPU$\downarrow$ (FP32$\to$INT8 ms) & S24 NPU$\downarrow$ (FP16 / W8A8 / W4A8 ms) & QCS8550$\downarrow$ (FP16 / W4A8 ms) & GPU FP32$\downarrow$ ($1024^2$, mJ) \\
 \midrule
-MV4-S (Ours) & \textbf{{0.223M}} & \textbf{{0.118\,MB}} & \textbf{{753.7 $\to$ 11.8}} & 4.44 $\to$ 11.41 ($0.39\times$) & \textbf{{3.38 / 1.31 / 1.32}} (757.6\,FPS) & \textbf{{4.88 / 1.91}} (523.6\,FPS) & \textbf{{76.73}} ($63.7\times$) \\
+MV4-S (Proposed) & \textbf{{0.223M}} & \textbf{{0.118\,MB}} & \textbf{{753.7 $\to$ 11.8}} & 4.44 $\to$ 11.41 ($0.39\times$) & \textbf{{3.38 / 1.31 / 1.32}} (757.6\,FPS) & \textbf{{4.88 / 1.91}} (523.6\,FPS) & \textbf{{76.73}} ($63.7\times$) \\
 ResNet18-C16 & 2.82M & 1.36\,MB & 7,729 $\to$ 120.8 & 20.39 $\to$ 19.28 ($1.06\times$) & 4.87 / 1.51 / 1.43 (699.3\,FPS) & 6.84 / 2.07 (483.1\,FPS) & 226.87 ($21.5\times$) \\
 CSRNet (VGG16) & 16.26M & 7.77\,MB & 110,862 $\to$ 1,732 & 223.8 $\to$ 81.2 ($2.76\times$) & 14.76 / 4.99 / 4.09 (244.5\,FPS) & 19.96 / 5.40 (185.2\,FPS) & 4,701.94 ($1.04\times$) \\
 DM-Count (VGG19) & 21.50M & 10.27\,MB & 110,553 $\to$ 1,727 & 224.2 $\to$ 78.2 ($2.87\times$) & -- & -- & 4,884.46 ($1.0\times$) \\
@@ -466,9 +468,9 @@ MiCrowd~\cite{{son2023microwd}} (Sensors'23) & INT8 & 0.070M & \underline{{0.137
 ZIP-Pico~\cite{{hasan2027crowdcc}} (WACV'27) & INT8 & 0.82M & 0.82\,MB & 74.9 & \textbf{{9.8}} & 115.4 \\
 FFNet-MNv3~\cite{{hasan2027crowdcc}} (WACV'27) & INT8 & 3.29M & 3.29\,MB & 68.8 & 11.4 & 109.3 \\
 CSRNet~\cite{{hasan2027crowdcc}} (WACV'27) & INT8 & 16.26M & 16.26\,MB & \underline{{68.2}} & 11.1 & \underline{{96.7}} \\
-Q-Ready MV4-S (Ours) & W8A8 & 0.223M--0.227M & 0.23\,MB & \textbf{{62.08}} & \underline{{9.86}} & 98.63 \\
-Q-Ready DM-Count (Ours) & W4A4 & 21.50M & 10.27\,MB & -- & -- & \textbf{{86.56}} \\
-Q-Ready+ MV4-S (Ours) & W4A4 & 0.223M--0.227M & \textbf{{0.118\,MB}} & 77.51 & 10.46 & 108.84 \\
+Q-Ready MV4-S (Proposed) & W8A8 & 0.223M--0.227M & 0.23\,MB & \textbf{{62.08}} & \underline{{9.86}} & 98.63 \\
+Q-Ready DM-Count (Proposed) & W4A4 & 21.50M & 10.27\,MB & -- & -- & \textbf{{86.56}} \\
+Q-Ready+ MV4-S (Proposed) & W4A4 & 0.223M--0.227M & \textbf{{0.118\,MB}} & 77.51 & 10.46 & 108.84 \\
 \bottomrule
 \end{{tabular}}}}
 \end{{table}}
@@ -613,10 +615,10 @@ def build_figures() -> None:
     mv4_w4_mb = d1_hw["mv4_jhu_qready"]["packed_w4a4"]["packed_kb"] / 1024.0
     dm_w4_mb = d1_hw["dmcount_qnrf_qready"]["packed_w4a4"]["packed_kb"] / 1024.0
     pts = [
-        (mv4_w4_mb, qnrf_q["final_test"]["MAE"], "MV4-S W4A4\n(118.1 KB, Ours)", (8, 5), "left", "#DC2626", 130),
+        (mv4_w4_mb, qnrf_q["final_test"]["MAE"], "MV4-S W4A4\n(118.1 KB, Proposed)", (8, 5), "left", "#DC2626", 130),
         (0.89,      qnrf_d["fp32_test"]["MAE"],  "MV4-S FP32\n(0.89 MB)",                    (8, -14), "left", "#2563EB", 75),
-        (dm_w4_mb,  p3["dmcount_qready"]["W4A4_LSQ30"]["MAE"], f"DM-Count W4A4\n({dm_w4_mb:.2f} MB, Ours)", (-8, -18), "right", "#DC2626", 110),
-        (dm_w4_mb,  p3["bl_qready"]["W4A4_LSQ30"]["MAE"],      f"BL W4A4\n({dm_w4_mb:.2f} MB, Ours)",       (8, 5), "left", "#D97706", 90),
+        (dm_w4_mb,  p3["dmcount_qready"]["W4A4_LSQ30"]["MAE"], f"DM-Count W4A4\n({dm_w4_mb:.2f} MB, Proposed)", (-8, -18), "right", "#DC2626", 110),
+        (dm_w4_mb,  p3["bl_qready"]["W4A4_LSQ30"]["MAE"],      f"BL W4A4\n({dm_w4_mb:.2f} MB, Proposed)",       (8, 5), "left", "#D97706", 90),
         (86.0,      84.71, "DM-Count FP32\n(86.0 MB)", (-8, -16), "right", "#64748B", 75),
         (86.0,      87.04, "BL FP32\n(86.0 MB)",       (-8, 8), "right", "#64748B", 75),
     ]
@@ -659,7 +661,7 @@ def build_figures() -> None:
         (axes[1], jd_y, jq_y, 71.99, "JHU-CROWD++ (n=1600): W4A4 LSQ-QAT"),
     ]:
         ax.plot(eps, d_y, "o--", color="#64748B", linewidth=1.9, markersize=5.5, label="Direct LSQ-QAT")
-        ax.plot(eps, q_y, "s-", color="#DC2626", linewidth=2.1, markersize=5.5, label="Q-Ready+ -> LSQ-QAT (Ours)")
+        ax.plot(eps, q_y, "s-", color="#DC2626", linewidth=2.1, markersize=5.5, label="Q-Ready+ -> LSQ-QAT (Proposed)")
         ax.axhline(fp_val, color="#2563EB", linestyle=":", linewidth=1.3, label=f"FP32 Baseline ({fp_val:.1f})")
         ax.set_xticks(eps)
         ax.set_xlabel("LSQ-QAT Epochs")
